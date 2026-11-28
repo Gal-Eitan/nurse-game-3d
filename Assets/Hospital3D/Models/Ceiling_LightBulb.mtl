@@ -1,0 +1,33 @@
+newmtl Cord
+Ka 0.2 0.2 0.2
+Kd 0.35 0.38 0.43
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Bulb_Socket
+Ka 0.2 0.2 0.2
+Kd 0.59 0.62 0.68
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Bulb_Glass
+Ka 0.2 0.2 0.2
+Kd 1 0.96 0.67
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+Ke 0.9 0.8 0.4
+
+newmtl Filament
+Ka 0.2 0.2 0.2
+Kd 0.84 0.59 0.16
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+

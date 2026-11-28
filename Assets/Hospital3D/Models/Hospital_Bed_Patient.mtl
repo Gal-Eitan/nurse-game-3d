@@ -1,0 +1,104 @@
+newmtl Wheel
+Ka 0.2 0.2 0.2
+Kd 0.24 0.26 0.31
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Bed_Dark
+Ka 0.2 0.2 0.2
+Kd 0.47 0.52 0.59
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Bed_Frame
+Ka 0.2 0.2 0.2
+Kd 0.75 0.78 0.84
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Mattress
+Ka 0.2 0.2 0.2
+Kd 0.95 0.96 0.98
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Pillow
+Ka 0.2 0.2 0.2
+Kd 0.98 0.98 0.99
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Gown
+Ka 0.2 0.2 0.2
+Kd 0.86 0.92 0.97
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Skin
+Ka 0.2 0.2 0.2
+Kd 0.96 0.78 0.65
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Hair_Brown
+Ka 0.2 0.2 0.2
+Kd 0.43 0.26 0.17
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Eye
+Ka 0.2 0.2 0.2
+Kd 0.1 0.09 0.18
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl SkinShade
+Ka 0.2 0.2 0.2
+Kd 0.84 0.63 0.5
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Mouth
+Ka 0.2 0.2 0.2
+Kd 0.8 0.4 0.42
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Blanket_Blue
+Ka 0.2 0.2 0.2
+Kd 0.43 0.67 0.84
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Blanket_Dark
+Ka 0.2 0.2 0.2
+Kd 0.31 0.52 0.72
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+

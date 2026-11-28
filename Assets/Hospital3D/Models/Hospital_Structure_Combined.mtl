@@ -1,0 +1,360 @@
+newmtl Wall_Base
+Ka 0.2 0.2 0.2
+Kd 0.26 0.28 0.34
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wall_Wainscot
+Ka 0.2 0.2 0.2
+Kd 0.35 0.66 0.67
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wall_Rail
+Ka 0.2 0.2 0.2
+Kd 0.96 0.97 0.98
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wall_Paint
+Ka 0.2 0.2 0.2
+Kd 0.81 0.91 0.89
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wall_Trim
+Ka 0.2 0.2 0.2
+Kd 0.96 0.97 0.98
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Door_Frame
+Ka 0.2 0.2 0.2
+Kd 0.93 0.94 0.96
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Door_Wood
+Ka 0.2 0.2 0.2
+Kd 0.62 0.45 0.3
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Door_Handle
+Ka 0.2 0.2 0.2
+Kd 0.75 0.77 0.82
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wheel
+Ka 0.2 0.2 0.2
+Kd 0.24 0.26 0.31
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Bed_Dark
+Ka 0.2 0.2 0.2
+Kd 0.47 0.52 0.59
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Bed_Frame
+Ka 0.2 0.2 0.2
+Kd 0.75 0.78 0.84
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Mattress
+Ka 0.2 0.2 0.2
+Kd 0.95 0.96 0.98
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Pillow
+Ka 0.2 0.2 0.2
+Kd 0.98 0.98 0.99
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Gown
+Ka 0.2 0.2 0.2
+Kd 0.86 0.92 0.97
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Skin
+Ka 0.2 0.2 0.2
+Kd 0.96 0.78 0.65
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Hair_Brown
+Ka 0.2 0.2 0.2
+Kd 0.43 0.26 0.17
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Eye
+Ka 0.2 0.2 0.2
+Kd 0.1 0.09 0.18
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl SkinShade
+Ka 0.2 0.2 0.2
+Kd 0.84 0.63 0.5
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Mouth
+Ka 0.2 0.2 0.2
+Kd 0.8 0.4 0.42
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Blanket_Blue
+Ka 0.2 0.2 0.2
+Kd 0.43 0.67 0.84
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Blanket_Dark
+Ka 0.2 0.2 0.2
+Kd 0.31 0.52 0.72
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Hair_Dark
+Ka 0.2 0.2 0.2
+Kd 0.23 0.16 0.13
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Cap_Blue
+Ka 0.2 0.2 0.2
+Kd 0.19 0.34 0.55
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Mask_White
+Ka 0.2 0.2 0.2
+Kd 0.96 0.97 0.98
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Strap
+Ka 0.2 0.2 0.2
+Kd 0.78 0.8 0.85
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Coverall
+Ka 0.2 0.2 0.2
+Kd 0.24 0.39 0.59
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl CoverallDark
+Ka 0.2 0.2 0.2
+Kd 0.15 0.26 0.42
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Boot
+Ka 0.2 0.2 0.2
+Kd 0.2 0.19 0.25
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Glove_Yellow
+Ka 0.2 0.2 0.2
+Kd 1 0.84 0.25
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wood
+Ka 0.2 0.2 0.2
+Kd 0.69 0.52 0.34
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Metal
+Ka 0.2 0.2 0.2
+Kd 0.55 0.58 0.64
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Mop_Strands
+Ka 0.2 0.2 0.2
+Kd 0.88 0.89 0.92
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_Wood
+Ka 0.2 0.2 0.2
+Kd 0.59 0.41 0.25
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_Dark
+Ka 0.2 0.2 0.2
+Kd 0.24 0.26 0.31
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_ChairBlue
+Ka 0.2 0.2 0.2
+Kd 0.35 0.55 0.67
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_LightWood
+Ka 0.2 0.2 0.2
+Kd 0.92 0.9 0.86
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_White
+Ka 0.2 0.2 0.2
+Kd 0.9 0.93 0.96
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_Crate
+Ka 0.2 0.2 0.2
+Kd 0.75 0.59 0.39
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_Yellow
+Ka 0.2 0.2 0.2
+Kd 1 0.84 0.25
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_Grey
+Ka 0.2 0.2 0.2
+Kd 0.75 0.78 0.84
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_Teal
+Ka 0.2 0.2 0.2
+Kd 0.18 0.67 0.67
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl F_Metal
+Ka 0.2 0.2 0.2
+Kd 0.55 0.58 0.64
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Floor_Tile
+Ka 0.2 0.2 0.2
+Kd 0.8 0.86 0.91
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Floor_Green
+Ka 0.2 0.2 0.2
+Kd 0.66 0.82 0.74
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Floor_Rubber
+Ka 0.2 0.2 0.2
+Kd 0.5 0.53 0.59
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+

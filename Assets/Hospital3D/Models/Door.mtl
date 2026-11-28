@@ -1,0 +1,16 @@
+newmtl Door_Wood
+Ka 0.2 0.2 0.2
+Kd 0.62 0.45 0.3
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Door_Handle
+Ka 0.2 0.2 0.2
+Kd 0.75 0.77 0.82
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+

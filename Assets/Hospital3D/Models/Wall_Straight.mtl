@@ -1,0 +1,40 @@
+newmtl Wall_Base
+Ka 0.2 0.2 0.2
+Kd 0.26 0.28 0.34
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wall_Wainscot
+Ka 0.2 0.2 0.2
+Kd 0.35 0.66 0.67
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wall_Rail
+Ka 0.2 0.2 0.2
+Kd 0.96 0.97 0.98
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wall_Paint
+Ka 0.2 0.2 0.2
+Kd 0.81 0.91 0.89
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wall_Trim
+Ka 0.2 0.2 0.2
+Kd 0.96 0.97 0.98
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+

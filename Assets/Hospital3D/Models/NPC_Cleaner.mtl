@@ -1,0 +1,112 @@
+newmtl Skin
+Ka 0.2 0.2 0.2
+Kd 0.96 0.78 0.65
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Eye
+Ka 0.2 0.2 0.2
+Kd 0.1 0.09 0.18
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl SkinShade
+Ka 0.2 0.2 0.2
+Kd 0.84 0.63 0.5
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Hair_Dark
+Ka 0.2 0.2 0.2
+Kd 0.23 0.16 0.13
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Cap_Blue
+Ka 0.2 0.2 0.2
+Kd 0.19 0.34 0.55
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Mask_White
+Ka 0.2 0.2 0.2
+Kd 0.96 0.97 0.98
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Strap
+Ka 0.2 0.2 0.2
+Kd 0.78 0.8 0.85
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Coverall
+Ka 0.2 0.2 0.2
+Kd 0.24 0.39 0.59
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl CoverallDark
+Ka 0.2 0.2 0.2
+Kd 0.15 0.26 0.42
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Boot
+Ka 0.2 0.2 0.2
+Kd 0.2 0.19 0.25
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Glove_Yellow
+Ka 0.2 0.2 0.2
+Kd 1 0.84 0.25
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Wood
+Ka 0.2 0.2 0.2
+Kd 0.69 0.52 0.34
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Metal
+Ka 0.2 0.2 0.2
+Kd 0.55 0.58 0.64
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Mop_Strands
+Ka 0.2 0.2 0.2
+Kd 0.88 0.89 0.92
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+

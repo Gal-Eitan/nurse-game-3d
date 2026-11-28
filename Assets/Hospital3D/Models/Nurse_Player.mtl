@@ -1,0 +1,88 @@
+newmtl Skin
+Ka 0.2 0.2 0.2
+Kd 0.96 0.78 0.65
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Eye
+Ka 0.2 0.2 0.2
+Kd 0.1 0.09 0.18
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl SkinShade
+Ka 0.2 0.2 0.2
+Kd 0.84 0.63 0.5
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Mouth
+Ka 0.2 0.2 0.2
+Kd 0.8 0.4 0.42
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Hair_Brown
+Ka 0.2 0.2 0.2
+Kd 0.43 0.26 0.17
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Nurse_White
+Ka 0.2 0.2 0.2
+Kd 0.97 0.97 0.98
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Red
+Ka 0.2 0.2 0.2
+Kd 0.86 0.2 0.24
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Nurse_Teal
+Ka 0.2 0.2 0.2
+Kd 0.18 0.67 0.67
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Tights
+Ka 0.2 0.2 0.2
+Kd 0.9 0.93 0.96
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Shoe_White
+Ka 0.2 0.2 0.2
+Kd 0.93 0.94 0.96
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
+newmtl Metal
+Ka 0.2 0.2 0.2
+Kd 0.55 0.58 0.64
+Ks 0 0 0
+Ns 10
+d 1
+illum 1
+
