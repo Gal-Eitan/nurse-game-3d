@@ -1,7 +1,7 @@
+using System;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
-#endif
 
 /// First-person controller for the nurse.
 /// WASD / arrows = move, mouse = look, Shift = sprint, Ctrl or C = crouch, F = flashlight,
@@ -14,6 +14,18 @@ public class NurseFPSController : MonoBehaviour
     public Camera playerCamera;
     public Light flashlight;
     public Transform arms;
+
+    [Header("Input Actions")]
+    public InputAction moveAction = new InputAction("Move", InputActionType.Value);
+    public InputAction lookAction = new InputAction("Look", InputActionType.Value);
+    public InputAction pointAction = new InputAction("Point", InputActionType.Value);
+    public InputAction sprintAction = new InputAction("Sprint", InputActionType.Button);
+    public InputAction crouchAction = new InputAction("Crouch", InputActionType.Button);
+    public InputAction jumpAction = new InputAction("Jump", InputActionType.Button);
+    public InputAction flashlightAction = new InputAction("Flashlight", InputActionType.Button);
+    public InputAction interactAction = new InputAction("Interact", InputActionType.Button);
+    public InputAction escapeAction = new InputAction("Escape", InputActionType.Button);
+    public InputAction clickAction = new InputAction("Click", InputActionType.Button);
 
     [Header("Movement")]
     public float walkSpeed = 2.6f;
@@ -62,6 +74,8 @@ public class NurseFPSController : MonoBehaviour
     NurseInteractable target;
     bool cursorLocked;
 
+    public UnityEvent<Vector3> onMoveCommand; 
+
     void Awake()
     {
         cc = GetComponent<CharacterController>();
@@ -70,7 +84,37 @@ public class NurseFPSController : MonoBehaviour
         currentHeight = standHeight;
         currentEye = standEye;
         if (arms != null) armsStart = arms.localPosition;
+        EnsureDefaultActions();
         SetCursor(lockCursor);
+    }
+
+    void OnEnable()
+    {
+        EnsureDefaultActions();
+        moveAction.Enable();
+        lookAction.Enable();
+        pointAction.Enable();
+        sprintAction.Enable();
+        crouchAction.Enable();
+        jumpAction.Enable();
+        flashlightAction.Enable();
+        interactAction.Enable();
+        escapeAction.Enable();
+        clickAction.Enable();
+    }
+
+    void OnDisable()
+    {
+        moveAction?.Disable();
+        lookAction?.Disable();
+        pointAction?.Disable();
+        sprintAction?.Disable();
+        crouchAction?.Disable();
+        jumpAction?.Disable();
+        flashlightAction?.Disable();
+        interactAction?.Disable();
+        escapeAction?.Disable();
+        clickAction?.Disable();
     }
 
     void Start()
@@ -92,11 +136,11 @@ public class NurseFPSController : MonoBehaviour
         if (cursorLocked)
         {
             DoLook();
-            move = ReadMove();
-            sprintHeld = SprintHeld();
-            crouchHeld = CrouchHeld();
-            jump = JumpPressed();
-            if (FlashlightPressed() && flashlight != null) flashlight.enabled = !flashlight.enabled;
+            move = moveAction.ReadValue<Vector2>();
+            sprintHeld = sprintAction.IsPressed();
+            crouchHeld = crouchAction.IsPressed();
+            jump = jumpAction.WasPressedThisFrame();
+            if (flashlightAction.WasPressedThisFrame() && flashlight != null) flashlight.enabled = !flashlight.enabled;
         }
 
         // speed
@@ -137,12 +181,12 @@ public class NurseFPSController : MonoBehaviour
 
         // interaction
         FindTarget();
-        if (cursorLocked && target != null && InteractPressed()) target.Interact(gameObject);
+        if (cursorLocked && target != null && interactAction.WasPressedThisFrame()) target.Interact(gameObject);
     }
 
     void DoLook()
     {
-        Vector2 look = ReadLook() * lookSensitivity;
+        Vector2 look = lookAction.ReadValue<Vector2>() * 0.1f * lookSensitivity;
         transform.Rotate(0f, look.x, 0f);
         pitch = Mathf.Clamp(pitch - look.y, -maxPitch, maxPitch);
         if (cameraRoot != null) cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
@@ -185,37 +229,88 @@ public class NurseFPSController : MonoBehaviour
 
     void HandleCursor()
     {
-        if (EscapePressed()) SetCursor(false);
-        else if (!cursorLocked && lockCursor && ClickPressed()) SetCursor(true);
+        cursorLocked = Cursor.lockState == CursorLockMode.Locked;
+
+        if (escapeAction.WasPressedThisFrame())
+        {
+            SetCursor(false);
+        }
+        else if (clickAction.WasPressedThisFrame())
+        {
+            if (!cursorLocked)
+            {
+                if (lockCursor) SetCursor(true);
+            }
+            else if (TryGetClickWorldPoint(out Vector3 point))
+            {
+                XXX(point);
+            }
+        }
     }
 
-    // ------------------------------------------------------------- input (old + new Input System)
-#if ENABLE_INPUT_SYSTEM && !ENABLE_LEGACY_INPUT_MANAGER
-    Vector2 ReadMove()
+    bool TryGetClickWorldPoint(out Vector3 point)
     {
-        var k = Keyboard.current;
-        if (k == null) return Vector2.zero;
-        float x = (k.dKey.isPressed || k.rightArrowKey.isPressed ? 1f : 0f) - (k.aKey.isPressed || k.leftArrowKey.isPressed ? 1f : 0f);
-        float y = (k.wKey.isPressed || k.upArrowKey.isPressed ? 1f : 0f) - (k.sKey.isPressed || k.downArrowKey.isPressed ? 1f : 0f);
-        return new Vector2(x, y);
+        point = Vector3.zero;
+        if (playerCamera == null) return false;
+
+        Ray ray = cursorLocked
+            ? playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f))
+            : playerCamera.ScreenPointToRay(pointAction.ReadValue<Vector2>());
+        if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, ~0, QueryTriggerInteraction.Ignore))
+        {
+            point = hit.point;
+            return true;
+        }
+
+        return false;
     }
-    Vector2 ReadLook() { return Mouse.current != null ? Mouse.current.delta.ReadValue() * 0.1f : Vector2.zero; }
-    bool SprintHeld() { return Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed; }
-    bool CrouchHeld() { return Keyboard.current != null && (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.cKey.isPressed); }
-    bool JumpPressed() { return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame; }
-    bool FlashlightPressed() { return Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame; }
-    bool InteractPressed() { return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame; }
-    bool EscapePressed() { return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame; }
-    bool ClickPressed() { return Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame; }
-#else
-    Vector2 ReadMove() { return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")); }
-    Vector2 ReadLook() { return new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * 2f; }
-    bool SprintHeld() { return Input.GetKey(KeyCode.LeftShift); }
-    bool CrouchHeld() { return Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.C); }
-    bool JumpPressed() { return Input.GetKeyDown(KeyCode.Space); }
-    bool FlashlightPressed() { return Input.GetKeyDown(KeyCode.F); }
-    bool InteractPressed() { return Input.GetKeyDown(KeyCode.E); }
-    bool EscapePressed() { return Input.GetKeyDown(KeyCode.Escape); }
-    bool ClickPressed() { return Input.GetMouseButtonDown(0); }
-#endif
+
+    void XXX(Vector3 point)
+    {
+        Debug.Log("Clicked");
+        onMoveCommand.Invoke(point);
+    }
+
+    // ------------------------------------------------------------- input defaults
+    void EnsureDefaultActions()
+    {
+        if (moveAction == null) moveAction = new InputAction("Move", InputActionType.Value);
+        if (moveAction.bindings.Count == 0)
+        {
+            moveAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            moveAction.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
+        }
+
+        if (lookAction == null) lookAction = new InputAction("Look", InputActionType.Value);
+        if (lookAction.bindings.Count == 0) lookAction.AddBinding("<Mouse>/delta");
+
+        if (pointAction == null) pointAction = new InputAction("Point", InputActionType.Value);
+        if (pointAction.bindings.Count == 0) pointAction.AddBinding("<Pointer>/position");
+
+        EnsureButtonAction(ref sprintAction, "Sprint", "<Keyboard>/leftShift");
+        EnsureButtonAction(ref crouchAction, "Crouch", "<Keyboard>/leftCtrl", "<Keyboard>/c");
+        EnsureButtonAction(ref jumpAction, "Jump", "<Keyboard>/space");
+        EnsureButtonAction(ref flashlightAction, "Flashlight", "<Keyboard>/f");
+        EnsureButtonAction(ref interactAction, "Interact", "<Keyboard>/e");
+        EnsureButtonAction(ref escapeAction, "Escape", "<Keyboard>/escape");
+        EnsureButtonAction(ref clickAction, "Click", "<Mouse>/leftButton");
+    }
+
+    static void EnsureButtonAction(ref InputAction action, string name, params string[] bindings)
+    {
+        if (action == null) action = new InputAction(name, InputActionType.Button);
+        if (action.bindings.Count == 0)
+        {
+            foreach (string path in bindings)
+                action.AddBinding(path);
+        }
+    }
 }
