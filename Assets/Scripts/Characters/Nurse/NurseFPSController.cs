@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 /// WASD / arrows = move, mouse = look, Shift = sprint, Ctrl or C = crouch, F = flashlight,
 /// E = interact, Space = jump (off by default), Esc = free the mouse.
 [RequireComponent(typeof(CharacterController))]
-public class NurseFPSController : MonoBehaviour
+public class NurseFPSController : MonoBehaviour, IMoveCommander
 {
     [Header("References (already set in the prefab)")]
     public Transform cameraRoot;
@@ -184,6 +184,10 @@ public class NurseFPSController : MonoBehaviour
         if (cursorLocked && target != null && interactAction.WasPressedThisFrame()) target.Interact(gameObject);
     }
 
+    public UnityEvent<Vector3> GetOnMoveCommand()
+    {
+        return this.onMoveCommand;
+    }
     void DoLook()
     {
         Vector2 look = lookAction.ReadValue<Vector2>() * 0.1f * lookSensitivity;
@@ -312,5 +316,10 @@ public class NurseFPSController : MonoBehaviour
             foreach (string path in bindings)
                 action.AddBinding(path);
         }
+    }
+
+    public bool commandWasReset()
+    {
+        return moveAction.ReadValue<Vector2>().sqrMagnitude > 0.01f;
     }
 }

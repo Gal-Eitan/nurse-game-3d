@@ -324,18 +324,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7f5058cd7451c84193b763fc36e86a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  controller: {fileID: 385766903}
---- !u!114 &385766903 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3779071429163422647, guid: d00e113e0aad22e4d95cef4adafa2e74, type: 3}
-  m_PrefabInstance: {fileID: 1397696985}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 385766901}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 10cab89f86f7d3247a856fe229f4b7ee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NurseFPSController
+  enqueueCommands: 0
 --- !u!195 &385766906
 NavMeshAgent:
   m_ObjectHideFlags: 0
