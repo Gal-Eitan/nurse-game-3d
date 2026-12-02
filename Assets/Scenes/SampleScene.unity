@@ -2565,7 +2565,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 96c4a7e9ea70a0d4bbfdcc48f13d4d35, type: 3}
       propertyPath: m_Name
-      value: Pishoto
+      value: EasterEgg
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
