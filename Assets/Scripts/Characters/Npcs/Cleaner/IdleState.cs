@@ -1,17 +1,26 @@
-public class IdleState : INPCState
+using UnityEngine;
+
+public class IdleState : NPCState
 {
-    public void Enter(NPCStateManager manager)
+    [SerializeField] private NPCState rotationState;
+
+    void Awake()
+    {
+        if (rotationState == null) rotationState = GetComponent<RotationState>();
+    }
+
+    public override void Enter(NPCStateManager manager)
     {
         manager.Mover.ClearQueueAndStop();
     }
 
-    public void Tick(NPCStateManager manager)
+    public override void Tick(NPCStateManager manager)
     {
         if (!manager.IsPlayerNear())
         {
-            manager.ChangeState(manager.RotationState);
+            manager.ChangeState(rotationState);
         }
     }
 
-    public void Exit(NPCStateManager manager) { }
+    public override void Exit(NPCStateManager manager) { }
 }

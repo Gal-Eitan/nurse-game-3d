@@ -1,9 +1,18 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-public class PatrolState : INPCState
+public class PatrolState : NPCState
 {
-    public void Enter(NPCStateManager manager)
+    [SerializeField] private NPCState rotationState;
+    [SerializeField] private NPCState idleState;
+
+    void Awake()
+    {
+        if (rotationState == null) rotationState = GetComponent<RotationState>();
+        if (idleState == null) idleState = GetComponent<IdleState>();
+    }
+
+    public override void Enter(NPCStateManager manager)
     {
         Vector3 origin = manager.transform.position;
         Vector3 rightAxis = manager.transform.right;
@@ -20,21 +29,21 @@ public class PatrolState : INPCState
         }
     }
 
-    public void Tick(NPCStateManager manager)
+    public override void Tick(NPCStateManager manager)
     {
         if (manager.IsPlayerNear())
         {
-            manager.ChangeState(manager.IdleState);
+            manager.ChangeState(idleState);
             return;
         }
 
         if (manager.Mover.HasArrived)
         {
-            manager.ChangeState(manager.RotationState);
+            manager.ChangeState(rotationState);
         }
     }
 
-    public void Exit(NPCStateManager manager)
+    public override void Exit(NPCStateManager manager)
     {
         manager.Mover.ClearQueueAndStop();
     }

@@ -1,19 +1,28 @@
 using UnityEngine;
 
-public class RotationState : INPCState
+public class RotationState : NPCState
 {
+    [SerializeField] private NPCState patrolState;
+    [SerializeField] private NPCState idleState;
+
     private float rotatedDegrees;
 
-    public void Enter(NPCStateManager manager)
+    void Awake()
+    {
+        if (patrolState == null) patrolState = GetComponent<PatrolState>();
+        if (idleState == null) idleState = GetComponent<IdleState>();
+    }
+
+    public override void Enter(NPCStateManager manager)
     {
         rotatedDegrees = 0f;
     }
 
-    public void Tick(NPCStateManager manager)
+    public override void Tick(NPCStateManager manager)
     {
         if (manager.IsPlayerNear())
         {
-            manager.ChangeState(manager.IdleState);
+            manager.ChangeState(idleState);
             return;
         }
 
@@ -26,9 +35,9 @@ public class RotationState : INPCState
 
         if (rotatedDegrees >= totalDegrees)
         {
-            manager.ChangeState(manager.PatrolState);
+            manager.ChangeState(patrolState);
         }
     }
 
-    public void Exit(NPCStateManager manager) { }
+    public override void Exit(NPCStateManager manager) { }
 }

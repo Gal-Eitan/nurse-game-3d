@@ -1,0 +1,79 @@
+# Material definitions for Warrior_Granny_Cart
+
+newmtl Skin
+Kd 0.960 0.780 0.650
+Ka 0.288 0.234 0.195
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl WhiteApron
+Kd 0.960 0.960 0.970
+Ka 0.288 0.288 0.291
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl HelmetGrey
+Kd 0.550 0.570 0.620
+Ka 0.165 0.171 0.186
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl PlumeRed
+Kd 0.860 0.220 0.280
+Ka 0.258 0.066 0.084
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl SandalsBrown
+Kd 0.680 0.480 0.350
+Ka 0.204 0.144 0.105
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl CartMetal
+Kd 0.620 0.650 0.700
+Ka 0.186 0.195 0.210
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl CartHandleRed
+Kd 0.820 0.200 0.220
+Ka 0.246 0.060 0.066
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl WheelDark
+Kd 0.220 0.240 0.270
+Ka 0.066 0.072 0.081
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl GrannyHair
+Kd 0.950 0.960 0.980
+Ka 0.285 0.288 0.294
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl GrannySweater
+Kd 0.360 0.310 0.420
+Ka 0.108 0.093 0.126
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+
+newmtl FeatureBlack
+Kd 0.100 0.100 0.120
+Ka 0.030 0.030 0.036
+Ks 0.150 0.150 0.150
+Ns 25.0
+d 1.0
+

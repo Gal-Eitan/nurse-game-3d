@@ -18,14 +18,16 @@ public class NPCStateManager : MonoBehaviour, IMoveCommander
     [SerializeField] private float rotationSpeed = 180f; // Degrees per second
     [SerializeField] private int rotationCount = 3;
 
-    private INPCState currentState;
+    [SerializeField]
+    private NPCState currentState;
     private readonly UnityEvent<Vector3> onMoveCommand = new UnityEvent<Vector3>();
 
     // Cached state instances
-    public PatrolState PatrolState { get; private set; }
-    public RotationState RotationState { get; private set; }
-    public IdleState IdleState { get; private set; }
-
+    //public PatrolState PatrolState { get; private set; }
+    //public RotationState RotationState { get; private set; }
+    //public IdleState IdleState { get; private set; }
+    
+    //[SerializeField]  int rotationCount = 3;
     public AgentMover Mover => mover;
     public float StepDistance => stepDistance;
     public int PatrolCycles => patrolCycles;
@@ -36,14 +38,15 @@ public class NPCStateManager : MonoBehaviour, IMoveCommander
     {
         if (mover == null) mover = GetComponent<AgentMover>();
 
-        PatrolState = new PatrolState();
-        RotationState = new RotationState();
-        IdleState = new IdleState();
+        //PatrolState = new PatrolState();
+        //RotationState = new RotationState();
+        //IdleState = new IdleState();
     }
 
     void Start()
     {
-        ChangeState(PatrolState);
+        currentState?.Enter(this);
+        //ChangeState(PatrolState);
     }
 
     void Update()
@@ -51,7 +54,7 @@ public class NPCStateManager : MonoBehaviour, IMoveCommander
         currentState?.Tick(this);
     }
 
-    public void ChangeState(INPCState newState)
+    public void ChangeState(NPCState newState)
     {
         currentState?.Exit(this);
         currentState = newState;
