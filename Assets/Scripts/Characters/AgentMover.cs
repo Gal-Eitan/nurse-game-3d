@@ -135,4 +135,8 @@ void Update()
         agent.SetDestination(targetQueue.Dequeue());
     }
     public bool HasArrived => agent != null && !agent.pathPending && !agent.hasPath && targetQueue.Count == 0;
+    public void Rotate(float yDegrees)
+    {
+        transform.Rotate(0f, yDegrees, 0f);
+    }
 }

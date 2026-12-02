@@ -21,7 +21,7 @@ public class RotationState : INPCState
         float step = manager.RotationSpeed * Time.deltaTime;
         float angle = Mathf.Min(step, totalDegrees - rotatedDegrees);
 
-        manager.transform.Rotate(0f, angle, 0f);
+        manager.Mover.Rotate(angle);
         rotatedDegrees += angle;
 
         if (rotatedDegrees >= totalDegrees)
