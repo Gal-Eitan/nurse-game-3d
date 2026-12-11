@@ -20,6 +20,7 @@ public static class RoomSignsTool
         Place(TutorialLevelBuilder.ScenePath, TutorialLevelBuilder.RoomDoors);
         Place(EasyLevelBuilder.ScenePath, EasyLevelBuilder.RoomDoors);
         Place(MediumLevelBuilder.ScenePath, MediumLevelBuilder.RoomDoors);
+        Place(HardLevelBuilder.ScenePath, HardLevelBuilder.RoomDoors);
     }
 
     private static void Place(string scenePath, LevelBuildKit.RoomDoor[] doors)

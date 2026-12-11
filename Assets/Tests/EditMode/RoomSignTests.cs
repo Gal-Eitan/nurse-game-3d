@@ -10,7 +10,7 @@ public class RoomSignTests
 {
     private static readonly string[] Levels =
     {
-        TutorialLevelBuilder.ScenePath, EasyLevelBuilder.ScenePath, MediumLevelBuilder.ScenePath,
+        TutorialLevelBuilder.ScenePath, EasyLevelBuilder.ScenePath, MediumLevelBuilder.ScenePath, HardLevelBuilder.ScenePath,
     };
 
     [Test]

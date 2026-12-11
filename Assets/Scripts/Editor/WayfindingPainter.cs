@@ -33,7 +33,10 @@ public static class WayfindingPainter
     private const float ChevronSpacing = 1.5f;
     private const float TurnCost = 1.5f;          // metres of detour one turn is worth avoiding
     private const float CentreWeight = 4f;        // extra cost near walls, so lines run mid-corridor
-    private const float ReuseFactor = 0.7f;       // cells this line already uses are cheaper: routes merge into one trunk
+    private const float ReuseFactor = 0.5f;       // cells this line already uses are cheaper: routes merge into one trunk
+    private const float ShareFactor = 0.8f;       // cells other lines use are a bit cheaper: lines share corridors in lanes
+    private const float OpenFloorClearance = 1.2f; // farther than this from any wall = open floor (halls, stations), not a corridor
+    private const float OpenFloorFactor = 1.5f;   // lines follow corridors and cross open floor only when it saves real distance
     private const float LabelSpacing = 5f;
     private const float ClearanceCap = 1.0f;      // beyond this distance from a wall, all cells are equal
     private const float Lift = 0.02f;             // above the floor, against z-fighting
@@ -53,6 +56,7 @@ public static class WayfindingPainter
     public static readonly string[] LevelScenes =
     {
         TutorialLevelBuilder.ScenePath, EasyLevelBuilder.ScenePath, MediumLevelBuilder.ScenePath,
+        HardLevelBuilder.ScenePath,
     };
 
     [MenuItem("Tools/Last Shift/Paint Wayfinding Lines (all levels)")]
@@ -138,6 +142,7 @@ public static class WayfindingPainter
         var routes = new List<List<List<int>>>();
         var lanes = new List<float>();
         var labels = new List<LabelSpot>();
+        var painted = new HashSet<int>(); // cells used by the lines routed so far
         for (int li = 0; li < destinations.Count; li++)
         {
             Destination dest = destinations[li];
@@ -146,7 +151,8 @@ public static class WayfindingPainter
             lineGo.AddComponent<WayfindingLine>().Configure(dest.Name, dest.Color, dest.Target);
 
             float lane = (li - (destinations.Count - 1) / 2f) * LaneSpacing;
-            List<List<int>> paths = Route(grid, dest.Goal, starts);
+            List<List<int>> paths = Route(grid, dest.Goal, starts, painted);
+            foreach (List<int> path in paths) painted.UnionWith(path);
             PlaceLabels(grid, paths, lane, dest, lineGo.transform, labels);
             routes.Add(paths);
             lanes.Add(lane);
@@ -338,14 +344,14 @@ public static class WayfindingPainter
     /// Routes (cell lists, start -> goal) from every start to the goal. Starts are routed in order and
     /// each prefers the cells earlier routes use, so the line forms one trunk with short branches.
     /// </summary>
-    private static List<List<int>> Route(Grid g, Vector3 goalPoint, List<Vector3> starts)
+    private static List<List<int>> Route(Grid g, Vector3 goalPoint, List<Vector3> starts, HashSet<int> otherLines)
     {
         int goal = NearestCell(g, goalPoint, null);
         var used = new HashSet<int>();
         var paths = new List<List<int>>();
         foreach (Vector3 start in starts)
         {
-            List<int> path = RouteOne(g, goal, start, used);
+            List<int> path = RouteOne(g, goal, start, used, otherLines);
             if (path == null)
                 continue;
             paths.Add(path);
@@ -354,7 +360,7 @@ public static class WayfindingPainter
         return paths;
     }
 
-    private static List<int> RouteOne(Grid g, int goal, Vector3 start, HashSet<int> used)
+    private static List<int> RouteOne(Grid g, int goal, Vector3 start, HashSet<int> used, HashSet<int> otherLines)
     {
         int states = g.Count * 5;
         var dist = new float[states];
@@ -378,7 +384,9 @@ public static class WayfindingPainter
                 if (p < 0 || !g.Link[p * 4 + e])
                     continue;
                 float step = Cell * (1f + CentreWeight * (1f - Mathf.Min(g.Clearance[p], ClearanceCap) / ClearanceCap))
-                    * (used.Contains(p) && used.Contains(cell) ? ReuseFactor : 1f);
+                    * (g.Clearance[p] > OpenFloorClearance ? OpenFloorFactor : 1f)
+                    * (used.Contains(p) && used.Contains(cell) ? ReuseFactor
+                        : otherLines.Contains(p) && otherLines.Contains(cell) ? ShareFactor : 1f);
                 float next = cost + step + (d != Arrived && d != e ? TurnCost : 0f);
                 int ps = p * 5 + e;
                 if (next < dist[ps])
