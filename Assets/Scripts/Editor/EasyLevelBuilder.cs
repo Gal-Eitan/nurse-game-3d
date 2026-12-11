@@ -31,6 +31,14 @@ public static class EasyLevelBuilder
     public const float ExpiryPenalty = 10f;
     public static readonly string[] SymptomIds = { "Headache", "Fever", "Dehydration", "BleedingCut", "Burn" };
 
+    /// <summary>Patient-room doors (corridor face of the wall, direction into the corridor), file space.</summary>
+    public static readonly RoomDoor[] RoomDoors =
+    {
+        new RoomDoor("Room 201", 6.0f, 9.45f, 0f, -1f),
+        new RoomDoor("Room 202", 11.35f, 9.45f, 0f, -1f),
+        new RoomDoor("Room 203", 17.1f, 9.45f, 0f, -1f),
+    };
+
     [MenuItem("Tools/Last Shift/Build Easy Level")]
     public static void Build()
     {
@@ -73,6 +81,7 @@ public static class EasyLevelBuilder
         Vending(ctx, "VendingMachine_Food", P(22.55f, 6.0f), Yaw(-90f));   // east wall of the break room
         Vending(ctx, "VendingMachine_Drink", P(22.55f, 7.1f), Yaw(-90f));
 
+        RoomSigns(ctx.Scene, RoomDoors);
         Finish(ctx, ScenePath, NavMeshAssetPath);
         Debug.Log("Easy level built: " + ScenePath);
     }

@@ -225,12 +225,93 @@ public static class LevelBuildKit
         return machine;
     }
 
+    // ================================================================ room signs
+
+    /// <summary>
+    /// A patient room's door: centre on the CORRIDOR face of its wall, and the direction from the wall
+    /// into the corridor, both in OBJ file space (like P / Yaw).
+    /// </summary>
+    public readonly struct RoomDoor
+    {
+        public readonly string Room;
+        public readonly float X, Z, NormalX, NormalZ;
+
+        public RoomDoor(string room, float x, float z, float normalX, float normalZ)
+        {
+            Room = room; X = x; Z = z; NormalX = normalX; NormalZ = normalZ;
+        }
+    }
+
+    private const float SignHeight = 2.2f;      // plate centre; the nurse's eyes are at 1.6 m
+    public const float SignBesideDoor = 0.62f; // from door centre along the wall, so it never hangs in the doorway
+
+    /// <summary>Mounts (or re-mounts) the room's projecting sign beside its door and binds it to the patient.</summary>
+    public static GameObject MountRoomSign(Transform room, BasePatient patient, RoomDoor door)
+    {
+        Transform existing = room.Find("RoomSign");
+        GameObject sign = existing != null
+            ? existing.gameObject
+            : InstantiatePrefab(LevelPropsBuilder.Folder + "/RoomSign.prefab", room);
+        sign.name = "RoomSign";
+
+        Vector3 intoCorridor = new Vector3(-door.NormalX, 0f, door.NormalZ).normalized; // file -> Unity
+        Vector3 alongWall = Vector3.Cross(intoCorridor, Vector3.up);
+        sign.transform.SetPositionAndRotation(
+            P(door.X, door.Z) + alongWall * SignBesideDoor + Vector3.up * SignHeight,
+            Quaternion.LookRotation(alongWall, Vector3.up)); // local +X = intoCorridor
+
+        var component = sign.GetComponent<global::RoomSign>();
+        var so = new SerializedObject(component);
+        so.FindProperty("patient").objectReferenceValue = patient;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        // Show the right text in the editor too (recorded as instance overrides).
+        string number = global::RoomSign.RoomNumber(patient.RoomName);
+        foreach (TMPro.TMP_Text t in sign.GetComponentsInChildren<TMPro.TMP_Text>(true))
+        {
+            var tso = new SerializedObject(t);
+            tso.FindProperty("m_text").stringValue = t.name.EndsWith("Room") ? number : patient.PatientName;
+            tso.ApplyModifiedPropertiesWithoutUndo();
+        }
+        return sign;
+    }
+
+    /// <summary>Signs for every listed patient room in an open level (rooms live under "Patients/&lt;Room&gt;").</summary>
+    public static int RoomSigns(Scene scene, IEnumerable<RoomDoor> doors)
+    {
+        int placed = 0;
+        foreach (RoomDoor door in doors)
+        {
+            Transform room = FindPatientRoom(scene, door.Room);
+            BasePatient patient = room != null ? room.GetComponentInChildren<BasePatient>(true) : null;
+            if (patient == null)
+            {
+                Debug.LogWarning($"{scene.name}: no patient room '{door.Room}' for a sign.");
+                continue;
+            }
+
+            MountRoomSign(room, patient, door);
+            placed++;
+        }
+        return placed;
+    }
+
+    private static Transform FindPatientRoom(Scene scene, string room)
+    {
+        foreach (GameObject root in scene.GetRootGameObjects())
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == room && t.parent != null && t.parent.name == "Patients")
+                    return t;
+        return null;
+    }
+
     // ================================================================ finish
 
     /// <summary>Bakes the NavMesh into its own asset, saves the scene and adds it to Build Settings.</summary>
     public static void Finish(LevelContext ctx, string scenePath, string navMeshAssetPath)
     {
         BakeNavMesh(ctx, navMeshAssetPath);
+        WayfindingPainter.Paint(ctx.Scene); // routes come from the NavMesh, so after the bake
         EditorSceneManager.MarkSceneDirty(ctx.Scene);
         EditorSceneManager.SaveScene(ctx.Scene);
         AddToBuildSettings(scenePath);

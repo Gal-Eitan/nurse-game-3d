@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Easy.unity
     guid: 56621de28b1035745b5d45bc414f6b09
   - enabled: 1
+    path: Assets/Scenes/Medium.unity
+    guid: 76df1d3b187de444088e8e7a554b5138
+  - enabled: 1
     path: Assets/Scenes/EndScreens/VictoryScreen.unity
     guid: fbc4563918c0c094fbdfe88e26893373
   - enabled: 1

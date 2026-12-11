@@ -52,7 +52,8 @@ public class EasyFlowTests
         Assert.AreEqual(1, ShiftSession.LastResult.PatientsTreated);
 
         yield return null;
-        Assert.IsFalse(Object.FindAnyObjectByType<LevelManager>().HasNextLevel, "Medium isn't built yet");
+        // (Not loaded here: later tests build their own closet UI and must not find Medium's.)
+        Assert.IsTrue(Object.FindAnyObjectByType<LevelManager>().HasNextLevel, "Medium follows Easy");
     }
 }
 #endif

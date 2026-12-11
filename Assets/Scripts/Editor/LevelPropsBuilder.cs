@@ -33,6 +33,7 @@ public static class LevelPropsBuilder
         BuildOrUpdate("VendingMachine_Food", () => BuildVendingMachine("VendingMachine_Food", VendingMachine.StatType.Energy, "SNACKS", "M_Red", "Buy a snack  (+Hunger)"), null);
         BuildOrUpdate("VendingMachine_Drink", () => BuildVendingMachine("VendingMachine_Drink", VendingMachine.StatType.Wakefulness, "COFFEE", "M_Cap_Blue", "Buy a coffee  (+Wakefulness)"), null);
         BuildOrUpdate("TutorialMarker", BuildTutorialMarker, null);
+        BuildOrUpdate("RoomSign", BuildRoomSign, null);
 
         AssetDatabase.SaveAssets();
         Debug.Log("Level props created/updated in " + Folder);
@@ -167,6 +168,63 @@ public static class LevelPropsBuilder
             Debug.LogWarning("LevelPropsBuilder: missing material " + material);
         else
             cube.GetComponent<MeshRenderer>().sharedMaterial = mat;
+    }
+
+    // ---------------------------------------------------------------- room sign
+
+    /// <summary>
+    /// Projecting (blade) sign: the root sits on the corridor wall, local +X points out into the corridor,
+    /// the plate hangs under a rail and is readable from both directions along the corridor.
+    /// </summary>
+    private static GameObject BuildRoomSign()
+    {
+        var root = new GameObject("RoomSign");
+        var sign = root.AddComponent<RoomSign>();
+
+        Box(root, "Rail", new Vector3(0.46f, 0.24f, 0), new Vector3(0.92f, 0.03f, 0.03f), "M_Metal");
+        Box(root, "Plate", new Vector3(0.5f, 0.02f, 0), new Vector3(0.8f, 0.40f, 0.05f), "M_F_White");
+        Box(root, "Accent", new Vector3(0.5f, -0.20f, 0), new Vector3(0.8f, 0.08f, 0.06f), "M_F_White");
+
+        var rooms = new System.Collections.Generic.List<TMP_Text>();
+        var names = new System.Collections.Generic.List<TMP_Text>();
+        foreach ((string side, float z, float yaw) in new[] { ("Front", -0.03f, 0f), ("Back", 0.03f, 180f) })
+        {
+            rooms.Add(SignText(root, side + "_Room", new Vector3(0.5f, 0.07f, z), yaw, 2.4f, FontStyles.Bold, new Vector2(0.76f, 0.22f)));
+            names.Add(SignText(root, side + "_Name", new Vector3(0.5f, -0.09f, z), yaw, 1.05f, FontStyles.Normal, new Vector2(0.76f, 0.1f)));
+        }
+
+        var so = new SerializedObject(sign);
+        SerializedProperty roomArr = so.FindProperty("roomTexts");
+        SerializedProperty nameArr = so.FindProperty("nameTexts");
+        roomArr.arraySize = rooms.Count;
+        nameArr.arraySize = names.Count;
+        for (int i = 0; i < rooms.Count; i++)
+        {
+            roomArr.GetArrayElementAtIndex(i).objectReferenceValue = rooms[i];
+            nameArr.GetArrayElementAtIndex(i).objectReferenceValue = names[i];
+        }
+        so.FindProperty("accent").objectReferenceValue = root.transform.Find("Accent").GetComponent<Renderer>();
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return root;
+    }
+
+    private static TMP_Text SignText(GameObject parent, string name, Vector3 position, float yaw, float size, FontStyles style, Vector2 box)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent.transform, false);
+        go.transform.localPosition = position;
+        go.transform.localRotation = Quaternion.Euler(0, yaw, 0); // TMP reads from -Z; the back face is turned around
+        var tmp = go.AddComponent<TextMeshPro>();
+        tmp.text = name.EndsWith("Room") ? "000" : "Patient";
+        tmp.fontSize = size;
+        tmp.fontStyle = style;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = new Color(0.12f, 0.12f, 0.14f);
+        tmp.enableAutoSizing = name.EndsWith("Name"); // long names shrink to fit the plate
+        tmp.fontSizeMin = 0.6f;
+        tmp.fontSizeMax = size;
+        ((RectTransform)go.transform).sizeDelta = box;
+        return tmp;
     }
 
     // ---------------------------------------------------------------- tutorial marker

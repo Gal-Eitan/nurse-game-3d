@@ -29,6 +29,14 @@ public static class TutorialLevelBuilder
 
     private static readonly string[] PatientNames = { "Mr. Cohen", "Ms. Levi", "Mr. Mizrahi" };
 
+    /// <summary>Patient-room doors (corridor face of the wall, direction into the corridor), file space.</summary>
+    public static readonly RoomDoor[] RoomDoors =
+    {
+        new RoomDoor("Room 101", 8.05f, 8.55f, 0f, -1f),  // NW room, door onto the corridor
+        new RoomDoor("Room 102", 14.15f, 8.55f, 0f, -1f), // NE room
+        new RoomDoor("Room 103", 5.5f, 3.1f, 1f, 0f),     // W room, door onto the hall
+    };
+
     [MenuItem("Tools/Last Shift/Build Tutorial Level")]
     public static void Build()
     {
@@ -104,6 +112,7 @@ public static class TutorialLevelBuilder
         Button continueButton = tutorialUI.GetComponentInChildren<Button>(true);
         UnityEventTools.AddVoidPersistentListener(continueButton.onClick, manager.OnContinuePressed);
 
+        RoomSigns(ctx.Scene, RoomDoors);
         Finish(ctx, ScenePath, NavMeshAssetPath);
         Debug.Log("Tutorial level built: " + ScenePath);
     }
