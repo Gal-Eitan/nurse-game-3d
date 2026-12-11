@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d6e70b518b745242b08bdf3c53c6c4e, type: 3}
+  m_Name: TreatmentCatalog
+  m_EditorClassIdentifier: LastShift.Gameplay::TreatmentCatalog
+  items:
+  - {fileID: 11400000, guid: c0cdb4c425bc0e54d8261f36c9947352, type: 2}
+  - {fileID: 11400000, guid: b3004bc573c04c641a792a5b16588e80, type: 2}
+  - {fileID: 11400000, guid: da5dd5488aecbae4db691c52ad417040, type: 2}
+  - {fileID: 11400000, guid: 5d5505cd3e13b0643b88a9461952f72e, type: 2}
+  - {fileID: 11400000, guid: ad351e03aff373e4bafb779189b0cca5, type: 2}
+  - {fileID: 11400000, guid: a7d03c34f1c70d6419aef796b609322c, type: 2}
+  - {fileID: 11400000, guid: 9fdbaff9d7ad9d0429100d3f2ff9c070, type: 2}
+  symptoms:
+  - {fileID: 11400000, guid: 9461f4ee3d273394b94d3ef39846f419, type: 2}
+  - {fileID: 11400000, guid: 31a7509768d8f9c4aacaea63cbbd0ffa, type: 2}
+  - {fileID: 11400000, guid: 0b074c1806192514bba2a69b787753bd, type: 2}
+  - {fileID: 11400000, guid: 3b032d3b674a03141a1b22151bae6582, type: 2}
+  - {fileID: 11400000, guid: 75538bf2d789bd44eb48a77de5e384b0, type: 2}
+  - {fileID: 11400000, guid: 77e3346d7be997048a21cfea5e5d3c98, type: 2}
+  - {fileID: 11400000, guid: ee8c9458428627043a3d31ff2078d3c1, type: 2}
+  - {fileID: 11400000, guid: 2117e027bc973ac498691bfe211042a0, type: 2}

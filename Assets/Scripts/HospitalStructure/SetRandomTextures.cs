@@ -69,7 +69,7 @@ public class SetRandomTextures : MonoBehaviour
     // Put your tile pattern logic here
     private int GetTextureForTile(int x, int z, int totalTextures)
     {
-        return Random.Range(0,totalTextures);
+        return Random.Range(0, totalTextures);
         //return (x + z) % totalTextures;
     }
 }

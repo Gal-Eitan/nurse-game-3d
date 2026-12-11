@@ -73,8 +73,23 @@ public class NurseFPSController : MonoBehaviour, IMoveCommander
     Vector3 armsStart;
     NurseInteractable target;
     bool cursorLocked;
+    int uiFocusCount;
 
-    public UnityEvent<Vector3> onMoveCommand; 
+    /// <summary>True while a UI panel (e.g. a medical container) needs the mouse.</summary>
+    public bool HasUIFocus => uiFocusCount > 0;
+
+    /// <summary>
+    /// Call with true when a panel that needs the mouse opens, false when it closes (calls must pair).
+    /// While focused the cursor stays free, so look, movement and interaction pause (time does not),
+    /// and clicks go to the UI instead of re-locking the cursor or click-to-move.
+    /// </summary>
+    public void SetUIFocus(bool focused)
+    {
+        uiFocusCount = Mathf.Max(0, uiFocusCount + (focused ? 1 : -1));
+        SetCursor(uiFocusCount == 0 && lockCursor);
+    }
+
+    public UnityEvent<Vector3> onMoveCommand;
 
     void Awake()
     {
@@ -239,7 +254,7 @@ public class NurseFPSController : MonoBehaviour, IMoveCommander
         {
             SetCursor(false);
         }
-        else if (clickAction.WasPressedThisFrame())
+        else if (clickAction.WasPressedThisFrame() && !HasUIFocus)
         {
             if (!cursorLocked)
             {

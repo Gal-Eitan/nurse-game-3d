@@ -26,7 +26,7 @@ public class NPCStateManager : MonoBehaviour, IMoveCommander
     //public PatrolState PatrolState { get; private set; }
     //public RotationState RotationState { get; private set; }
     //public IdleState IdleState { get; private set; }
-    
+
     //[SerializeField]  int rotationCount = 3;
     public AgentMover Mover => mover;
     public float StepDistance => stepDistance;
