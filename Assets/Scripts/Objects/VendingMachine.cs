@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class VendingMachine : MonoBehaviour
@@ -14,6 +15,12 @@ public class VendingMachine : MonoBehaviour
     [SerializeField, Min(0f)]
     private float restoreAmount = 20f;
 
+    public StatType RestoredStat => statToRestore;
+    public float RestoreAmount => restoreAmount;
+
+    /// <summary>Raised each time the nurse uses this machine (even if the stat was already full).</summary>
+    public event Action<VendingMachine> Used;
+
     public void Interact(PlayerStats playerStats)
     {
         Debug.Log("Vending machine interaction triggered!");
@@ -29,6 +36,8 @@ public class VendingMachine : MonoBehaviour
             Debug.LogWarning("Invalid restoration amount!");
             return;
         }
+
+        Used?.Invoke(this);
 
         switch (statToRestore)
         {

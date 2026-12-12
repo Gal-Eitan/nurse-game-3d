@@ -17,11 +17,19 @@ public enum RequestEndReason
 /// </summary>
 public class PatientRequestTracker : MonoBehaviour
 {
+    [Tooltip("Most patients that can need the nurse at the same time. A patient due to request while the " +
+             "limit is reached asks again after its next interval. 0 = no limit.")]
+    [SerializeField, Min(0)] private int maxSimultaneousRequests = 0;
+
     private readonly List<BasePatient> patients = new();
     private readonly List<BasePatient> activeRequests = new();
 
     public IReadOnlyList<BasePatient> Patients => patients;
     public IReadOnlyList<BasePatient> ActiveRequests => activeRequests;
+    public int MaxSimultaneousRequests => maxSimultaneousRequests;
+
+    /// <summary>False while the level's limit on simultaneous requests is reached.</summary>
+    public bool HasFreeRequestSlot => maxSimultaneousRequests <= 0 || activeRequests.Count < maxSimultaneousRequests;
 
     public event Action<BasePatient> RequestAdded;
     public event Action<BasePatient> RequestUpdated;

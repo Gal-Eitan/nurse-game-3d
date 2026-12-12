@@ -25,7 +25,7 @@ using static LevelBuildKit;
 public static class EasyLevelBuilder
 {
     public const string ScenePath = "Assets/Scenes/Easy.unity";
-    private const string NavMeshAssetPath = "Assets/Scenes/Easy/NavMesh-Easy.asset";
+    public const string NavMeshAssetPath = "Assets/Scenes/Easy/NavMesh-Easy.asset";
 
     public const float RequestDuration = 120f;
     public const float ExpiryPenalty = 10f;

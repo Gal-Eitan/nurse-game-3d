@@ -23,7 +23,7 @@ using static LevelBuildKit;
 public static class MediumLevelBuilder
 {
     public const string ScenePath = "Assets/Scenes/Medium.unity";
-    private const string NavMeshAssetPath = "Assets/Scenes/Medium/NavMesh-Medium.asset";
+    public const string NavMeshAssetPath = "Assets/Scenes/Medium/NavMesh-Medium.asset";
 
     public const string ShiftDuration = "6:00";
     public const float RequestDuration = 90f;

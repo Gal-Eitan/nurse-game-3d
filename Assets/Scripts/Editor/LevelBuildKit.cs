@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.Events;
@@ -317,7 +318,20 @@ public static class LevelBuildKit
         AddToBuildSettings(scenePath);
     }
 
-    private static void BakeNavMesh(LevelContext ctx, string assetPath)
+    private static void BakeNavMesh(LevelContext ctx, string assetPath) => BakeNavMesh(ctx.Nurse, assetPath);
+
+    /// <summary>
+    /// Re-bakes an existing level's NavMesh (after its walls changed). The new bake replaces the
+    /// previous NavMesh asset at the same path, as Unity's own Bake button does.
+    /// </summary>
+    public static void RebakeNavMesh(Scene scene, string assetPath)
+    {
+        NurseFPSController nurse = scene.GetRootGameObjects()
+            .SelectMany(r => r.GetComponentsInChildren<NurseFPSController>(true)).FirstOrDefault();
+        BakeNavMesh(nurse != null ? nurse.gameObject : null, assetPath);
+    }
+
+    private static void BakeNavMesh(GameObject nurseObject, string assetPath)
     {
         NavMeshSurface surface = Object.FindAnyObjectByType<NavMeshSurface>();
         if (surface == null)
@@ -330,10 +344,10 @@ public static class LevelBuildKit
         surface.RemoveData();
         surface.navMeshData = null;
 
-        bool nurseWasActive = ctx.Nurse != null && ctx.Nurse.activeSelf;
-        if (ctx.Nurse != null) ctx.Nurse.SetActive(false); // its CharacterController would carve a hole at the spawn
+        bool nurseWasActive = nurseObject != null && nurseObject.activeSelf;
+        if (nurseObject != null) nurseObject.SetActive(false); // its CharacterController would carve a hole at the spawn
         surface.BuildNavMesh();
-        if (ctx.Nurse != null) ctx.Nurse.SetActive(nurseWasActive);
+        if (nurseObject != null) nurseObject.SetActive(nurseWasActive);
 
         string folder = Path.GetDirectoryName(assetPath).Replace('\\', '/');
         if (!AssetDatabase.IsValidFolder(folder))

@@ -34,11 +34,24 @@ public class PlayerStats : MonoBehaviour
     private float DistanceFromDissmisal_initial_percent = 100f;
 
     [Header("Drain Rates")]
+    [Tooltip("Energy (shown as Hunger) lost per second while the nurse is moving.")]
     [SerializeField, Min(0f)]
     private float energyDrainRate = 1f;
 
+    [Tooltip("Energy drains this many times faster while sprinting.")]
+    [SerializeField, Min(1f)]
+    private float sprintEnergyDrainMultiplier = 1.5f;
+
+    [Tooltip("Wakefulness lost per second of shift time, whether or not the nurse moves.")]
     [SerializeField, Min(0f)]
     private float wakeFulnessDrainRate = 1f;
+
+    [Tooltip("Wakefulness only drains while the shift clock runs (e.g. not during the tutorial's explanations).")]
+    [SerializeField] private bool wakefulnessDrainsOnlyDuringShift = true;
+
+    [Header("Sources (found in the scene when empty)")]
+    [SerializeField] private ShiftTimer shiftTimer;
+    [SerializeField] private NurseFPSController nurse;
 
     [Header("Input")]
     [SerializeField]
@@ -59,6 +72,12 @@ public class PlayerStats : MonoBehaviour
     /// <summary>Raised whenever a stat value actually changes. Values are 0-100.</summary>
     public event Action<Stat, float> StatChanged;
 
+    /// <summary>Raised when Shift Penalty is applied, with its cause and the amount actually applied.</summary>
+    public event Action<PenaltyCause, float> PenaltyApplied;
+
+    /// <summary>Raised when energy or wakefulness is restored, with the amount actually gained.</summary>
+    public event Action<Stat, float> ResourceRestored;
+
     public bool IsGameOver => gameOverTriggered;
 
     public float GetValue(Stat stat) => values[(int)stat];
@@ -78,6 +97,9 @@ public class PlayerStats : MonoBehaviour
 
     private void Start()
     {
+        if (shiftTimer == null) shiftTimer = FindAnyObjectByType<ShiftTimer>();
+        if (nurse == null) nurse = FindAnyObjectByType<NurseFPSController>();
+
         if (emptyBars != null)
         {
             emptyBars.ForEach(b =>
@@ -95,6 +117,11 @@ public class PlayerStats : MonoBehaviour
         if (gameOverTriggered)
             return;
 
+        // Wakefulness: every second of the shift.
+        if (!wakefulnessDrainsOnlyDuringShift || shiftTimer == null || shiftTimer.IsRunning)
+            ChangeStat(Stat.Wakefulness, -wakeFulnessDrainRate * Time.deltaTime);
+
+        // Energy: only while moving, faster while sprinting.
         if (moveAction != null && moveAction.action != null)
         {
             Vector2 movement =
@@ -102,8 +129,8 @@ public class PlayerStats : MonoBehaviour
 
             if (movement.sqrMagnitude > 0.0001f)
             {
-                ChangeStat(Stat.Energy, -energyDrainRate * Time.deltaTime);
-                ChangeStat(Stat.Wakefulness, -wakeFulnessDrainRate * Time.deltaTime);
+                float multiplier = nurse != null && nurse.IsSprinting ? sprintEnergyDrainMultiplier : 1f;
+                ChangeStat(Stat.Energy, -energyDrainRate * multiplier * Time.deltaTime);
             }
         }
 
@@ -117,7 +144,7 @@ public class PlayerStats : MonoBehaviour
         if (amount <= 0f || gameOverTriggered)
             return;
 
-        ChangeStat(Stat.Energy, amount);
+        Restore(Stat.Energy, amount);
 
         Debug.Log($"Restored {amount}% energy.");
     }
@@ -128,18 +155,34 @@ public class PlayerStats : MonoBehaviour
         if (amount <= 0f || gameOverTriggered)
             return;
 
-        ChangeStat(Stat.Wakefulness, amount);
+        Restore(Stat.Wakefulness, amount);
 
         Debug.Log($"Restored {amount}% wakefulness.");
     }
 
+    private void Restore(Stat stat, float amount)
+    {
+        float before = GetValue(stat);
+        ChangeStat(stat, amount);
+        float gained = GetValue(stat) - before;
+
+        if (gained > 0f)
+            ResourceRestored?.Invoke(stat, gained);
+    }
+
     /// <summary>Moves the nurse closer to dismissal by a percentage of the full bar.</summary>
-    public void ApplyDismissalPenalty(float amount)
+    public void ApplyDismissalPenalty(float amount, PenaltyCause cause = PenaltyCause.Other)
     {
         if (amount <= 0f || gameOverTriggered)
             return;
 
+        float before = GetValue(Stat.DistanceFromDismissal);
         ChangeStat(Stat.DistanceFromDismissal, -amount);
+        float applied = before - GetValue(Stat.DistanceFromDismissal);
+
+        if (applied > 0f)
+            PenaltyApplied?.Invoke(cause, applied);
+
         CheckGameOver();
     }
 

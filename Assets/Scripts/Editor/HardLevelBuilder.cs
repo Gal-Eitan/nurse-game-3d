@@ -23,7 +23,7 @@ using static LevelBuildKit;
 public static class HardLevelBuilder
 {
     public const string ScenePath = "Assets/Scenes/Hard.unity";
-    private const string NavMeshAssetPath = "Assets/Scenes/Hard/NavMesh-Hard.asset";
+    public const string NavMeshAssetPath = "Assets/Scenes/Hard/NavMesh-Hard.asset";
 
     public const string ShiftDuration = "7:00";
     public const float RequestDuration = 75f;

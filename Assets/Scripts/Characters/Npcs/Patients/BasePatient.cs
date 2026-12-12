@@ -47,6 +47,11 @@ public class BasePatient : MonoBehaviour
     [SerializeField, Min(0f)]
     private float expiryPenalty = 10f;
 
+    [Tooltip("Shift Penalty added (percent of the full bar) when the nurse gives an item that doesn't treat " +
+             "the symptom. Empty-handed attempts never cost anything. 0 = wrong items are only rejected.")]
+    [SerializeField, Min(0f)]
+    private float wrongTreatmentPenalty = 0f;
+
     [Tooltip("Optional. Built-in thresholds are used when empty.")]
     [SerializeField] private UrgencySettings urgencySettings;
 
@@ -82,6 +87,7 @@ public class BasePatient : MonoBehaviour
     public bool HasDeadline { get; private set; }
     public float RequestDuration => requestDuration;
     public float ExpiryPenalty => expiryPenalty;
+    public float WrongTreatmentPenalty => wrongTreatmentPenalty;
     public float RemainingTime { get; private set; }
     public float RemainingFraction => HasDeadline && requestDuration > 0f ? Mathf.Clamp01(RemainingTime / requestDuration) : 1f;
     public UrgencyLevel Urgency { get; private set; }
@@ -189,6 +195,13 @@ public class BasePatient : MonoBehaviour
         if (HasActiveRequest)
             return;
 
+        // The level may limit how many patients need the nurse at once: ask again later.
+        if (requestTracker != null && !requestTracker.HasFreeRequestSlot)
+        {
+            ResetRequestTimer();
+            return;
+        }
+
         if (possibleSymptoms.Count == 0)
         {
             Debug.LogWarning(
@@ -283,8 +296,8 @@ public class BasePatient : MonoBehaviour
     }
 
     /// <summary>
-    /// Resolves the request if the item treats the current symptom.
-    /// A wrong (or missing) item leaves the request active and applies no penalty.
+    /// Resolves the request if the item treats the current symptom. A wrong item leaves the request
+    /// active and costs wrongTreatmentPenalty (if any); empty hands only leave it active.
     /// </summary>
     public bool TryTreat(ItemData deliveredItem)
     {
@@ -293,6 +306,9 @@ public class BasePatient : MonoBehaviour
 
         if (!CurrentSymptom.IsTreatedBy(deliveredItem))
         {
+            if (deliveredItem != null && playerStats != null)
+                playerStats.ApplyDismissalPenalty(wrongTreatmentPenalty, PenaltyCause.WrongTreatment);
+
             TreatmentRejected?.Invoke(this, deliveredItem);
             return false;
         }
@@ -324,7 +340,7 @@ public class BasePatient : MonoBehaviour
         RemainingTime = 0f;
 
         if (playerStats != null)
-            playerStats.ApplyDismissalPenalty(expiryPenalty);
+            playerStats.ApplyDismissalPenalty(expiryPenalty, PenaltyCause.ExpiredRequest);
 
         onRequestExpired?.Invoke();
         RequestExpired?.Invoke(this);

@@ -75,6 +75,9 @@ public class NurseFPSController : MonoBehaviour, IMoveCommander
     bool cursorLocked;
     int uiFocusCount;
 
+    /// <summary>True while the nurse is sprinting (sprint held while moving forward, not crouching).</summary>
+    public bool IsSprinting { get; private set; }
+
     /// <summary>True while a UI panel (e.g. a medical container) needs the mouse.</summary>
     public bool HasUIFocus => uiFocusCount > 0;
 
@@ -160,6 +163,7 @@ public class NurseFPSController : MonoBehaviour, IMoveCommander
 
         // speed
         bool sprinting = sprintHeld && move.y > 0.1f && !crouchHeld;
+        IsSprinting = sprinting;
         float speed = crouchHeld ? crouchSpeed : (sprinting ? sprintSpeed : walkSpeed);
         Vector3 wish = transform.right * move.x + transform.forward * move.y;
         if (wish.sqrMagnitude > 1f) wish.Normalize();

@@ -25,7 +25,7 @@ using static LevelBuildKit;
 public static class TutorialLevelBuilder
 {
     public const string ScenePath = "Assets/Scenes/Tutorial.unity";
-    private const string NavMeshAssetPath = "Assets/Scenes/Tutorial/NavMesh-Tutorial.asset";
+    public const string NavMeshAssetPath = "Assets/Scenes/Tutorial/NavMesh-Tutorial.asset";
 
     private static readonly string[] PatientNames = { "Mr. Cohen", "Ms. Levi", "Mr. Mizrahi" };
 
