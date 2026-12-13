@@ -25,6 +25,9 @@ public static class MediumLevelBuilder
     public const string ScenePath = "Assets/Scenes/Medium.unity";
     public const string NavMeshAssetPath = "Assets/Scenes/Medium/NavMesh-Medium.asset";
 
+    /// <summary>The front entrance in the south wall (file x from, to), closed by a door.</summary>
+    public static readonly Vector2 EntranceOpening = new(11.63f, 12.67f);
+
     public const string ShiftDuration = "6:00";
     public const float RequestDuration = 90f;
     public const float ExpiryPenalty = 12f;
@@ -58,6 +61,7 @@ public static class MediumLevelBuilder
             P(6.1f, 1.3f), P(12.1f, 1.3f), P(18.0f, 1.3f),                     // south hall
             P(6.1f, 5.3f), P(18.0f, 5.3f));                                    // side halls
         Spawn(ctx, P(12.15f, 1.2f), 0f);
+        EntranceDoor(ctx.Level.transform, EntranceOpening.x, EntranceOpening.y);
 
         SystemsAndHud(ctx, ShiftDuration, startShiftAutomatically: true);
 

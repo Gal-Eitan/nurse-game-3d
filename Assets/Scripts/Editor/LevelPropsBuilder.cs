@@ -33,7 +33,7 @@ public static class LevelPropsBuilder
         BuildOrUpdate("VendingMachine_Food", () => BuildVendingMachine("VendingMachine_Food", VendingMachine.StatType.Energy, "SNACKS", "M_Red", "Buy a snack  (+Hunger)"), null);
         BuildOrUpdate("VendingMachine_Drink", () => BuildVendingMachine("VendingMachine_Drink", VendingMachine.StatType.Wakefulness, "COFFEE", "M_Cap_Blue", "Buy a coffee  (+Wakefulness)"), null);
         BuildOrUpdate("TutorialMarker", BuildTutorialMarker, null);
-        BuildOrUpdate("RoomSign", BuildRoomSign, null);
+        BuildOrUpdate("RoomSign", BuildRoomSign, NumberOnlyRoomSign);
 
         AssetDatabase.SaveAssets();
         Debug.Log("Level props created/updated in " + Folder);
@@ -186,26 +186,43 @@ public static class LevelPropsBuilder
         Box(root, "Accent", new Vector3(0.5f, -0.20f, 0), new Vector3(0.8f, 0.08f, 0.06f), "M_F_White");
 
         var rooms = new System.Collections.Generic.List<TMP_Text>();
-        var names = new System.Collections.Generic.List<TMP_Text>();
         foreach ((string side, float z, float yaw) in new[] { ("Front", -0.03f, 0f), ("Back", 0.03f, 180f) })
-        {
-            rooms.Add(SignText(root, side + "_Room", new Vector3(0.5f, 0.07f, z), yaw, 2.4f, FontStyles.Bold, new Vector2(0.76f, 0.22f)));
-            names.Add(SignText(root, side + "_Name", new Vector3(0.5f, -0.09f, z), yaw, 1.05f, FontStyles.Normal, new Vector2(0.76f, 0.1f)));
-        }
+            rooms.Add(SignText(root, side + "_Room", new Vector3(0.5f, RoomNumberY, z), yaw, RoomNumberSize, FontStyles.Bold, RoomNumberBox));
 
         var so = new SerializedObject(sign);
         SerializedProperty roomArr = so.FindProperty("roomTexts");
-        SerializedProperty nameArr = so.FindProperty("nameTexts");
         roomArr.arraySize = rooms.Count;
-        nameArr.arraySize = names.Count;
         for (int i = 0; i < rooms.Count; i++)
-        {
             roomArr.GetArrayElementAtIndex(i).objectReferenceValue = rooms[i];
-            nameArr.GetArrayElementAtIndex(i).objectReferenceValue = names[i];
-        }
         so.FindProperty("accent").objectReferenceValue = root.transform.Find("Accent").GetComponent<Renderer>();
         so.ApplyModifiedPropertiesWithoutUndo();
         return root;
+    }
+
+    // The room number fills the plate (centre y 0.02, 0.40 tall) above the accent strip.
+    private const float RoomNumberY = 0.03f;
+    private const float RoomNumberSize = 3f;
+    private static readonly Vector2 RoomNumberBox = new(0.76f, 0.3f);
+
+    /// <summary>
+    /// Updates an existing RoomSign prefab in place (keeping object IDs, so the level instances stay linked):
+    /// signs show the room number only, so the old patient-name lines go and the number is centred on the plate.
+    /// </summary>
+    private static void NumberOnlyRoomSign(GameObject root)
+    {
+        foreach (TMP_Text t in root.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (t.name.EndsWith("_Name"))
+            {
+                Object.DestroyImmediate(t.gameObject);
+                continue;
+            }
+
+            Vector3 p = t.transform.localPosition;
+            t.transform.localPosition = new Vector3(p.x, RoomNumberY, p.z);
+            t.fontSize = RoomNumberSize;
+            ((RectTransform)t.transform).sizeDelta = RoomNumberBox;
+        }
     }
 
     private static TMP_Text SignText(GameObject parent, string name, Vector3 position, float yaw, float size, FontStyles style, Vector2 box)
@@ -215,14 +232,11 @@ public static class LevelPropsBuilder
         go.transform.localPosition = position;
         go.transform.localRotation = Quaternion.Euler(0, yaw, 0); // TMP reads from -Z; the back face is turned around
         var tmp = go.AddComponent<TextMeshPro>();
-        tmp.text = name.EndsWith("Room") ? "000" : "Patient";
+        tmp.text = "000";
         tmp.fontSize = size;
         tmp.fontStyle = style;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = new Color(0.12f, 0.12f, 0.14f);
-        tmp.enableAutoSizing = name.EndsWith("Name"); // long names shrink to fit the plate
-        tmp.fontSizeMin = 0.6f;
-        tmp.fontSizeMax = size;
         ((RectTransform)go.transform).sizeDelta = box;
         return tmp;
     }

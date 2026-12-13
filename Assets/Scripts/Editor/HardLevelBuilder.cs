@@ -25,6 +25,9 @@ public static class HardLevelBuilder
     public const string ScenePath = "Assets/Scenes/Hard.unity";
     public const string NavMeshAssetPath = "Assets/Scenes/Hard/NavMesh-Hard.asset";
 
+    /// <summary>The front entrance in the south wall (file x from, to), closed by a door.</summary>
+    public static readonly Vector2 EntranceOpening = new(11.33f, 12.37f);
+
     public const string ShiftDuration = "7:00";
     public const float RequestDuration = 75f;
     public const float ExpiryPenalty = 15f;
@@ -61,6 +64,7 @@ public static class HardLevelBuilder
             P(7.5f, 4.2f), P(11.9f, 4.2f), P(16.3f, 4.2f),                     // south corridor
             P(9.5f, 7.5f), P(14.3f, 7.5f));                                    // station
         Spawn(ctx, P(11.85f, 1.2f), 0f);
+        EntranceDoor(ctx.Level.transform, EntranceOpening.x, EntranceOpening.y);
 
         SystemsAndHud(ctx, ShiftDuration, startShiftAutomatically: true);
 

@@ -108,7 +108,7 @@ public static class BotShiftRunner
     /// and the nurse only moves and looks while the cursor is locked: focus the Game view, as a player
     /// clicking into the game would.
     /// </summary>
-    private static void FocusGameView()
+    internal static void FocusGameView()
     {
         Type gameView = typeof(UnityEditor.EditorWindow).Assembly.GetType("UnityEditor.GameView");
         if (gameView != null)

@@ -131,6 +131,51 @@ public static class LevelBuildKit
             ctx.Nurse.transform.SetPositionAndRotation(spawn.transform.position, spawn.transform.rotation);
     }
 
+    public const string EntranceDoorName = "EntranceDoor";
+    private const float EntranceDoorColliderDepth = 0.2f; // as thick as the wall, so the door is as solid
+
+    /// <summary>
+    /// A closed front door (the Door model, stretched to the opening's width) in the level's entrance,
+    /// which otherwise opens onto the void; the lintel above it is part of the level model.
+    /// openingFrom/openingTo: the opening's ends along the south wall (z = 0), in OBJ file x.
+    /// Replaces an existing EntranceDoor, so it can be re-run on existing levels.
+    /// </summary>
+    public static GameObject EntranceDoor(Transform level, float openingFrom, float openingTo)
+    {
+        Transform old = level.Find(EntranceDoorName);
+        if (old != null)
+            Object.DestroyImmediate(old.gameObject);
+
+        GameObject door = InstantiateModel(Models + "Door.obj", level, EntranceDoorName);
+        door.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        door.transform.localScale = Vector3.one;
+
+        // Measure the model as imported, then stretch and move it to fill the opening exactly.
+        Bounds model = RendererBounds(door);
+        Vector3 left = P(openingTo, 0f), right = P(openingFrom, 0f); // file x grows west in Unity
+        float width = right.x - left.x;
+        door.transform.localScale = new Vector3(width / model.size.x, 1f, 1f);
+        Bounds stretched = RendererBounds(door);
+        door.transform.position = new Vector3(left.x - stretched.min.x, 0f, left.z - stretched.center.z);
+
+        Bounds placed = RendererBounds(door);
+        var box = door.AddComponent<BoxCollider>();
+        box.center = door.transform.InverseTransformPoint(placed.center);
+        box.size = new Vector3(placed.size.x / door.transform.lossyScale.x, placed.size.y, EntranceDoorColliderDepth);
+
+        foreach (Transform t in door.GetComponentsInChildren<Transform>())
+            GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
+        return door;
+    }
+
+    private static Bounds RendererBounds(GameObject go)
+    {
+        Renderer[] renderers = go.GetComponentsInChildren<Renderer>();
+        Bounds b = renderers[0].bounds;
+        foreach (Renderer r in renderers) b.Encapsulate(r.bounds);
+        return b;
+    }
+
     /// <summary>LevelSystems (stats, shift timer, tracker, end-of-shift flow), GameplayHUD and an EventSystem.</summary>
     public static void SystemsAndHud(LevelContext ctx, string shiftDuration, bool startShiftAutomatically)
     {
@@ -266,14 +311,18 @@ public static class LevelBuildKit
         so.FindProperty("patient").objectReferenceValue = patient;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        // Show the right text in the editor too (recorded as instance overrides).
+        // Show the room number in the editor too (recorded as instance overrides). Signs show numbers only.
         string number = global::RoomSign.RoomNumber(patient.RoomName);
         foreach (TMPro.TMP_Text t in sign.GetComponentsInChildren<TMPro.TMP_Text>(true))
         {
             var tso = new SerializedObject(t);
-            tso.FindProperty("m_text").stringValue = t.name.EndsWith("Room") ? number : patient.PatientName;
+            tso.FindProperty("m_text").stringValue = number;
             tso.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        // Drop overrides left on objects the prefab no longer has (the old patient-name lines).
+        if (PrefabUtility.IsPartOfPrefabInstance(sign))
+            PrefabUtility.RemoveUnusedOverrides(new[] { sign }, InteractionMode.AutomatedAction);
         return sign;
     }
 

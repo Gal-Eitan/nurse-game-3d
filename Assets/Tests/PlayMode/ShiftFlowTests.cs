@@ -40,13 +40,14 @@ public class ShiftFlowTests
         yield return LoadTutorial();
         Assert.AreEqual("Tutorial", ShiftSession.LastLevelScene);
 
-        // Treat the tutorial patient, then let the shift clock run out.
-        var ui = Object.FindAnyObjectByType<TutorialUI>();
-        ui.PressContinue(); ui.PressContinue();
+        // Treat the tutorial patient, then let the shift clock run out. (Playing the tutorial itself is
+        // TutorialFlowTests' job; here the patient's request is simply raised.)
         var nurse = Object.FindAnyObjectByType<NurseFPSController>().gameObject;
         var manager = Object.FindAnyObjectByType<TutorialManager>();
         var first = (BasePatient)typeof(TutorialManager).GetField("firstTutorialPatient",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(manager);
+        first.GenerateTutorialRequest();
+        Assert.IsTrue(first.HasActiveRequest);
         var paracetamol = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>("Assets/Data/Items/Paracetamol.asset");
         nurse.GetComponent<NurseItemCarrier>().TryHold(paracetamol);
         first.GetComponent<NurseInteractable>().Interact(nurse);

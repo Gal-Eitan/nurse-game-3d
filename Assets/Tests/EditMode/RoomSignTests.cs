@@ -37,8 +37,10 @@ public class RoomSignTests
                 Assert.AreEqual(p.transform.parent, sign.transform.parent, "sign lives under its room");
                 Vector3 plate = sign.transform.Find("Plate").position;
                 Assert.That(plate.y, Is.InRange(2.0f, 2.4f), "above head height, below the ceiling");
-                var text = sign.GetComponentsInChildren<TMPro.TMP_Text>(true).Where(t => t.name.EndsWith("Name"));
-                Assert.IsTrue(text.All(t => t.text == p.PatientName));
+                var texts = sign.GetComponentsInChildren<TMPro.TMP_Text>(true).ToList();
+                Assert.IsNotEmpty(texts);
+                Assert.IsTrue(texts.All(t => t.text == RoomSign.RoomNumber(p.RoomName)),
+                    $"room number only, no patient name: {string.Join(", ", texts.Select(t => t.text))}");
             }
         }
         finally

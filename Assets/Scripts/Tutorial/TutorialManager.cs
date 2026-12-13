@@ -1,9 +1,31 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
+/// <summary>
+/// Walks the player through the basics, one task at a time. Every stage ends only when the player
+/// actually does what it asks: walk and look around, sprint, check on a patient, fetch and deliver the
+/// right item, eat and drink at the vending machines. There is no Continue button to skip a stage.
+/// Movement and sprinting are measured from the nurse's own movement (NurseFPSController); the other
+/// tasks come from the same gameplay events as a real shift (TutorialEvents, the patient's events).
+/// </summary>
 public class TutorialManager : MonoBehaviour
 {
     [SerializeField] private TutorialUI tutorialUI;
+    [Tooltip("The player's nurse; found in the scene when not assigned.")]
+    [SerializeField] private NurseFPSController nurse;
+    [Tooltip("The player's stats; found in the scene when not assigned.")]
+    [SerializeField] private PlayerStats playerStats;
+
+    [Header("Practice goals")]
+    [Tooltip("Metres the nurse must walk in the movement stage.")]
+    [SerializeField, Min(0f)] private float walkDistance = 3f;
+    [Tooltip("Degrees the nurse must turn with the mouse in the movement stage.")]
+    [SerializeField, Min(0f)] private float lookDegrees = 90f;
+    [Tooltip("Metres the nurse must cover while sprinting in the sprint stage.")]
+    [SerializeField, Min(0f)] private float sprintDistance = 5f;
+    [Tooltip("Seconds the 'shift begins' message stays on screen.")]
+    [SerializeField, Min(0f)] private float shiftStartMessageSeconds = 5f;
 
     [Header("Tutorial Events")]
     [SerializeField] private UnityEvent onFirstRequest;
@@ -21,268 +43,219 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private BasePatient[] allPatients;
     [SerializeField] private BasePatient firstTutorialPatient;
 
+    private float walked;
+    private float turned;
+    private float sprinted;
+    private Vector3 lastPosition;
+    private float lastYaw;
+
     public TutorialStage CurrentStage { get; private set; }
+
+    private string Symptom => firstTutorialPatient != null && firstTutorialPatient.CurrentSymptom != null
+        ? firstTutorialPatient.CurrentSymptom.DisplayName
+        : "the symptom";
 
     private void Start()
     {
+        if (nurse == null)
+            nurse = FindAnyObjectByType<NurseFPSController>();
+        if (playerStats == null)
+            playerStats = FindAnyObjectByType<PlayerStats>();
+
         DisableAllPatientRequests();
-        SetStage(TutorialStage.Introduction);
+        SetStage(TutorialStage.Movement);
     }
+
+    // ------------------------------------------------------------- stages
 
     private void SetStage(TutorialStage stage)
     {
         CurrentStage = stage;
-
         Debug.Log($"Tutorial stage: {stage}");
-
         UpdateArrows(stage);
 
         switch (stage)
         {
-            case TutorialStage.Introduction:
+            case TutorialStage.Movement:
+                ResetPractice();
                 tutorialUI.ShowMessage(
                     "Welcome to Last Shift!",
-                    "Respond to patient requests while managing " +
-                    "your hunger and wakefulness. Move with WASD.",
-                    true
-                );
+                    "You're the nurse on the night shift. Walk with WASD and look around with the mouse.");
                 break;
 
-            case TutorialStage.FirstRequest:
+            case TutorialStage.Sprint:
+                ResetPractice();
+                tutorialUI.ShowMessage(
+                    "Sprint",
+                    "Hold Shift while walking forward to sprint. It gets you there faster, " +
+                    "but you get hungry 50% faster while you sprint. Sprint a few steps.");
+                break;
+
+            case TutorialStage.CheckPatient:
                 StartFirstRequest();
                 break;
 
             case TutorialStage.GrabItem:
                 tutorialUI.ShowMessage(
                     "Find a treatment",
-                    "Check the medical supplies for something that treats " +
-                    $"{firstTutorialPatient.CurrentSymptom.DisplayName}. " +
-                    "Read each item's description."
-                );
+                    $"The patient has {Symptom}. Open the supply closet with E and read each item's " +
+                    $"description. Take one that treats {Symptom}.");
                 break;
 
             case TutorialStage.DeliverItem:
                 tutorialUI.ShowMessage(
                     "Treat the patient",
-                    "Return to the patient with " +
-                    $"{firstTutorialPatient.CurrentSymptom.DisplayName} and press E."
-                );
-                break;
-
-            case TutorialStage.HungerExplanation:
-                tutorialUI.ShowMessage(
-                    "Hunger",
-                    "Working makes you hungry. Use food vending " +
-                    "machines to replenish your hunger meter.",
-                    true
-                );
+                    $"Bring it to the patient with {Symptom} and press E.");
                 break;
 
             case TutorialStage.Hunger:
                 tutorialUI.ShowMessage(
-                    "Get some food",
-                    "Go to the food vending machine and eat something."
-                );
-
+                    "Hunger",
+                    "Walking makes you hungry, and sprinting even more so. If your hunger bar runs out, " +
+                    "your shift is over. Go to the food machine and press E to eat.");
+                // From here on you also get tired, as in a real shift (it was paused while learning to move).
+                if (playerStats != null)
+                    playerStats.StartWakefulnessDrain();
                 onHungerStage?.Invoke();
-                break;
-
-            case TutorialStage.WakefulnessExplanation:
-                tutorialUI.ShowMessage(
-                    "Wakefulness",
-                    "You will become tired during your shift. " +
-                    "Use drinks vending machines to stay awake.",
-                    true
-                );
                 break;
 
             case TutorialStage.Wakefulness:
                 tutorialUI.ShowMessage(
-                    "Get a drink",
-                    "Go to the drinks vending machine and drink something."
-                );
-
+                    "Wakefulness",
+                    "You get tired as the shift goes on, even standing still. If your wakefulness bar " +
+                    "runs out, you fall asleep. Go to the coffee machine and press E to drink.");
                 onWakefulnessStage?.Invoke();
                 break;
 
-            case TutorialStage.FinalExplanation:
+            case TutorialStage.Completed:
                 tutorialUI.ShowMessage(
                     "Your shift begins!",
-                    "Keep your patients satisfied while managing " +
-                    "your hunger and wakefulness until the shift ends.",
-                    true
-                );
-                break;
-
-            case TutorialStage.Completed:
-                tutorialUI.Hide();
-
+                    "Treat your patients before their requests run out, and keep your hunger and " +
+                    "wakefulness up until the shift ends.");
                 EnableAllPatientRequests();
-
                 onTutorialCompleted?.Invoke();
-
+                StartCoroutine(HideAfter(shiftStartMessageSeconds));
                 Debug.Log("Tutorial completed!");
                 break;
         }
     }
 
-    // Tutorial request generation.
+    private IEnumerator HideAfter(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        if (CurrentStage == TutorialStage.Completed)
+            tutorialUI.Hide();
+    }
 
     private void StartFirstRequest()
     {
         if (firstTutorialPatient == null)
         {
             Debug.LogError("First tutorial patient is not assigned!");
-
-            tutorialUI.ShowMessage(
-                "Request error",
-                "No tutorial patient is assigned.",
-                true
-            );
-
             return;
         }
 
         if (!firstTutorialPatient.HasActiveRequest)
-        {
             firstTutorialPatient.GenerateTutorialRequest();
-        }
 
         if (!HasValidTutorialRequest())
         {
             Debug.LogError("Failed to generate tutorial request!");
-
-            tutorialUI.ShowMessage(
-                "Request error",
-                "The patient could not generate a request.",
-                true
-            );
-
             return;
         }
 
-        Debug.Log(
-            $"Tutorial patient has: " +
-            $"{firstTutorialPatient.CurrentSymptom.DisplayName}"
-        );
-
         tutorialUI.ShowMessage(
-            "First patient",
-            $"The patient has " +
-            $"{firstTutorialPatient.CurrentSymptom.DisplayName}. " +
-            "Press Continue to find a treatment.",
-            true
-        );
-
+            "A patient needs you",
+            "Follow the marker to the patient, look at them and press E to see what's wrong.");
         onFirstRequest?.Invoke();
     }
 
-    private bool HasValidTutorialRequest()
+    private bool HasValidTutorialRequest() =>
+        firstTutorialPatient != null &&
+        firstTutorialPatient.HasActiveRequest &&
+        firstTutorialPatient.CurrentSymptom != null;
+
+    // ------------------------------------------------------------- practice (movement and sprint)
+
+    private void ResetPractice()
     {
-        return firstTutorialPatient != null &&
-               firstTutorialPatient.HasActiveRequest &&
-               firstTutorialPatient.CurrentSymptom != null;
+        walked = turned = sprinted = 0f;
+        if (nurse == null)
+            return;
+
+        lastPosition = nurse.transform.position;
+        lastYaw = nurse.transform.eulerAngles.y;
     }
 
-    // Continue button handler.
-
-    public void OnContinuePressed()
+    private void Update()
     {
-        Debug.Log($"Continue pressed at: {CurrentStage}");
+        if (nurse == null || (CurrentStage != TutorialStage.Movement && CurrentStage != TutorialStage.Sprint))
+            return;
 
-        switch (CurrentStage)
+        Vector3 position = nurse.transform.position;
+        Vector3 step = position - lastPosition;
+        float moved = new Vector2(step.x, step.z).magnitude;
+        float yaw = nurse.transform.eulerAngles.y;
+        float turn = Mathf.Abs(Mathf.DeltaAngle(lastYaw, yaw));
+        lastPosition = position;
+        lastYaw = yaw;
+
+        if (CurrentStage == TutorialStage.Movement)
         {
-            case TutorialStage.Introduction:
-                SetStage(TutorialStage.FirstRequest);
-                break;
-
-            case TutorialStage.FirstRequest:
-                if (!HasValidTutorialRequest())
-                {
-                    StartFirstRequest();
-                    return;
-                }
-
-                SetStage(TutorialStage.GrabItem);
-                break;
-
-            case TutorialStage.HungerExplanation:
-                SetStage(TutorialStage.Hunger);
-                break;
-
-            case TutorialStage.WakefulnessExplanation:
-                SetStage(TutorialStage.Wakefulness);
-                break;
-
-            case TutorialStage.FinalExplanation:
-                SetStage(TutorialStage.Completed);
-                break;
+            walked += moved;
+            turned += turn;
+            if (walked >= walkDistance && turned >= lookDegrees)
+                SetStage(TutorialStage.Sprint);
+        }
+        else if (nurse.IsSprinting)
+        {
+            sprinted += moved;
+            if (sprinted >= sprintDistance)
+                SetStage(TutorialStage.CheckPatient);
         }
     }
 
-    // Tutorial objective handlers.
+    // ------------------------------------------------------------- task handlers
+
+    /// <summary>Pressing E on the patient (empty-handed, or with a wrong item) shows what's wrong.</summary>
+    private void OnPatientChecked(BasePatient patient, ItemData _)
+    {
+        if (CurrentStage == TutorialStage.CheckPatient && patient == firstTutorialPatient)
+            SetStage(TutorialStage.GrabItem);
+    }
 
     public void OnItemPickedUp(ItemData item)
     {
-        Debug.Log($"Item picked up: {item?.itemName}");
-
-        if (CurrentStage != TutorialStage.GrabItem)
+        bool lookingForIt = CurrentStage == TutorialStage.CheckPatient || CurrentStage == TutorialStage.GrabItem;
+        if (!lookingForIt || item == null || !HasValidTutorialRequest())
             return;
 
-        if (!HasValidTutorialRequest())
-        {
-            Debug.LogWarning("No active tutorial request!");
-            return;
-        }
-
-        if (item == null)
-        {
-            Debug.LogWarning("Picked up ItemData is null!");
-            return;
-        }
-
-        if (!firstTutorialPatient.CurrentSymptom.IsTreatedBy(item))
-        {
-            Debug.Log(
-                $"{item.itemName} doesn't treat " +
-                $"{firstTutorialPatient.CurrentSymptom.DisplayName}."
-            );
-
-            return;
-        }
-
-        Debug.Log("Correct tutorial item picked up!");
-
-        SetStage(TutorialStage.DeliverItem);
+        if (firstTutorialPatient.CurrentSymptom.IsTreatedBy(item))
+            SetStage(TutorialStage.DeliverItem);
     }
 
     public void OnRequestFulfilled()
     {
-        Debug.Log($"Request fulfilled event received at: {CurrentStage}");
-
-        if (CurrentStage != TutorialStage.DeliverItem)
-            return;
-
-        SetStage(TutorialStage.HungerExplanation);
+        bool treating = CurrentStage == TutorialStage.CheckPatient ||
+                        CurrentStage == TutorialStage.GrabItem ||
+                        CurrentStage == TutorialStage.DeliverItem;
+        if (treating && !firstTutorialPatient.HasActiveRequest)
+            SetStage(TutorialStage.Hunger);
     }
 
     public void OnFoodConsumed()
     {
         if (CurrentStage == TutorialStage.Hunger)
-        {
-            SetStage(TutorialStage.WakefulnessExplanation);
-        }
+            SetStage(TutorialStage.Wakefulness);
     }
 
     public void OnDrinkConsumed()
     {
         if (CurrentStage == TutorialStage.Wakefulness)
-        {
-            SetStage(TutorialStage.FinalExplanation);
-        }
+            SetStage(TutorialStage.Completed);
     }
 
-    // Event subscriptions.
+    // ------------------------------------------------------------- event subscriptions
 
     private void OnEnable()
     {
@@ -290,6 +263,8 @@ public class TutorialManager : MonoBehaviour
         TutorialEvents.RequestFulfilled += OnRequestFulfilled;
         TutorialEvents.FoodConsumed += OnFoodConsumed;
         TutorialEvents.DrinkConsumed += OnDrinkConsumed;
+        if (firstTutorialPatient != null)
+            firstTutorialPatient.TreatmentRejected += OnPatientChecked;
     }
 
     private void OnDisable()
@@ -298,95 +273,47 @@ public class TutorialManager : MonoBehaviour
         TutorialEvents.RequestFulfilled -= OnRequestFulfilled;
         TutorialEvents.FoodConsumed -= OnFoodConsumed;
         TutorialEvents.DrinkConsumed -= OnDrinkConsumed;
+        if (firstTutorialPatient != null)
+            firstTutorialPatient.TreatmentRejected -= OnPatientChecked;
     }
 
-    // Tutorial arrows.
+    // ------------------------------------------------------------- arrows
 
-    private void SetArrowActive(GameObject arrow, bool active)
+    private static void SetArrowActive(GameObject arrow, bool active)
     {
         if (arrow != null)
             arrow.SetActive(active);
     }
 
-    private void HideAllArrows()
-    {
-        SetArrowActive(patientArrow, false);
-        SetArrowActive(foodArrow, false);
-        SetArrowActive(drinkArrow, false);
-
-        if (itemSpawnerArrows != null)
-        {
-            foreach (GameObject arrow in itemSpawnerArrows)
-            {
-                SetArrowActive(arrow, false);
-            }
-        }
-    }
-
     private void UpdateArrows(TutorialStage stage)
     {
-        HideAllArrows();
-
-        switch (stage)
-        {
-            case TutorialStage.FirstRequest:
-            case TutorialStage.DeliverItem:
-                SetArrowActive(patientArrow, true);
-                break;
-
-            case TutorialStage.GrabItem:
-                if (itemSpawnerArrows != null)
-                {
-                    foreach (GameObject arrow in itemSpawnerArrows)
-                    {
-                        SetArrowActive(arrow, true);
-                    }
-                }
-                break;
-
-            case TutorialStage.Hunger:
-                SetArrowActive(foodArrow, true);
-                break;
-
-            case TutorialStage.Wakefulness:
-                SetArrowActive(drinkArrow, true);
-                break;
-        }
+        SetArrowActive(patientArrow, stage == TutorialStage.CheckPatient || stage == TutorialStage.DeliverItem);
+        SetArrowActive(foodArrow, stage == TutorialStage.Hunger);
+        SetArrowActive(drinkArrow, stage == TutorialStage.Wakefulness);
+        if (itemSpawnerArrows != null)
+            foreach (GameObject arrow in itemSpawnerArrows)
+                SetArrowActive(arrow, stage == TutorialStage.GrabItem);
     }
 
-    // Patient request control.
+    // ------------------------------------------------------------- patient requests
 
     private void DisableAllPatientRequests()
     {
         if (allPatients != null)
-        {
             foreach (BasePatient patient in allPatients)
-            {
-                if (patient != null)
-                    patient.DisableAutomaticRequests();
-            }
-        }
+                if (patient != null) patient.DisableAutomaticRequests();
 
         if (firstTutorialPatient != null)
-        {
             firstTutorialPatient.DisableAutomaticRequests();
-        }
     }
 
     private void EnableAllPatientRequests()
     {
         if (allPatients != null)
-        {
             foreach (BasePatient patient in allPatients)
-            {
-                if (patient != null)
-                    patient.EnableAutomaticRequests();
-            }
-        }
+                if (patient != null) patient.EnableAutomaticRequests();
 
         if (firstTutorialPatient != null)
-        {
             firstTutorialPatient.EnableAutomaticRequests();
-        }
     }
 }

@@ -55,7 +55,11 @@ MonoBehaviour:
   Wakefulness_initial_percent: 100
   DistanceFromDissmisal_initial_percent: 100
   energyDrainRate: 1
+  sprintEnergyDrainMultiplier: 1.5
   wakeFulnessDrainRate: 1
+  wakefulnessDrainsOnlyDuringShift: 1
+  shiftTimer: {fileID: 0}
+  nurse: {fileID: 0}
   moveAction: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   onGameOver:
     m_PersistentCalls:
@@ -92,6 +96,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b9513fc755a8354ea9cd24d16878c51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LastShift.Gameplay::PatientRequestTracker
+  maxSimultaneousRequests: 0
 --- !u!114 &2192697567124803900
 MonoBehaviour:
   m_ObjectHideFlags: 0

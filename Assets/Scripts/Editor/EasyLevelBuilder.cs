@@ -27,6 +27,9 @@ public static class EasyLevelBuilder
     public const string ScenePath = "Assets/Scenes/Easy.unity";
     public const string NavMeshAssetPath = "Assets/Scenes/Easy/NavMesh-Easy.asset";
 
+    /// <summary>The front entrance in the south wall (file x from, to), closed by a door.</summary>
+    public static readonly Vector2 EntranceOpening = new(10.88f, 11.92f);
+
     public const float RequestDuration = 120f;
     public const float ExpiryPenalty = 10f;
     public static readonly string[] SymptomIds = { "Headache", "Fever", "Dehydration", "BleedingCut", "Burn" };
@@ -55,6 +58,7 @@ public static class EasyLevelBuilder
             P(9.0f, 3.0f), P(13.5f, 3.0f),                     // hall
             P(6.2f, 4.0f), P(16.8f, 4.0f));                    // side hallways
         Spawn(ctx, P(11.4f, 1.6f), 0f);
+        EntranceDoor(ctx.Level.transform, EntranceOpening.x, EntranceOpening.y);
 
         SystemsAndHud(ctx, "5:00", startShiftAutomatically: true);
 

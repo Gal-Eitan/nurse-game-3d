@@ -143,8 +143,7 @@ public class TutorialSceneTests
         Assert.IsNotNull(new SerializedObject(first).FindProperty("tutorialSymptom").objectReferenceValue);
 
         Button cont = All<TutorialUI>().Single().GetComponentInChildren<Button>(true);
-        Assert.AreEqual(manager, cont.onClick.GetPersistentTarget(0));
-        Assert.AreEqual(nameof(TutorialManager.OnContinuePressed), cont.onClick.GetPersistentMethodName(0));
+        Assert.AreEqual(0, cont.onClick.GetPersistentEventCount(), "no stage is skipped with Continue: each needs its task");
 
         Assert.AreEqual(nameof(ShiftTimer.StartTimer),
             so.FindProperty("onTutorialCompleted.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName").stringValue);

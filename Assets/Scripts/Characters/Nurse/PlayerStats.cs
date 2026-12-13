@@ -46,8 +46,21 @@ public class PlayerStats : MonoBehaviour
     [SerializeField, Min(0f)]
     private float wakeFulnessDrainRate = 1f;
 
-    [Tooltip("Wakefulness only drains while the shift clock runs (e.g. not during the tutorial's explanations).")]
+    [Tooltip("Wakefulness only drains while the shift clock runs (e.g. not during the tutorial's explanations), " +
+             "or once StartWakefulnessDrain has been called.")]
     [SerializeField] private bool wakefulnessDrainsOnlyDuringShift = true;
+
+    private bool wakefulnessDrainStarted;
+
+    /// <summary>True while wakefulness is draining (the shift clock runs, or the drain was started early).</summary>
+    public bool WakefulnessDraining =>
+        !wakefulnessDrainsOnlyDuringShift || wakefulnessDrainStarted || shiftTimer == null || shiftTimer.IsRunning;
+
+    /// <summary>
+    /// Starts the wakefulness drain before the shift clock does, and keeps it on from then on
+    /// (the tutorial starts it when it sends the player to the vending machines).
+    /// </summary>
+    public void StartWakefulnessDrain() => wakefulnessDrainStarted = true;
 
     [Header("Sources (found in the scene when empty)")]
     [SerializeField] private ShiftTimer shiftTimer;
@@ -118,7 +131,7 @@ public class PlayerStats : MonoBehaviour
             return;
 
         // Wakefulness: every second of the shift.
-        if (!wakefulnessDrainsOnlyDuringShift || shiftTimer == null || shiftTimer.IsRunning)
+        if (WakefulnessDraining)
             ChangeStat(Stat.Wakefulness, -wakeFulnessDrainRate * Time.deltaTime);
 
         // Energy: only while moving, faster while sprinting.

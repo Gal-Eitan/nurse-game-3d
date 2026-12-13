@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEngine;
-using UnityEngine.UI;
 using static LevelBuildKit;
 
 /// <summary>
@@ -26,6 +25,9 @@ public static class TutorialLevelBuilder
 {
     public const string ScenePath = "Assets/Scenes/Tutorial.unity";
     public const string NavMeshAssetPath = "Assets/Scenes/Tutorial/NavMesh-Tutorial.asset";
+
+    /// <summary>The front entrance in the south wall (file x from, to), closed by a door.</summary>
+    public static readonly Vector2 EntranceOpening = new(10.13f, 11.17f);
 
     private static readonly string[] PatientNames = { "Mr. Cohen", "Ms. Levi", "Mr. Mizrahi" };
 
@@ -51,6 +53,7 @@ public static class TutorialLevelBuilder
             P(2.7f, 2.7f), P(8.0f, 2.7f), P(13.2f, 2.7f),     // west room + hall
             P(18.6f, 4.0f), P(18.6f, 1.2f));                  // storage + SE room
         Spawn(ctx, P(10.65f, 1.6f), 0f);
+        EntranceDoor(ctx.Level.transform, EntranceOpening.x, EntranceOpening.y);
 
         SystemsAndHud(ctx, "5:00", startShiftAutomatically: false); // starts when the tutorial ends
         var tutorialUI = InstantiatePrefab("Assets/UI/HUD/TutorialUI.prefab", null).GetComponent<TutorialUI>();
@@ -108,9 +111,7 @@ public static class TutorialLevelBuilder
             completedField.SetValue(manager, completed);
         }
         UnityEventTools.AddVoidPersistentListener(completed, ctx.Timer.StartTimer);
-
-        Button continueButton = tutorialUI.GetComponentInChildren<Button>(true);
-        UnityEventTools.AddVoidPersistentListener(continueButton.onClick, manager.OnContinuePressed);
+        // No Continue wiring: every tutorial stage ends by doing its task (TutorialManager).
 
         RoomSigns(ctx.Scene, RoomDoors);
         Finish(ctx, ScenePath, NavMeshAssetPath);

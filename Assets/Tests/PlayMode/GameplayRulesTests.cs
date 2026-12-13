@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 /// <summary>
@@ -10,6 +11,8 @@ using UnityEngine.TestTools;
 /// through PlayerStats.PenaltyApplied), wrong items cost wrongTreatmentPenalty, the level can cap
 /// simultaneous requests, wakefulness drains over shift time and vending use is reported.
 /// Patients are disabled so Update never runs; time is advanced with BasePatient.Tick.
+/// Each test starts in an empty scene: a level left loaded by an earlier test (its shift timer, request
+/// tracker and patients) would otherwise be found by the objects created here.
 /// </summary>
 public class GameplayRulesTests
 {
@@ -36,9 +39,18 @@ public class GameplayRulesTests
 
     private static void Tick(BasePatient p, float dt) => TickMethod.Invoke(p, new object[] { dt });
 
-    [SetUp]
-    public void SetUp()
+    [UnitySetUp]
+    public IEnumerator SetUp()
     {
+        Scene empty = SceneManager.CreateScene("GameplayRulesTests_" + System.Guid.NewGuid().ToString("N"));
+        SceneManager.SetActiveScene(empty);
+        for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
+        {
+            Scene other = SceneManager.GetSceneAt(i);
+            if (other != empty && other.isLoaded)
+                yield return SceneManager.UnloadSceneAsync(other);
+        }
+
         headache = Track(ScriptableObject.CreateInstance<SymptomData>());
         headache.name = "Headache";
         paracetamol = Track(ScriptableObject.CreateInstance<MedicalItemData>());

@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// Hospital-style projecting sign beside a patient's door: room number + patient name on both faces,
+/// Hospital-style projecting sign beside a patient's door: the room number (only) on both faces,
 /// and an accent strip that shows the patient's urgency colour while they need treatment (idle colour
 /// otherwise), so rooms can be found and prioritised from the corridor. Event-driven.
 /// </summary>
@@ -12,7 +12,6 @@ public class RoomSign : MonoBehaviour
 
     [Header("References (wired by the prefab)")]
     [SerializeField] private TMP_Text[] roomTexts;
-    [SerializeField] private TMP_Text[] nameTexts;
     [SerializeField] private Renderer accent;
 
     [SerializeField] private Color idleColor = new Color(0.36f, 0.80f, 0.85f, 1f);
@@ -75,10 +74,6 @@ public class RoomSign : MonoBehaviour
         if (roomTexts != null)
             foreach (TMP_Text t in roomTexts)
                 if (t != null) t.text = number;
-
-        if (nameTexts != null)
-            foreach (TMP_Text t in nameTexts)
-                if (t != null) t.text = patient.PatientName;
     }
 
     private void OnRequestCreated(BasePatient p) => SetUrgency(p.Urgency);

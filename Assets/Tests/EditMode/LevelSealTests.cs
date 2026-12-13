@@ -29,6 +29,47 @@ public class LevelSealTests
             new[] { new Vector2(20.7f, 3.75f) }).SetName("Hard");
     }
 
+    public static IEnumerable<TestCaseData> Entrances()
+    {
+        yield return new TestCaseData(TutorialLevelBuilder.ScenePath, TutorialLevelBuilder.EntranceOpening).SetName("Tutorial entrance");
+        yield return new TestCaseData(EasyLevelBuilder.ScenePath, EasyLevelBuilder.EntranceOpening).SetName("Easy entrance");
+        yield return new TestCaseData(MediumLevelBuilder.ScenePath, MediumLevelBuilder.EntranceOpening).SetName("Medium entrance");
+        yield return new TestCaseData(HardLevelBuilder.ScenePath, HardLevelBuilder.EntranceOpening).SetName("Hard entrance");
+    }
+
+    /// <summary>
+    /// The front entrance used to open onto the void. A closed door fills it (from the floor to the lintel
+    /// in the model): walking out at any point across the opening hits the door's collider.
+    /// </summary>
+    [TestCaseSource(nameof(Entrances))]
+    public void EntranceIsClosedByADoor(string path, Vector2 opening)
+    {
+        const float InsideZ = 1f, ProbeSpacing = 0.1f;
+        float[] heights = { 0.3f, 1.0f, 1.8f, 2.5f };
+        Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+        try
+        {
+            Transform level = scene.GetRootGameObjects().Select(g => g.transform).Single(t => t.name.EndsWith("_Level"));
+            Transform door = level.Find(LevelBuildKit.EntranceDoorName);
+            Assert.IsNotNull(door, "entrance door");
+            Assert.IsNotNull(door.GetComponent<BoxCollider>(), "the door is solid");
+
+            Physics.SyncTransforms();
+            for (float x = opening.x + ProbeSpacing / 2f; x < opening.y; x += ProbeSpacing)
+                foreach (float h in heights)
+                {
+                    Assert.IsTrue(Physics.Raycast(LevelBuildKit.P(x, InsideZ, h), Vector3.back, out RaycastHit hit, InsideZ + 0.5f),
+                        $"blocked at file x {x:0.00}, height {h}");
+                    Assert.IsTrue(hit.collider.transform.IsChildOf(door) || hit.collider.transform.IsChildOf(level.Find("Building")),
+                        $"blocked by the door or the lintel at x {x:0.00}, height {h} (hit {hit.collider.name})");
+                }
+        }
+        finally
+        {
+            EditorSceneManager.CloseScene(scene, true);
+        }
+    }
+
     [TestCaseSource(nameof(Levels))]
     public void ModelWallsSealDeadEnds(string path, Vector2[] walls, Vector2[] pockets)
     {
