@@ -18,6 +18,7 @@ public class ShiftStatsCollector : MonoBehaviour
     private readonly List<float> treatTimes = new();
     private float concurrentIntegral, sampledSeconds, startTime;
     private bool subscribed, ending;
+    private int penaltyEventsAtLastExpiry;
 
     public ShiftRecord Record { get; private set; }
     public bool Finished { get; private set; }
@@ -88,6 +89,10 @@ public class ShiftStatsCollector : MonoBehaviour
         else if (reason == RequestEndReason.Expired)
         {
             Record.Expired++;
+            // An expiry's penalty is reported before its removal; none means the game was already over.
+            if (Record.PenaltyEventsExpired == penaltyEventsAtLastExpiry && stats.GetValue(PlayerStats.Stat.DistanceFromDismissal) <= 0f)
+                Record.ExpiredAfterGameOver++;
+            penaltyEventsAtLastExpiry = Record.PenaltyEventsExpired;
         }
     }
 

@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
@@ -23,11 +24,26 @@ public class BalancingExperiments
     private const string BalancingLevel = "Medium";
     private const float SmokeSpeedUp = 8f; // the speed the first smoke runs used
 
-    /// <summary>Medium's request interval spread (8-16 s): interval sweeps keep max = min + this.</summary>
-    private const float IntervalSpread = 8f;
+    /// <summary>
+    /// Each level's built values for the per-level sweeps (Easy/Medium/HardLevelBuilder; the builders live in
+    /// the editor assembly, which this test assembly can't reference). Interval sweeps keep each level's
+    /// spread between the shortest and longest gap; every sweep includes the level's own value.
+    /// </summary>
+    private static readonly (string level, float minInterval, float intervalSpread, float deadline)[] LevelsAsBuilt =
+    {
+        ("Easy", 10f, 10f, 120f),
+        ("Medium", 8f, 8f, 90f),
+        ("Hard", 8f, 8f, 75f),
+    };
+
+    private static readonly float[] IntervalSweep = { 15f, 30f, 45f, 60f, 90f };
+    private static readonly float[] DeadlineSweep = { 20f, 30f, 45f, 60f, 90f };
+
+    /// <summary>The sweep's values plus the level's own value, in ascending order.</summary>
+    private static IEnumerable<float> WithBaseline(IEnumerable<float> sweep, float asBuilt) =>
+        sweep.Append(asBuilt).Distinct().OrderBy(v => v);
 
     // Medium's built-in values (MediumLevelBuilder), included in sweeps as the baseline point.
-    private const float MediumMinInterval = 8f;
     private const float MediumExpiryPenalty = 12f;
 
     /// <summary>Chance the imperfect bots take a wrong item, to produce wrong-treatment measurements.</summary>
@@ -129,18 +145,23 @@ public class BalancingExperiments
         yield return Sweep("e2_resource_restore", settings);
     }
 
+    /// <summary>Q3 on every level: minimum gap between a patient's requests (max = min + the level's spread).</summary>
     [UnityTest, Timeout(TimeoutMs)]
     public IEnumerator E3_RequestInterval()
     {
-        yield return Sweep("e3_request_interval", Values(BalancingLevel, "min_interval", new[] { MediumMinInterval, 15f, 30f, 45f, 60f, 90f },
-            m => new ExperimentConfig { MinRequestInterval = m, MaxRequestInterval = m + IntervalSpread }));
+        IEnumerable<(string, string, ExperimentConfig)> settings = LevelsAsBuilt.SelectMany(l =>
+            Values(l.level, "min_interval", WithBaseline(IntervalSweep, l.minInterval),
+                m => new ExperimentConfig { MinRequestInterval = m, MaxRequestInterval = m + l.intervalSpread }));
+        yield return Sweep("e3_request_interval", settings);
     }
 
+    /// <summary>Q4 on every level: how long a request lasts before it expires.</summary>
     [UnityTest, Timeout(TimeoutMs)]
     public IEnumerator E4_Deadline()
     {
-        yield return Sweep("e4_deadline", Values(BalancingLevel, "deadline", new[] { 20f, 30f, 45f, 60f, 90f },
-            d => new ExperimentConfig { RequestDuration = d }));
+        IEnumerable<(string, string, ExperimentConfig)> settings = LevelsAsBuilt.SelectMany(l =>
+            Values(l.level, "deadline", WithBaseline(DeadlineSweep, l.deadline), d => new ExperimentConfig { RequestDuration = d }));
+        yield return Sweep("e4_deadline", settings);
     }
 
     [UnityTest, Timeout(TimeoutMs)]
