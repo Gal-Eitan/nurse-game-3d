@@ -19,6 +19,12 @@ public class ShiftRecord
     public float MinEnergy = 100f, MinWakefulness = 100f;
     public float PenaltyTotal, PenaltyExpired, PenaltyWrong, PenaltyOther;
     public int PenaltyEventsExpired, PenaltyEventsWrong;
+
+    /// <summary>
+    /// Requests that expired after the nurse was already dismissed (in the same moment as the dismissal):
+    /// the game applies no penalty after game over. Used by the runner's consistency check; not a CSV column.
+    /// </summary>
+    public int ExpiredAfterGameOver;
     public int DeliberateWrongPicks;
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;

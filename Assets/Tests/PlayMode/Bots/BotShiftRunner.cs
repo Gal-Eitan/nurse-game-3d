@@ -19,8 +19,10 @@ public static class BotShiftRunner
 {
     public const float DefaultSpeedUp = 12f;
     public const string TechnicalFailure = "TechnicalFailure";
-    private const float RealTimeSafetyFactor = 3f;
-    private const float RealTimeSafetyMarginSeconds = 60f;
+    // A run fails as "didn't end in time" only if the game itself misbehaves: the shift goes on past its
+    // length (in game time), or game time stops advancing. A slow frame rate just makes the run take longer.
+    private const float GameTimeMarginSeconds = 30f;
+    private const float StalledRealSeconds = 60f;
 
     public static IEnumerator Run(string level, Func<IBotStrategy> makeStrategy, ExperimentConfig config, int seed,
         string experiment, string setting, Action<ShiftRecord> done, float speedUp = DefaultSpeedUp)
@@ -61,15 +63,26 @@ public static class BotShiftRunner
         int savedVSync = QualitySettings.vSyncCount;
         QualitySettings.vSyncCount = 0;
         Time.timeScale = speedUp;
-        float realDeadline = Time.realtimeSinceStartup + timer.TotalSeconds / speedUp * RealTimeSafetyFactor + RealTimeSafetyMarginSeconds;
+        float gameDeadline = Time.time + timer.TotalSeconds + GameTimeMarginSeconds;
+        float lastGameTime = Time.time, lastAdvanceReal = Time.realtimeSinceStartup;
         try
         {
-            while (!collector.Finished && bot.Failure == null && Time.realtimeSinceStartup < realDeadline)
+            while (!collector.Finished && bot.Failure == null && Time.time < gameDeadline)
             {
                 // The end screen briefly freezes time; keep our speed up until then.
                 if (!collector.Finished && Time.timeScale > 0f && Time.timeScale != speedUp)
                     Time.timeScale = speedUp;
                 yield return null;
+
+                if (Time.time > lastGameTime)
+                {
+                    lastGameTime = Time.time;
+                    lastAdvanceReal = Time.realtimeSinceStartup;
+                }
+                else if (Time.realtimeSinceStartup - lastAdvanceReal > StalledRealSeconds)
+                {
+                    break; // game time has stopped: reported as not ending below
+                }
             }
         }
         finally
@@ -91,7 +104,7 @@ public static class BotShiftRunner
         bool wrongPenalised = config.WrongTreatmentPenalty.HasValue && config.WrongTreatmentPenalty.Value > 0f;
         string problem = failure ??
             (!collector.Finished ? "the shift didn't end in time"
-            : expiryPenalised && record.Expired != record.PenaltyEventsExpired ? "expiry penalty not applied exactly once per expired request"
+            : expiryPenalised && record.Expired - record.ExpiredAfterGameOver != record.PenaltyEventsExpired ? "expiry penalty not applied exactly once per expired request"
             : wrongPenalised && record.WrongTreatments != record.PenaltyEventsWrong ? "wrong-treatment penalty not applied exactly once per wrong item"
             : null);
         if (problem != null)
