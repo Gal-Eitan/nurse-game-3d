@@ -71,7 +71,7 @@ public class HardSceneTests
     [Test]
     public void SuppliesAreSplitThreeWays_ButEverySymptomIsTreatable()
     {
-        List<MedicalContainer> closets = All<MedicalContainer>().ToList();
+        List<MedicalContainer> closets = All<MedicalContainer>().Where(c => c is not MedicalCart).ToList(); // the cart is storage, not supply
         Assert.AreEqual(3, closets.Count);
         List<MedicalItemData> stocked = closets.SelectMany(c => c.AvailableItems).ToList();
         CollectionAssert.AllItemsAreUnique(stocked, "no item is stocked in two places");

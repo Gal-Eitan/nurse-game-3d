@@ -96,6 +96,112 @@ public class MedicalContainerTests
     private MedicalItemButton Entry(string itemName) =>
         ui.VisibleEntries.Single(e => e.ShownName == itemName);
 
+    private const string CartPrefabPath = "Assets/Prefabs/Level/MedicalCart.prefab";
+
+    private MedicalCart Cart() =>
+        Track(Object.Instantiate(Load<GameObject>(CartPrefabPath))).GetComponent<MedicalCart>();
+
+    private string PutBackLabel() =>
+        ui.transform.GetComponentsInChildren<UnityEngine.UI.Button>(true)
+            .Single(b => b.name == "PutBackButton").GetComponentInChildren<TMPro.TMP_Text>(true).text;
+
+    // ------------------------------------------------------------ medical cart
+
+    [UnityTest]
+    public IEnumerator Cart_StartsEmpty_AndKeepsWhatIsPutIn()
+    {
+        MedicalCart cart = Cart();
+        Assert.AreEqual("Open Medical Cart", cart.GetComponent<NurseInteractable>().prompt);
+        Assert.AreEqual(0, cart.Count);
+
+        OpenWithE(cart);
+        yield return null;
+        Assert.IsTrue(ui.IsOpen);
+        Assert.IsEmpty(ui.VisibleEntries.ToList());
+        StringAssert.Contains("empty", ui.ShownMessage);
+        ui.Close();
+
+        carrier.TryHold(Item("Paracetamol"));
+        OpenWithE(cart);
+        yield return null;
+        Assert.AreEqual("Put in cart", PutBackLabel());
+
+        ui.PutBack();
+        Assert.IsFalse(carrier.IsHolding, "the item left the nurse's hands");
+        Assert.AreEqual(1, cart.Count);
+        Assert.AreEqual(Item("Paracetamol"), Entry("Paracetamol").Item, "listed at once, with its description");
+        StringAssert.Contains($"(1/{cart.Capacity})", ui.ShownMessage);
+    }
+
+    [UnityTest]
+    public IEnumerator Cart_TakingAnItem_RemovesItFromTheCart()
+    {
+        MedicalCart cart = Cart();
+        foreach (string item in new[] { "Paracetamol", "Water" })
+        {
+            carrier.TryHold(Item(item));
+            OpenWithE(cart);
+            yield return null;
+            ui.PutBack();
+            ui.Close();
+            yield return null;
+        }
+        Assert.AreEqual(2, cart.Count);
+
+        OpenWithE(cart);
+        yield return null;
+        Entry("Water").Select();
+        Assert.AreEqual(Item("Water"), carrier.HeldItem);
+        Assert.IsFalse(ui.IsOpen, "taking closes the menu, as at a cabinet");
+        Assert.AreEqual(1, cart.Count);
+
+        carrier.Clear();
+        OpenWithE(cart);
+        yield return null;
+        CollectionAssert.AreEqual(new[] { "Paracetamol" }, ui.VisibleEntries.Select(e => e.ShownName).ToArray());
+    }
+
+    [UnityTest]
+    public IEnumerator Cart_WhenFull_RefusesTheItem_AndItStaysInHand()
+    {
+        MedicalCart cart = Cart();
+        Set(cart, "capacity", 1);
+        carrier.TryHold(Item("Paracetamol"));
+        OpenWithE(cart);
+        yield return null;
+        ui.PutBack();
+        Assert.IsTrue(cart.IsFull);
+
+        ui.Close();
+        yield return null;
+        carrier.TryHold(Item("Water"));
+        OpenWithE(cart);
+        yield return null;
+        ui.PutBack();
+
+        Assert.AreEqual(Item("Water"), carrier.HeldItem, "still holding it");
+        Assert.AreEqual(1, cart.Count);
+        StringAssert.Contains("full", ui.ShownMessage);
+    }
+
+    [UnityTest]
+    public IEnumerator Cabinet_PutBack_KeepsItsUnlimitedStock_Unchanged()
+    {
+        MedicalContainer cabinet = Cabinet("Closet", Item("Paracetamol"));
+        carrier.TryHold(Item("Water"));
+        OpenWithE(cabinet);
+        yield return null;
+        Assert.AreEqual("Put back", PutBackLabel());
+
+        ui.PutBack();
+        Assert.IsFalse(carrier.IsHolding);
+        CollectionAssert.AreEqual(new[] { "Paracetamol" }, ui.VisibleEntries.Select(e => e.ShownName).ToArray());
+
+        Entry("Paracetamol").Select();
+        Assert.AreEqual(Item("Paracetamol"), carrier.HeldItem);
+        Assert.AreEqual(1, cabinet.AvailableItems.Count, "taking from a cabinet never uses its stock up");
+    }
+
     // ------------------------------------------------------------ listing
 
     [UnityTest]

@@ -195,7 +195,9 @@ public static class WayfindingPainter
     private static List<Destination> FindDestinations(Scene scene)
     {
         var result = new List<Destination>();
-        List<MedicalContainer> closets = All<MedicalContainer>(scene).OrderBy(c => c.ContainerName).ToList();
+        // Supply closets only: a medical cart starts empty (the nurse's own storage), so it isn't a destination.
+        List<MedicalContainer> closets = All<MedicalContainer>(scene).Where(c => c is not MedicalCart)
+            .OrderBy(c => c.ContainerName).ToList();
         for (int i = 0; i < closets.Count; i++)
         {
             (string slug, Color color) = ClosetPalette[i % ClosetPalette.Length];

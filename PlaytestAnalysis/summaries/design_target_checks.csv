@@ -1,0 +1,50 @@
+question,series,level,value,meets_all_targets,details
+Q1,patients,Easy,2.0,True,Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 ok; Simple idle share of the shift = 0.07 ok
+Q1,patients,Easy,3.0,True,Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 ok; Simple idle share of the shift = 0.04 ok
+Q1,patients,Easy,4.0,True,Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 ok; Simple idle share of the shift = 0.04 ok
+Q1,patients,Easy,5.0,True,Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 ok; Simple idle share of the shift = 0.04 ok
+Q1,patients,Medium,4.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 MISSES; Simple idle share of the shift = 0.03 ok
+Q1,patients,Medium,5.0,True,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 24.00 ok; Simple idle share of the shift = 0.03 ok
+Q1,patients,Medium,6.0,True,Advanced win rate = 0.80 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 57.60 ok; Simple idle share of the shift = 0.03 ok
+Q1,patients,Medium,7.0,False,Advanced win rate = 0.80 ok; Simple win rate = 0.60 ok; Simple mean Shift Penalty (pp) = 92.80 MISSES; Simple idle share of the shift = 0.03 ok
+Q1,patients,Hard,6.0,True,Advanced win rate = 1.00 ok; Advanced mean Shift Penalty (pp) = 69.00 ok; Simple win rate = 0.00 ok; Simple idle share of the shift = 0.04 ok
+Q1,patients,Hard,7.0,False,Advanced win rate = 0.00 MISSES; Advanced mean Shift Penalty (pp) = 92.00 ok; Simple win rate = 0.00 ok; Simple idle share of the shift = 0.05 ok
+Q1,patients,Hard,8.0,False,Advanced win rate = 0.00 MISSES; Advanced mean Shift Penalty (pp) = 100.00 ok; Simple win rate = 0.00 ok; Simple idle share of the shift = 0.05 ok
+Q1,patients,Hard,9.0,False,Advanced win rate = 0.00 MISSES; Advanced mean Shift Penalty (pp) = 100.00 ok; Simple win rate = 0.00 ok; Simple idle share of the shift = 0.06 ok
+Q2,energy_restore,Medium,15.0,True,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 21.60 ok; Simple idle share of the shift = 0.03 ok
+Q2,energy_restore,Medium,20.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 9.60 MISSES; Simple idle share of the shift = 0.03 ok
+Q2,energy_restore,Medium,25.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 4.80 MISSES; Simple idle share of the shift = 0.03 ok
+Q2,energy_restore,Medium,35.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 9.60 MISSES; Simple idle share of the shift = 0.03 ok
+Q2,energy_restore,Medium,50.0,True,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 14.40 ok; Simple idle share of the shift = 0.03 ok
+Q2,wake_restore,Medium,15.0,True,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 14.40 ok; Simple idle share of the shift = 0.02 ok
+Q2,wake_restore,Medium,20.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 9.60 MISSES; Simple idle share of the shift = 0.03 ok
+Q2,wake_restore,Medium,25.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 7.20 MISSES; Simple idle share of the shift = 0.02 ok
+Q2,wake_restore,Medium,35.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 2.40 MISSES; Simple idle share of the shift = 0.02 ok
+Q2,wake_restore,Medium,50.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 2.40 MISSES; Simple idle share of the shift = 0.02 ok
+Q3,min_interval,Medium,8.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 7.20 MISSES; Simple idle share of the shift = 0.03 ok
+Q3,min_interval,Medium,15.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 MISSES; Simple idle share of the shift = 0.04 ok
+Q3,min_interval,Medium,30.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 MISSES; Simple idle share of the shift = 0.09 ok
+Q3,min_interval,Medium,45.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 MISSES; Simple idle share of the shift = 0.13 ok
+Q3,min_interval,Medium,60.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 MISSES; Simple idle share of the shift = 0.19 ok
+Q3,min_interval,Medium,90.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 MISSES; Simple idle share of the shift = 0.36 MISSES
+Q4,deadline,Medium,20.0,False,Advanced win rate = 0.00 MISSES; Simple win rate = 0.00 MISSES; Simple mean Shift Penalty (pp) = 100.00 MISSES; Simple idle share of the shift = 0.11 ok
+Q4,deadline,Medium,30.0,False,Advanced win rate = 0.00 MISSES; Simple win rate = 0.00 MISSES; Simple mean Shift Penalty (pp) = 100.00 MISSES; Simple idle share of the shift = 0.07 ok
+Q4,deadline,Medium,45.0,False,Advanced win rate = 1.00 ok; Simple win rate = 0.00 MISSES; Simple mean Shift Penalty (pp) = 100.00 MISSES; Simple idle share of the shift = 0.04 ok
+Q4,deadline,Medium,60.0,False,Advanced win rate = 1.00 ok; Simple win rate = 0.60 ok; Simple mean Shift Penalty (pp) = 90.40 MISSES; Simple idle share of the shift = 0.03 ok
+Q4,deadline,Medium,90.0,True,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 21.60 ok; Simple idle share of the shift = 0.03 ok
+Q5,max_concurrent,Easy,0.0,True,Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 ok; Simple idle share of the shift = 0.04 ok
+Q5,max_concurrent,Easy,1.0,True,Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 ok; Simple idle share of the shift = 0.13 ok
+Q5,max_concurrent,Easy,2.0,True,Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 ok; Simple idle share of the shift = 0.05 ok
+Q5,max_concurrent,Easy,3.0,True,Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 ok; Simple idle share of the shift = 0.04 ok
+Q5,max_concurrent,Medium,0.0,True,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 28.80 ok; Simple idle share of the shift = 0.03 ok
+Q5,max_concurrent,Medium,1.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 MISSES; Simple idle share of the shift = 0.07 ok
+Q5,max_concurrent,Medium,2.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 MISSES; Simple idle share of the shift = 0.02 ok
+Q5,max_concurrent,Medium,3.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 0.00 MISSES; Simple idle share of the shift = 0.03 ok
+Q5,max_concurrent,Medium,4.0,False,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 4.80 MISSES; Simple idle share of the shift = 0.03 ok
+Q5,max_concurrent,Medium,5.0,True,Advanced win rate = 1.00 ok; Simple win rate = 1.00 ok; Simple mean Shift Penalty (pp) = 24.00 ok; Simple idle share of the shift = 0.02 ok
+Q5,max_concurrent,Hard,0.0,True,Advanced win rate = 1.00 ok; Advanced mean Shift Penalty (pp) = 69.00 ok; Simple win rate = 0.00 ok; Simple idle share of the shift = 0.04 ok
+Q5,max_concurrent,Hard,2.0,False,Advanced win rate = 1.00 ok; Advanced mean Shift Penalty (pp) = 0.00 MISSES; Simple win rate = 0.80 MISSES; Simple idle share of the shift = 0.03 ok
+Q5,max_concurrent,Hard,3.0,False,Advanced win rate = 1.00 ok; Advanced mean Shift Penalty (pp) = 0.00 MISSES; Simple win rate = 0.60 ok; Simple idle share of the shift = 0.03 ok
+Q5,max_concurrent,Hard,4.0,False,Advanced win rate = 1.00 ok; Advanced mean Shift Penalty (pp) = 6.00 MISSES; Simple win rate = 0.20 ok; Simple idle share of the shift = 0.04 ok
+Q5,max_concurrent,Hard,5.0,True,Advanced win rate = 1.00 ok; Advanced mean Shift Penalty (pp) = 30.00 ok; Simple win rate = 0.00 ok; Simple idle share of the shift = 0.04 ok
+Q5,max_concurrent,Hard,6.0,True,Advanced win rate = 1.00 ok; Advanced mean Shift Penalty (pp) = 72.00 ok; Simple win rate = 0.00 ok; Simple idle share of the shift = 0.04 ok

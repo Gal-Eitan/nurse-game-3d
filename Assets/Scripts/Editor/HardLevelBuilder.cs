@@ -28,6 +28,9 @@ public static class HardLevelBuilder
     /// <summary>The front entrance in the south wall (file x from, to), closed by a door.</summary>
     public static readonly Vector2 EntranceOpening = new(11.33f, 12.37f);
 
+    /// <summary>The medical cart, in the central station's north-east inside corner; drawers face south (file space; its back is against the wall).</summary>
+    public static readonly CartSpot MedicalCartSpot = new(16.5f, 9.47f, 180f);
+
     public const string ShiftDuration = "7:00";
     public const float RequestDuration = 75f;
     public const float ExpiryPenalty = 15f;
@@ -65,6 +68,7 @@ public static class HardLevelBuilder
             P(9.5f, 7.5f), P(14.3f, 7.5f));                                    // station
         Spawn(ctx, P(11.85f, 1.2f), 0f);
         EntranceDoor(ctx.Level.transform, EntranceOpening.x, EntranceOpening.y);
+        PlaceMedicalCart(ctx.Level.transform, MedicalCartSpot);
 
         SystemsAndHud(ctx, ShiftDuration, startShiftAutomatically: true);
 

@@ -101,7 +101,7 @@ public class TutorialSceneTests
     public void SupplyCloset_StocksEveryCatalogItem()
     {
         var catalog = AssetDatabase.LoadAssetAtPath<TreatmentCatalog>("Assets/Data/TreatmentCatalog.asset");
-        MedicalContainer closet = All<MedicalContainer>().Single();
+        MedicalContainer closet = All<MedicalContainer>().Single(c => c is not MedicalCart); // the cart is storage, not supply
         CollectionAssert.AreEquivalent(catalog.Items, closet.AvailableItems);
     }
 

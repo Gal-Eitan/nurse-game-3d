@@ -93,7 +93,7 @@ public class EasySceneTests
     [Test]
     public void EverySymptomPatientsCanHave_IsTreatableFromTheCloset()
     {
-        MedicalContainer closet = All<MedicalContainer>().Single();
+        MedicalContainer closet = All<MedicalContainer>().Single(c => c is not MedicalCart); // the cart is storage, not supply
         foreach (BasePatient p in All<BasePatient>())
         {
             SerializedProperty pool = new SerializedObject(p).FindProperty("possibleSymptoms");

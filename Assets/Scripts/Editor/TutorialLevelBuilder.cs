@@ -29,6 +29,9 @@ public static class TutorialLevelBuilder
     /// <summary>The front entrance in the south wall (file x from, to), closed by a door.</summary>
     public static readonly Vector2 EntranceOpening = new(10.13f, 11.17f);
 
+    /// <summary>The medical cart, in the corridor's north-west corner, between Room 101's wall and the wall beside Room 103; drawers face east (file space; its back is against the wall).</summary>
+    public static readonly CartSpot MedicalCartSpot = new(5.78f, 8.15f, 90f);
+
     private static readonly string[] PatientNames = { "Mr. Cohen", "Ms. Levi", "Mr. Mizrahi" };
 
     /// <summary>Patient-room doors (corridor face of the wall, direction into the corridor), file space.</summary>
@@ -54,6 +57,7 @@ public static class TutorialLevelBuilder
             P(18.6f, 4.0f), P(18.6f, 1.2f));                  // storage + SE room
         Spawn(ctx, P(10.65f, 1.6f), 0f);
         EntranceDoor(ctx.Level.transform, EntranceOpening.x, EntranceOpening.y);
+        PlaceMedicalCart(ctx.Level.transform, MedicalCartSpot);
 
         SystemsAndHud(ctx, "5:00", startShiftAutomatically: false); // starts when the tutorial ends
         var tutorialUI = InstantiatePrefab("Assets/UI/HUD/TutorialUI.prefab", null).GetComponent<TutorialUI>();

@@ -71,7 +71,7 @@ public class MediumSceneTests
     [Test]
     public void SuppliesAreSplit_ButEverySymptomIsTreatable()
     {
-        List<MedicalContainer> closets = All<MedicalContainer>().ToList();
+        List<MedicalContainer> closets = All<MedicalContainer>().Where(c => c is not MedicalCart).ToList(); // the cart is storage, not supply
         Assert.AreEqual(2, closets.Count);
         Assert.IsEmpty(closets[0].AvailableItems.Intersect(closets[1].AvailableItems), "no item is stocked in both");
 

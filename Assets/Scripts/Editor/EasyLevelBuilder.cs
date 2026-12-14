@@ -30,6 +30,9 @@ public static class EasyLevelBuilder
     /// <summary>The front entrance in the south wall (file x from, to), closed by a door.</summary>
     public static readonly Vector2 EntranceOpening = new(10.88f, 11.92f);
 
+    /// <summary>The medical cart, against the corridor wall where Rooms 201 and 202 meet; drawers face the corridor (file space; its back is against the wall).</summary>
+    public static readonly CartSpot MedicalCartSpot = new(7.6f, 9.17f, 180f);
+
     public const float RequestDuration = 120f;
     public const float ExpiryPenalty = 10f;
     public static readonly string[] SymptomIds = { "Headache", "Fever", "Dehydration", "BleedingCut", "Burn" };
@@ -59,6 +62,7 @@ public static class EasyLevelBuilder
             P(6.2f, 4.0f), P(16.8f, 4.0f));                    // side hallways
         Spawn(ctx, P(11.4f, 1.6f), 0f);
         EntranceDoor(ctx.Level.transform, EntranceOpening.x, EntranceOpening.y);
+        PlaceMedicalCart(ctx.Level.transform, MedicalCartSpot);
 
         SystemsAndHud(ctx, "5:00", startShiftAutomatically: true);
 

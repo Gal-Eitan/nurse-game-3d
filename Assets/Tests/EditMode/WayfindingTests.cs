@@ -18,7 +18,7 @@ public class WayfindingTests
         try
         {
             GameObject[] roots = scene.GetRootGameObjects();
-            var closets = roots.SelectMany(r => r.GetComponentsInChildren<MedicalContainer>(true)).ToList();
+            var closets = roots.SelectMany(r => r.GetComponentsInChildren<MedicalContainer>(true)).Where(c => c is not MedicalCart).ToList();
             var lines = roots.SelectMany(r => r.GetComponentsInChildren<WayfindingLine>(true)).ToList();
             Assert.AreEqual(closets.Count + 1, lines.Count, "one line per closet plus the break room");
             CollectionAssert.IsSubsetOf(closets.Select(c => c.ContainerName), lines.Select(l => l.Destination));

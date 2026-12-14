@@ -8,7 +8,8 @@ using UnityEngine.UI;
 /// <summary>
 /// Container menu: lists a MedicalContainer's items with descriptions and "Treats: ..." so the
 /// player can work out treatments in-game. Take puts the item in the nurse's hands; Put back
-/// empties them. While open the cursor is free (look/move pause) but game time keeps running.
+/// empties them into the container (a cabinet's stock is unlimited; a MedicalCart keeps the item,
+/// and the list follows its contents). While open the cursor is free (look/move pause) but game time keeps running.
 /// 3D port of the 2D MedicalContainerUI, with pooled entries.
 /// </summary>
 public class MedicalContainerUI : MonoBehaviour
@@ -40,6 +41,7 @@ public class MedicalContainerUI : MonoBehaviour
     [SerializeField, Min(1f)] private float wheelPixelsPerNotch = 90f;
 
     private readonly List<MedicalItemButton> buttons = new();
+    private TMP_Text putBackLabel;
     private MedicalContainer currentContainer;
     private NurseItemCarrier currentNurse;
     private NurseFPSController focusedController;
@@ -85,7 +87,10 @@ public class MedicalContainerUI : MonoBehaviour
             menuPanel.SetActive(false);
 
         if (putBackButton != null)
+        {
             putBackButton.onClick.AddListener(PutBack);
+            putBackLabel = putBackButton.GetComponentInChildren<TMP_Text>(true);
+        }
 
         if (closeButton != null)
             closeButton.onClick.AddListener(Close);
@@ -231,13 +236,17 @@ public class MedicalContainerUI : MonoBehaviour
         if (titleText != null)
             titleText.text = container.ContainerName;
 
+        if (putBackLabel != null)
+            putBackLabel.text = container.PutBackLabel;
+
         BindEntries(container.AvailableItems);
+        container.ContentsChanged += OnContentsChanged;
 
         if (currentNurse != null)
             currentNurse.HeldItemChanged += OnHeldItemChanged;
 
         RefreshHolding();
-        ShowMessage(null);
+        ShowMessage(container.AvailableItems.Count == 0 ? $"The {container.ContainerName} is empty." : null);
         menuPanel.SetActive(true);
 
         // Always start at the top of the list, and lay it out now so scrolling works immediately.
@@ -256,6 +265,9 @@ public class MedicalContainerUI : MonoBehaviour
             return;
 
         menuPanel.SetActive(false);
+
+        if (currentContainer != null)
+            currentContainer.ContentsChanged -= OnContentsChanged;
 
         if (currentNurse != null)
             currentNurse.HeldItemChanged -= OnHeldItemChanged;
@@ -307,25 +319,49 @@ public class MedicalContainerUI : MonoBehaviour
             return false;
         }
 
-        if (!currentNurse.TryHold(item))
+        if (!currentContainer.TryRemove(item))
+        {
+            ShowMessage($"There's no {item.itemName} here.");
             return false;
+        }
+
+        if (!currentNurse.TryHold(item))
+        {
+            currentContainer.TryStore(item, out _); // couldn't carry it: it stays where it was
+            return false;
+        }
 
         Close();
         return true;
     }
 
-    /// <summary>Returns the held item to the container (stock is unlimited, so it simply leaves the nurse's hands).</summary>
+    /// <summary>
+    /// Puts the held item into the container: a cabinet takes it back into its unlimited stock, a cart
+    /// keeps it (if there's room). The item leaves the nurse's hands only if the container accepts it.
+    /// </summary>
     public void PutBack()
     {
         if (!IsOpen || currentNurse == null || !currentNurse.IsHolding)
             return;
 
-        string itemName = currentNurse.HeldItem.itemName;
+        ItemData held = currentNurse.HeldItem;
+        if (!currentContainer.TryStore(held, out string refusal))
+        {
+            ShowMessage(refusal ?? $"The {held.itemName} can't go in here.");
+            return;
+        }
+
         currentNurse.TakeHeldItem();
-        ShowMessage($"Put back the {itemName}.");
+        ShowMessage(currentContainer.StoredMessage(held));
     }
 
     private void OnHeldItemChanged(ItemData _) => RefreshHolding();
+
+    private void OnContentsChanged(MedicalContainer container)
+    {
+        if (IsOpen && container == currentContainer)
+            BindEntries(container.AvailableItems);
+    }
 
     private void RefreshHolding()
     {

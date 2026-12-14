@@ -1,0 +1,4 @@
+source_file,experiment,level,bot,setting,seed,failure_reason,played_s,requests,treated
+e2_resource_restore.csv,e2_resource_restore,Medium,Advanced,Medium energy_restore=25,3,"no progress for 30 s while 'walking to PharmacyCloset' at (-8.93, 0.05, 4.61) (keyboard on, mouse on, cursor Locked, move input (0.00, 0.00))",0.0,26,20
+e2_resource_restore.csv,e2_resource_restore,Medium,Advanced,Medium wake_restore=50,5,the shift didn't end in time,0.0,12,7
+e3_request_interval.csv,e3_request_interval,Medium,Advanced,Medium min_interval=30,1,the shift didn't end in time,0.0,22,18

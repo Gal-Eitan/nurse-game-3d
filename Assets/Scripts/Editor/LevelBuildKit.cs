@@ -176,6 +176,40 @@ public static class LevelBuildKit
         return b;
     }
 
+    public const string MedicalCartName = "MedicalCart";
+
+    /// <summary>Where a level's medical cart stands: file-space position and yaw, like every other placement.</summary>
+    public readonly struct CartSpot
+    {
+        public readonly float X, Z, FileYaw;
+
+        public CartSpot(float x, float z, float fileYaw)
+        {
+            X = x;
+            Z = z;
+            FileYaw = fileYaw;
+        }
+
+        public Vector3 Position => P(X, Z);
+        public float UnityYaw => Yaw(FileYaw);
+    }
+
+    /// <summary>
+    /// The level's medical cart (Build Level Props' MedicalCart prefab, empty at the start of the shift).
+    /// Replaces an existing one, so it can be re-run on existing levels.
+    /// </summary>
+    public static GameObject PlaceMedicalCart(Transform level, CartSpot spot)
+    {
+        Transform old = level.Find(MedicalCartName);
+        if (old != null)
+            Object.DestroyImmediate(old.gameObject);
+
+        GameObject cart = InstantiatePrefab(LevelPropsBuilder.Folder + "/" + MedicalCartName + ".prefab", level);
+        cart.name = MedicalCartName;
+        cart.transform.SetPositionAndRotation(spot.Position, Quaternion.Euler(0f, spot.UnityYaw, 0f));
+        return cart;
+    }
+
     /// <summary>LevelSystems (stats, shift timer, tracker, end-of-shift flow), GameplayHUD and an EventSystem.</summary>
     public static void SystemsAndHud(LevelContext ctx, string shiftDuration, bool startShiftAutomatically)
     {

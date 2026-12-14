@@ -35,7 +35,7 @@ public class EasyFlowTests
         GameObject nurse = Object.FindAnyObjectByType<NurseFPSController>().gameObject;
         var ui = Object.FindAnyObjectByType<MedicalContainerUI>();
         BasePatient target = patients[0];
-        Object.FindObjectsByType<MedicalContainer>(FindObjectsSortMode.None).Single().Interact(nurse);
+        Object.FindObjectsByType<MedicalContainer>(FindObjectsSortMode.None).Single(c => c is not MedicalCart).Interact(nurse); // the supply closet
         ui.VisibleEntries.First(e => e.ShownTreats.Contains(target.CurrentSymptom.DisplayName)).Select();
         target.GetComponent<NurseInteractable>().Interact(nurse);
         Assert.IsFalse(target.HasActiveRequest, "treated");

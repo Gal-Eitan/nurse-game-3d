@@ -13,6 +13,8 @@ using UnityEngine.InputSystem;
 ///    Hospital3D materials, using the existing VendingMachine script (wire NurseInteractable.onInteract
 ///    -> VendingMachine.Interact(PlayerStats) in the scene, where PlayerStats lives).
 ///  - TutorialMarker: camera-facing arrow (2D game's arrow sprite) for TutorialManager.
+///  - MedicalCart: the generated cart model (MedicalCartModelBuilder) with a MedicalCart container that
+///    starts empty: the nurse can put items in and take them out again through the container menu.
 /// </summary>
 public static class LevelPropsBuilder
 {
@@ -34,6 +36,7 @@ public static class LevelPropsBuilder
         BuildOrUpdate("VendingMachine_Drink", () => BuildVendingMachine("VendingMachine_Drink", VendingMachine.StatType.Wakefulness, "COFFEE", "M_Cap_Blue", "Buy a coffee  (+Wakefulness)"), null);
         BuildOrUpdate("TutorialMarker", BuildTutorialMarker, null);
         BuildOrUpdate("RoomSign", BuildRoomSign, NumberOnlyRoomSign);
+        BuildOrUpdate("MedicalCart", BuildMedicalCart, FitCartCollider);
 
         AssetDatabase.SaveAssets();
         Debug.Log("Level props created/updated in " + Folder);
@@ -275,6 +278,38 @@ public static class LevelPropsBuilder
     }
 
     // ---------------------------------------------------------------- helpers
+
+    // ---------------------------------------------------------------- medical cart
+
+    // The imported model's bounds (the push handle is on one side, so the box is off-centre in x).
+    private static readonly Vector3 CartColliderCenter = new(-0.037f, 0.485f, 0.004f);
+    private static readonly Vector3 CartColliderSize = new(0.83f, 0.97f, 0.52f);
+
+    private static GameObject BuildMedicalCart()
+    {
+        MedicalCartModelBuilder.EnsureModel();
+
+        var root = new GameObject("MedicalCart");
+        LevelBuildKit.InstantiateModel(MedicalCartModelBuilder.ModelPath, root.transform, "Model");
+        FitCartCollider(root);
+        root.AddComponent<NurseInteractable>();
+        var cart = root.AddComponent<MedicalCart>();
+
+        var so = new SerializedObject(cart);
+        so.FindProperty("containerName").stringValue = "Medical Cart";
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return root;
+    }
+
+    /// <summary>Sizes the cart's collider to the model (also updates an existing prefab in place).</summary>
+    private static void FitCartCollider(GameObject root)
+    {
+        BoxCollider col = root.GetComponent<BoxCollider>();
+        if (col == null)
+            col = root.AddComponent<BoxCollider>();
+        col.center = CartColliderCenter;
+        col.size = CartColliderSize;
+    }
 
     private static void Save(GameObject root, string name)
     {

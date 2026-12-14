@@ -1,0 +1,10 @@
+source_file,question,simulations,valid,technical_failures,victories
+e0_framework_probe.csv,framework,6,6,0,4
+e0_speedup_check.csv,framework,2,2,0,2
+e1_patient_count.csv,Q1,120,120,0,81
+e2_resource_restore.csv,Q2,90,88,2,88
+e3_request_interval.csv,Q3,60,59,1,59
+e4_deadline.csv,Q4,50,50,0,23
+e5_max_concurrent.csv,Q5,160,160,0,138
+smoke_advanced.csv,framework,1,1,0,1
+smoke_simple.csv,framework,1,1,0,1

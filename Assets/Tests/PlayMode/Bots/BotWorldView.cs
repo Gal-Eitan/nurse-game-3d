@@ -24,7 +24,10 @@ public class BotWorldView
         Timer = Object.FindAnyObjectByType<ShiftTimer>();
         Tracker = Object.FindAnyObjectByType<PatientRequestTracker>();
         ClosetUI = Object.FindAnyObjectByType<MedicalContainerUI>(FindObjectsInactive.Include);
-        Closets = Object.FindObjectsByType<MedicalContainer>(FindObjectsSortMode.None).OrderBy(c => c.name).ToList();
+        // Supply closets only: a medical cart starts empty and is the player's own storage, which the bots
+        // don't use (so they play exactly as they did when the balancing experiments were run).
+        Closets = Object.FindObjectsByType<MedicalContainer>(FindObjectsSortMode.None)
+            .Where(c => c is not MedicalCart).OrderBy(c => c.name).ToList();
         Machines = Object.FindObjectsByType<VendingMachine>(FindObjectsSortMode.None).OrderBy(m => m.name).ToList();
     }
 

@@ -1,0 +1,141 @@
+question,series,level,bot,outcome,n,spearman_rho,p_value,note
+Q1,patients,Easy,Advanced,won,20,,,constant or too few
+Q1,patients,Easy,Advanced,treated,20,-0.3606,0.1183,
+Q1,patients,Easy,Advanced,penalty_total,20,,,constant or too few
+Q1,patients,Easy,Advanced,completion_rate,20,,,constant or too few
+Q1,patients,Easy,Advanced,avg_wait_s,20,0.9695,0.0,
+Q1,patients,Easy,Advanced,idle_share,20,-0.4343,0.0557,
+Q1,patients,Easy,Advanced,requests,20,0.8587,0.0,
+Q1,patients,Easy,Simple,won,20,,,constant or too few
+Q1,patients,Easy,Simple,treated,20,-0.1487,0.5314,
+Q1,patients,Easy,Simple,penalty_total,20,,,constant or too few
+Q1,patients,Easy,Simple,completion_rate,20,,,constant or too few
+Q1,patients,Easy,Simple,avg_wait_s,20,0.9695,0.0,
+Q1,patients,Easy,Simple,idle_share,20,-0.7678,0.0001,
+Q1,patients,Easy,Simple,requests,20,0.9091,0.0,
+Q1,patients,Hard,Advanced,won,20,-0.7746,0.0001,
+Q1,patients,Hard,Advanced,treated,20,-0.7123,0.0004,
+Q1,patients,Hard,Advanced,penalty_total,20,0.7562,0.0001,
+Q1,patients,Hard,Advanced,completion_rate,20,-0.7887,0.0,
+Q1,patients,Hard,Advanced,avg_wait_s,20,0.3025,0.1949,
+Q1,patients,Hard,Advanced,idle_share,20,0.8066,0.0,
+Q1,patients,Hard,Advanced,requests,20,-0.6191,0.0036,
+Q1,patients,Hard,Simple,won,20,,,constant or too few
+Q1,patients,Hard,Simple,treated,20,-0.4538,0.0445,
+Q1,patients,Hard,Simple,penalty_total,20,,,constant or too few
+Q1,patients,Hard,Simple,completion_rate,20,-0.4538,0.0445,
+Q1,patients,Hard,Simple,avg_wait_s,20,-0.3335,0.1507,
+Q1,patients,Hard,Simple,idle_share,20,0.8299,0.0,
+Q1,patients,Hard,Simple,requests,20,-0.0942,0.6928,
+Q1,patients,Medium,Advanced,won,20,-0.2981,0.2017,
+Q1,patients,Medium,Advanced,treated,20,0.3457,0.1355,
+Q1,patients,Medium,Advanced,penalty_total,20,0.7937,0.0,
+Q1,patients,Medium,Advanced,completion_rate,20,-0.7809,0.0,
+Q1,patients,Medium,Advanced,avg_wait_s,20,0.9272,0.0,
+Q1,patients,Medium,Advanced,idle_share,20,-0.0853,0.7206,
+Q1,patients,Medium,Advanced,requests,20,0.7209,0.0003,
+Q1,patients,Medium,Simple,won,20,-0.4472,0.048,
+Q1,patients,Medium,Simple,treated,20,-0.792,0.0,
+Q1,patients,Medium,Simple,penalty_total,20,0.972,0.0,
+Q1,patients,Medium,Simple,completion_rate,20,-0.9712,0.0,
+Q1,patients,Medium,Simple,avg_wait_s,20,0.9384,0.0,
+Q1,patients,Medium,Simple,idle_share,20,-0.0155,0.9482,
+Q1,patients,Medium,Simple,requests,20,0.7715,0.0001,
+Q2,energy_restore,Medium,Advanced,won,24,,,constant or too few
+Q2,energy_restore,Medium,Advanced,treated,24,0.7146,0.0001,
+Q2,energy_restore,Medium,Advanced,penalty_total,24,,,constant or too few
+Q2,energy_restore,Medium,Advanced,completion_rate,24,,,constant or too few
+Q2,energy_restore,Medium,Advanced,avg_wait_s,24,-0.7172,0.0001,
+Q2,energy_restore,Medium,Advanced,idle_share,24,-0.0151,0.9442,
+Q2,energy_restore,Medium,Advanced,requests,24,0.74,0.0,
+Q2,energy_restore,Medium,Simple,won,25,,,constant or too few
+Q2,energy_restore,Medium,Simple,treated,25,0.4479,0.0247,
+Q2,energy_restore,Medium,Simple,penalty_total,25,-0.1964,0.3467,
+Q2,energy_restore,Medium,Simple,completion_rate,25,0.2515,0.2253,
+Q2,energy_restore,Medium,Simple,avg_wait_s,25,-0.5491,0.0045,
+Q2,energy_restore,Medium,Simple,idle_share,25,-0.0981,0.641,
+Q2,energy_restore,Medium,Simple,requests,25,0.4077,0.0431,
+Q2,wake_restore,Medium,Advanced,won,24,,,constant or too few
+Q2,wake_restore,Medium,Advanced,treated,24,0.4469,0.0286,
+Q2,wake_restore,Medium,Advanced,penalty_total,24,-0.2919,0.1663,
+Q2,wake_restore,Medium,Advanced,completion_rate,24,0.2919,0.1663,
+Q2,wake_restore,Medium,Advanced,avg_wait_s,24,-0.3548,0.0889,
+Q2,wake_restore,Medium,Advanced,idle_share,24,0.063,0.77,
+Q2,wake_restore,Medium,Advanced,requests,24,0.4465,0.0287,
+Q2,wake_restore,Medium,Simple,won,25,,,constant or too few
+Q2,wake_restore,Medium,Simple,treated,25,0.5216,0.0075,
+Q2,wake_restore,Medium,Simple,penalty_total,25,-0.3489,0.0874,
+Q2,wake_restore,Medium,Simple,completion_rate,25,0.3766,0.0635,
+Q2,wake_restore,Medium,Simple,avg_wait_s,25,-0.6257,0.0008,
+Q2,wake_restore,Medium,Simple,idle_share,25,-0.1413,0.5006,
+Q2,wake_restore,Medium,Simple,requests,25,0.5644,0.0033,
+Q3,min_interval,Medium,Advanced,won,29,,,constant or too few
+Q3,min_interval,Medium,Advanced,treated,29,-0.9298,0.0,
+Q3,min_interval,Medium,Advanced,penalty_total,29,,,constant or too few
+Q3,min_interval,Medium,Advanced,completion_rate,29,,,constant or too few
+Q3,min_interval,Medium,Advanced,avg_wait_s,29,-0.9397,0.0,
+Q3,min_interval,Medium,Advanced,idle_share,29,0.9864,0.0,
+Q3,min_interval,Medium,Advanced,requests,29,-0.9681,0.0,
+Q3,min_interval,Medium,Simple,won,30,,,constant or too few
+Q3,min_interval,Medium,Simple,treated,30,-0.8732,0.0,
+Q3,min_interval,Medium,Simple,penalty_total,30,-0.488,0.0062,
+Q3,min_interval,Medium,Simple,completion_rate,30,0.4873,0.0063,
+Q3,min_interval,Medium,Simple,avg_wait_s,30,-0.9437,0.0,
+Q3,min_interval,Medium,Simple,idle_share,30,0.9866,0.0,
+Q3,min_interval,Medium,Simple,requests,30,-0.9456,0.0,
+Q4,deadline,Medium,Advanced,won,25,0.866,0.0,
+Q4,deadline,Medium,Advanced,treated,25,0.6492,0.0004,
+Q4,deadline,Medium,Advanced,penalty_total,25,-0.9688,0.0,
+Q4,deadline,Medium,Advanced,completion_rate,25,0.9812,0.0,
+Q4,deadline,Medium,Advanced,avg_wait_s,25,0.9808,0.0,
+Q4,deadline,Medium,Advanced,idle_share,25,-0.7884,0.0,
+Q4,deadline,Medium,Advanced,requests,25,0.4883,0.0133,
+Q4,deadline,Medium,Simple,won,25,0.7882,0.0,
+Q4,deadline,Medium,Simple,treated,25,0.9389,0.0,
+Q4,deadline,Medium,Simple,penalty_total,25,-0.8054,0.0,
+Q4,deadline,Medium,Simple,completion_rate,25,0.964,0.0,
+Q4,deadline,Medium,Simple,avg_wait_s,25,0.9806,0.0,
+Q4,deadline,Medium,Simple,idle_share,25,-0.9531,0.0,
+Q4,deadline,Medium,Simple,requests,25,0.7899,0.0,
+Q5,max_concurrent,Easy,Advanced,won,20,,,constant or too few
+Q5,max_concurrent,Easy,Advanced,treated,20,0.8111,0.0,
+Q5,max_concurrent,Easy,Advanced,penalty_total,20,,,constant or too few
+Q5,max_concurrent,Easy,Advanced,completion_rate,20,,,constant or too few
+Q5,max_concurrent,Easy,Advanced,avg_wait_s,20,0.9197,0.0,
+Q5,max_concurrent,Easy,Advanced,idle_share,20,-0.5886,0.0063,
+Q5,max_concurrent,Easy,Advanced,requests,20,0.8639,0.0,
+Q5,max_concurrent,Easy,Simple,won,20,,,constant or too few
+Q5,max_concurrent,Easy,Simple,treated,20,0.7965,0.0,
+Q5,max_concurrent,Easy,Simple,penalty_total,20,,,constant or too few
+Q5,max_concurrent,Easy,Simple,completion_rate,20,,,constant or too few
+Q5,max_concurrent,Easy,Simple,avg_wait_s,20,0.9197,0.0,
+Q5,max_concurrent,Easy,Simple,idle_share,20,-0.7112,0.0004,
+Q5,max_concurrent,Easy,Simple,requests,20,0.9139,0.0,
+Q5,max_concurrent,Hard,Advanced,won,30,,,constant or too few
+Q5,max_concurrent,Hard,Advanced,treated,30,0.5576,0.0014,
+Q5,max_concurrent,Hard,Advanced,penalty_total,30,0.9293,0.0,
+Q5,max_concurrent,Hard,Advanced,completion_rate,30,-0.9233,0.0,
+Q5,max_concurrent,Hard,Advanced,avg_wait_s,30,0.9586,0.0,
+Q5,max_concurrent,Hard,Advanced,idle_share,30,0.0801,0.674,
+Q5,max_concurrent,Hard,Advanced,requests,30,0.9626,0.0,
+Q5,max_concurrent,Hard,Simple,won,30,-0.6717,0.0,
+Q5,max_concurrent,Hard,Simple,treated,30,-0.437,0.0157,
+Q5,max_concurrent,Hard,Simple,penalty_total,30,0.8746,0.0,
+Q5,max_concurrent,Hard,Simple,completion_rate,30,-0.7728,0.0,
+Q5,max_concurrent,Hard,Simple,avg_wait_s,30,0.7288,0.0,
+Q5,max_concurrent,Hard,Simple,idle_share,30,0.3787,0.0391,
+Q5,max_concurrent,Hard,Simple,requests,30,0.0299,0.8753,
+Q5,max_concurrent,Medium,Advanced,won,30,,,constant or too few
+Q5,max_concurrent,Medium,Advanced,treated,30,0.7355,0.0,
+Q5,max_concurrent,Medium,Advanced,penalty_total,30,0.5908,0.0006,
+Q5,max_concurrent,Medium,Advanced,completion_rate,30,-0.5897,0.0006,
+Q5,max_concurrent,Medium,Advanced,avg_wait_s,30,0.9689,0.0,
+Q5,max_concurrent,Medium,Advanced,idle_share,30,-0.4553,0.0115,
+Q5,max_concurrent,Medium,Advanced,requests,30,0.9354,0.0,
+Q5,max_concurrent,Medium,Simple,won,30,,,constant or too few
+Q5,max_concurrent,Medium,Simple,treated,30,-0.081,0.6706,
+Q5,max_concurrent,Medium,Simple,penalty_total,30,0.7215,0.0,
+Q5,max_concurrent,Medium,Simple,completion_rate,30,-0.7138,0.0,
+Q5,max_concurrent,Medium,Simple,avg_wait_s,30,0.9415,0.0,
+Q5,max_concurrent,Medium,Simple,idle_share,30,-0.4439,0.014,
+Q5,max_concurrent,Medium,Simple,requests,30,0.9263,0.0,
