@@ -135,13 +135,18 @@ public class BalancingExperiments
         yield return Sweep("e1_patient_count", settings);
     }
 
+    /// <summary>Q2 on every level: how much the food and coffee machines restore (each level's own value is the baseline).</summary>
     [UnityTest, Timeout(TimeoutMs)]
     public IEnumerator E2_ResourceRestore()
     {
         float[] amounts = { 15f, 25f, 35f, 50f };
-        var settings = new List<(string, string, ExperimentConfig)> { Baseline(BalancingLevel) };
-        settings.AddRange(Values(BalancingLevel, "energy_restore", amounts, a => new ExperimentConfig { EnergyRestore = a }));
-        settings.AddRange(Values(BalancingLevel, "wake_restore", amounts, a => new ExperimentConfig { WakefulnessRestore = a }));
+        var settings = new List<(string, string, ExperimentConfig)>();
+        foreach (string level in LevelsAsBuilt.Select(l => l.level))
+        {
+            settings.Add(Baseline(level));
+            settings.AddRange(Values(level, "energy_restore", amounts, a => new ExperimentConfig { EnergyRestore = a }));
+            settings.AddRange(Values(level, "wake_restore", amounts, a => new ExperimentConfig { WakefulnessRestore = a }));
+        }
         yield return Sweep("e2_resource_restore", settings);
     }
 
