@@ -9,8 +9,12 @@ public class NurseInteractable : MonoBehaviour
     public string prompt = "Interact";
     public UnityEvent onInteract;
 
+    [Tooltip("Same as On Interact, but passes the GameObject that interacted (the nurse).")]
+    public UnityEvent<GameObject> onInteractBy = new UnityEvent<GameObject>();
+
     public void Interact(GameObject who)
     {
         if (onInteract != null) onInteract.Invoke();
+        if (onInteractBy != null) onInteractBy.Invoke(who);
     }
 }

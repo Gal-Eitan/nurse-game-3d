@@ -47,7 +47,7 @@ public class AgentMover : MonoBehaviour
             controller.GetOnMoveCommand().RemoveListener(moveToTarget);
     }
 
-void Update()
+    void Update()
     {
         if (agent == null || !agent.isOnNavMesh) return;
 

@@ -1,0 +1,2 @@
+source_file,experiment,level,bot,setting,seed,failure_reason,played_s,requests,treated
+e4_deadline.csv,e4_deadline,Hard,Simple,Hard deadline=45,3,expiry penalty not applied exactly once per expired request,115.44,14,4

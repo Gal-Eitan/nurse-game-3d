@@ -1,0 +1,7 @@
+level,bot,replications,kruskal_h,p_value
+Easy,Advanced,4,13.68,0.0034
+Easy,Simple,4,6.6456,0.0841
+Hard,Advanced,4,11.2768,0.0103
+Hard,Simple,4,5.5371,0.1364
+Medium,Advanced,5,16.3524,0.0026
+Medium,Simple,5,12.8508,0.012

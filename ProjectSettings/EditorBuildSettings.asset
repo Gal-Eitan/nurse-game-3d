@@ -6,8 +6,30 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/EndScreens/level_load_screen.unity
+    guid: df0f79851064edc489c275e6a65ce5df
+  - enabled: 1
+    path: Assets/Scenes/Tutorial.unity
+    guid: 6d1f505030102e84bb1b933ccfad0450
+  - enabled: 1
+    path: Assets/Scenes/Easy.unity
+    guid: 56621de28b1035745b5d45bc414f6b09
+  - enabled: 1
+    path: Assets/Scenes/Medium.unity
+    guid: 76df1d3b187de444088e8e7a554b5138
+  - enabled: 1
+    path: Assets/Scenes/Hard.unity
+    guid: 5fe9ced6a8b1e6648827b04738870b92
+  - enabled: 1
+    path: Assets/Scenes/EndScreens/VictoryScreen.unity
+    guid: fbc4563918c0c094fbdfe88e26893373
+  - enabled: 1
+    path: Assets/Scenes/EndScreens/GameOverScreen.unity
+    guid: 47f552dec3919d6499aeb5e245e09b65
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

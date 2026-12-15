@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9812b858300eb5e44a2a1d3e7d158792, type: 3}
+  m_Name: Paracetamol
+  m_EditorClassIdentifier: LastShift.Gameplay::MedicalItemData
+  itemName: Paracetamol
+  icon: {fileID: 21300000, guid: 8106be00940556141b0e99b9d174be41, type: 3}
+  description: A common pain-relief and fever-reducing tablet.
+  treatedSymptoms:
+  - {fileID: 11400000, guid: 9461f4ee3d273394b94d3ef39846f419, type: 2}
+  - {fileID: 11400000, guid: 31a7509768d8f9c4aacaea63cbbd0ffa, type: 2}

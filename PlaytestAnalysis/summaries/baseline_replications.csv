@@ -1,0 +1,27 @@
+level,bot,source_file,committed_by,runs,win_rate,treated_mean,treated_std,expired_mean,penalty_mean
+Easy,Advanced,e1_patient_count.csv,"vintergal (da0832a, 2026-12-14)",5,1.0,14.0,0.0,0.0,0.0
+Easy,Advanced,e3_request_interval.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,15.6,0.548,0.0,0.0
+Easy,Advanced,e4_deadline.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,15.2,0.447,0.0,0.0
+Easy,Advanced,e5_max_concurrent.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,15.2,0.447,0.0,0.0
+Easy,Simple,e1_patient_count.csv,"vintergal (da0832a, 2026-12-14)",5,1.0,15.0,0.0,0.0,0.0
+Easy,Simple,e3_request_interval.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,16.0,1.0,0.0,0.0
+Easy,Simple,e4_deadline.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,15.4,0.548,0.0,0.0
+Easy,Simple,e5_max_concurrent.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,16.0,0.707,0.0,0.0
+Hard,Advanced,e1_patient_count.csv,"vintergal (da0832a, 2026-12-14)",5,1.0,27.2,0.447,4.4,66.0
+Hard,Advanced,e3_request_interval.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,32.8,1.789,2.0,30.0
+Hard,Advanced,e4_deadline.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,32.6,1.517,1.4,21.0
+Hard,Advanced,e5_max_concurrent.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,32.4,0.894,1.2,18.0
+Hard,Simple,e1_patient_count.csv,"vintergal (da0832a, 2026-12-14)",5,0.0,9.6,2.191,7.0,100.0
+Hard,Simple,e3_request_interval.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,0.0,13.4,3.578,7.0,100.0
+Hard,Simple,e4_deadline.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,0.0,8.6,2.608,7.0,100.0
+Hard,Simple,e5_max_concurrent.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,0.0,11.6,3.847,7.0,100.0
+Medium,Advanced,e1_patient_count.csv,"vintergal (da0832a, 2026-12-14)",5,1.0,21.2,0.837,0.2,2.4
+Medium,Advanced,e2_resource_restore.csv,"vintergal (da0832a, 2026-12-14)",5,1.0,21.0,0.707,0.2,2.4
+Medium,Advanced,e3_request_interval.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,23.4,1.949,0.2,2.4
+Medium,Advanced,e4_deadline.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,24.0,1.0,0.2,2.4
+Medium,Advanced,e5_max_concurrent.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,24.0,0.707,0.0,0.0
+Medium,Simple,e1_patient_count.csv,"vintergal (da0832a, 2026-12-14)",5,1.0,17.4,1.14,2.8,33.6
+Medium,Simple,e2_resource_restore.csv,"vintergal (da0832a, 2026-12-14)",5,1.0,17.2,1.643,3.0,36.0
+Medium,Simple,e3_request_interval.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,21.6,1.517,0.4,4.8
+Medium,Simple,e4_deadline.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,20.8,1.304,0.6,7.2
+Medium,Simple,e5_max_concurrent.csv,"goldenberry274 (bd935e3, 2026-12-14)",5,1.0,19.6,2.966,1.4,16.8
