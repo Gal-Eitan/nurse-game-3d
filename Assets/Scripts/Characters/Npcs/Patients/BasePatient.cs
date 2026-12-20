@@ -304,7 +304,11 @@ public class BasePatient : MonoBehaviour
         if (!HasActiveRequest)
             return false;
 
-        if (!CurrentSymptom.IsTreatedBy(deliveredItem))
+        if (CurrentSymptom.IsTreatedBy(deliveredItem))
+        {
+            
+        }
+        else
         {
             if (deliveredItem != null && playerStats != null)
                 playerStats.ApplyDismissalPenalty(wrongTreatmentPenalty, PenaltyCause.WrongTreatment);

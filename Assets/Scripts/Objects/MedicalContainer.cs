@@ -23,6 +23,7 @@ public class MedicalContainer : MonoBehaviour
 
     [SerializeField] private NurseInteractable interactable;
 
+
     public string ContainerName => containerName;
 
     /// <summary>The items listed in the menu right now.</summary>
@@ -92,7 +93,7 @@ public class MedicalContainer : MonoBehaviour
             Debug.LogWarning($"{name}: no MedicalContainerUI in the scene.", this);
             return;
         }
-
+        ShiftSession.nonNPCInteractions.IncrementWentToCloset();
         containerUI.Open(this, nurse.GetComponentInParent<NurseItemCarrier>());
     }
 }

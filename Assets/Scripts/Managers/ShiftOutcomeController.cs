@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -22,7 +23,10 @@ public class ShiftOutcomeController : MonoBehaviour
     [Tooltip("Real-time pause before the end screen loads.")]
     [SerializeField, Min(0f)] private float delayBeforeEndScreen = 1.25f;
 
-    private int treated, expired, wrong;
+    public event Action<VendingMachine> VendingMachineUsed;
+    public event Action ClosetUsed;
+
+    private int correctTreatments, expiredTreatments, wrongTreatments;
     private bool ended;
 
     public bool HasEnded => ended;
@@ -50,6 +54,7 @@ public class ShiftOutcomeController : MonoBehaviour
             tracker.RequestRemoved += OnRequestRemoved;
             tracker.TreatmentRejected += OnTreatmentRejected;
         }
+
     }
 
     private void OnDisable()
@@ -66,14 +71,17 @@ public class ShiftOutcomeController : MonoBehaviour
 
     private void OnRequestRemoved(BasePatient _, RequestEndReason reason)
     {
-        if (reason == RequestEndReason.Treated) treated++;
-        else if (reason == RequestEndReason.Expired) expired++;
+        if (reason == RequestEndReason.Treated) correctTreatments++;
+        else if (reason == RequestEndReason.Expired) expiredTreatments++;
     }
 
     private void OnTreatmentRejected(BasePatient _, ItemData item)
     {
-        if (item != null) wrong++; // empty-handed attempts aren't wrong treatments
+        if (item != null) wrongTreatments++; // empty-handed attempts aren't wrong treatments
     }
+
+
+
 
     private void OnShiftTimeUp() => End(ShiftOutcome.Completed, ShiftEndReason.ShiftTimeUp);
 
@@ -104,9 +112,9 @@ public class ShiftOutcomeController : MonoBehaviour
             LevelTitle = level != null ? level.title : scene,
             Outcome = outcome,
             Reason = reason,
-            PatientsTreated = treated,
-            RequestsExpired = expired,
-            WrongTreatments = wrong,
+            PatientsTreated = correctTreatments,
+            RequestsExpired = expiredTreatments,
+            WrongTreatments = wrongTreatments,
             FinalShiftPenalty = playerStats != null ? PlayerStats.MaxValue - playerStats.GetValue(PlayerStats.Stat.DistanceFromDismissal) : 0f,
             FinalHunger = playerStats != null ? playerStats.GetValue(PlayerStats.Stat.Energy) : 0f,
             FinalWakefulness = playerStats != null ? playerStats.GetValue(PlayerStats.Stat.Wakefulness) : 0f,
@@ -114,6 +122,7 @@ public class ShiftOutcomeController : MonoBehaviour
         };
 
         ShiftSession.Finish(Result);
+        UnityCloudManager.SaveLevelResultToCloud(ShiftSession.LastResult,ShiftSession.nonNPCInteractions);
         StartCoroutine(LoadEndScreen(outcome == ShiftOutcome.Completed ? victoryScene : gameOverScene));
     }
 

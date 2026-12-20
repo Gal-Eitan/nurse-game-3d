@@ -16,6 +16,7 @@ public enum ShiftEndReason
 }
 
 /// <summary>Summary of a finished shift, shown on the victory / game over screens.</summary>
+[System.Serializable]
 public class ShiftResult
 {
     public string LevelScene;
@@ -28,8 +29,45 @@ public class ShiftResult
     public float FinalShiftPenalty;   // 0-100, as shown on the HUD
     public float FinalHunger;
     public float FinalWakefulness;
-    public float SecondsRemaining;
+    public float SecondsRemaining;   
 }
+
+[System.Serializable]
+public class NonNPCInteractionCounter
+{
+    public int TimesEnergyRefilled=0;
+    public int TimesWakefulnessRefilled=0;
+    public int TimeWentToCloset=0;
+
+    public NonNPCInteractionCounter()
+    {
+        Reset();
+    }
+
+    public void Reset()
+    {
+        TimesEnergyRefilled = 0;
+        TimesWakefulnessRefilled = 0;
+        TimeWentToCloset = 0;
+    }
+
+    public void IncrementEnergyRefill()
+    {
+        TimesEnergyRefilled++;
+    }
+
+    public void IncrementWakefulnessRefill()
+    {
+        TimesWakefulnessRefilled++;
+    }
+
+    public void IncrementWentToCloset()
+    {
+        TimeWentToCloset++;
+    }
+}
+
+
 
 /// <summary>
 /// Carries the last played level and its result across scene loads (level -> end screen -> retry).
@@ -41,10 +79,16 @@ public static class ShiftSession
     public static string LastLevelScene { get; private set; }
     public static ShiftResult LastResult { get; private set; }
 
+    public static NonNPCInteractionCounter nonNPCInteractions { get; private set; }
+
+    public static string username { get; set; } = "Player";
+
     public static void BeginLevel(string sceneName)
     {
         LastLevelScene = sceneName;
         LastResult = null;
+        nonNPCInteractions = new NonNPCInteractionCounter();
+
     }
 
     public static void Finish(ShiftResult result)
