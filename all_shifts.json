@@ -1,15 +1,47 @@
 [
   {
-    "signedUrl": "https://storage.googleapis.com/5e746d22-51ae-4982-b04e-c36f4b3a9dfb.279235fd-acce-4439-ad82-ee40575f5ced.us-central1.cloud-save-buckets.cloud.unity3d.com/player/NDtztIt1iMQtpHLPagfNyUR0Mzsp/Easy_20261220_134015.json?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=cloud-save-files-sa%40unity-multiplay-services-prd.iam.gserviceaccount.com%2F20261220%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20261220T170946Z&X-Goog-Expires=7199&X-Goog-Signature=35a2bed4e1d662f8f118932ff0e6b3892e577565edea64bd23db17b58b3bb6b6ce2bc0964bbe87bd599663b91817a3cf20e1e14ea864e03192d05304219c7f769d1a38c7d2ba20fd0658c49692fd8a84a8e006a14fd6beed4b085f22024fdc2cc63679af652270a240e4be35f17ef4b9fa72ae1ca73e06e8da435c8e8b0bf161a6dcf5e2a61a2141ecbdde27945163068d1ee04e1fec62c7bd633b07129d311f65d6ac70846905b6689c8868f19e72aed61c23abe5b45ba17ba4a1028032db1372e3f91e2a46bc3433501d843e26129ab7e494b1e0eb0e11c0db3ffd954088eb20ae4336aa14365bf1d2c895b587f500277ac754c0d92c9ccd7be323e14dfc4b&X-Goog-SignedHeaders=host",
-    "httpMethod": "GET",
-    "requiredHeaders": null,
+    "shiftResult": {
+      "LevelScene": "Easy",
+      "LevelTitle": "Easy",
+      "Outcome": "Failed",
+      "Reason": "FellAsleep",
+      "PatientsTreated": 2,
+      "RequestsExpired": 0,
+      "WrongTreatments": 0,
+      "FinalShiftPenalty": 0.0,
+      "FinalHunger": 56.5741,
+      "FinalWakefulness": 0.0,
+      "SecondsRemaining": 199.999451
+    },
+    "nonNpcInteractions": {
+      "TimesEnergyRefilled": 0,
+      "TimesWakefulnessRefilled": 0,
+      "TimeWentToCloset": 2
+    },
+    "savedAtUtc": "2026-12-20T13:40:15.1225066Z",
     "playerId": "NDtztIt1iMQtpHLPagfNyUR0Mzsp",
     "fileName": "Easy_20261220_134015.json"
   },
   {
-    "signedUrl": "https://storage.googleapis.com/5e746d22-51ae-4982-b04e-c36f4b3a9dfb.279235fd-acce-4439-ad82-ee40575f5ced.us-central1.cloud-save-buckets.cloud.unity3d.com/player/NDtztIt1iMQtpHLPagfNyUR0Mzsp/Easy_20261220_134531.json?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=cloud-save-files-sa%40unity-multiplay-services-prd.iam.gserviceaccount.com%2F20261220%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20261220T170947Z&X-Goog-Expires=7199&X-Goog-Signature=233110335b54b32cebac1495d21f2c45258d08b2992f389a549bda57b822b91f20d7d98aea6ad045118bc821f34c0bc3c73d0de6e38d3453cd8c37f4d0d780c1865ea909db08c0fa791ad34b9356edc6eb8fded8e296b5a48f87e77e1dabd3c8449dc0f68814b20c2ef7935be55cb7cc2f10b5c15fb66ba2bd4d6f7149c53c89697ade57b953aaa7b97488d59af106d4ae41338bdb11f5d31dcfea27a4ba17beb0ffa68f7666eb9bd80a8212f4185ee16a7caaa191f8bbb919e632f7b26d816ee565498d61621c1c14cdb799ea320c414bc8729c039731ebecca382c822b3d1aab32934572794c84a7bfc6087c5c6e2ad8b481bfbdb782c83a13e2d52b1a27d7&X-Goog-SignedHeaders=host",
-    "httpMethod": "GET",
-    "requiredHeaders": null,
+    "shiftResult": {
+      "LevelScene": "Easy",
+      "LevelTitle": "Easy",
+      "Outcome": "Failed",
+      "Reason": "FellAsleep",
+      "PatientsTreated": 1,
+      "RequestsExpired": 2,
+      "WrongTreatments": 4,
+      "FinalShiftPenalty": 20.0,
+      "FinalHunger": 80.2954,
+      "FinalWakefulness": 0.0,
+      "SecondsRemaining": 132.06282
+    },
+    "nonNpcInteractions": {
+      "TimesEnergyRefilled": 3,
+      "TimesWakefulnessRefilled": 4,
+      "TimeWentToCloset": 2
+    },
+    "savedAtUtc": "2026-12-20T13:45:31.9340056Z",
     "playerId": "NDtztIt1iMQtpHLPagfNyUR0Mzsp",
     "fileName": "Easy_20261220_134531.json"
   }
