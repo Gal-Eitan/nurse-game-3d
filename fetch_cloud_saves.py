@@ -21,18 +21,11 @@ HEADERS = {
 }
 
 IDENTITY_URL = f"https://services.api.unity.com/player-identity/v1/projects/{PROJECT_ID}/users"
-
-# כל הנתיבים האפשריים של Cloud Save Player Files Admin API
-CANDIDATE_LIST_URLS = [
-    f"https://services.api.unity.com/cloud-save/v1/data/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}/players/{{player_id}}/files",
-    f"https://services.api.unity.com/cloud-save/v1/files/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}/players/{{player_id}}/files",
-    f"https://services.api.unity.com/cloud-save/v1/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}/players/{{player_id}}/files",
-    f"https://services.api.unity.com/cloud-save/v1/data/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}/players/{{player_id}}/files?limit=100",
-    f"https://cloud-save.services.api.unity.com/v1/data/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}/players/{{player_id}}/files",
-]
+FILES_BASE_URL = f"https://services.api.unity.com/cloud-save/v1/files/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}"
 
 
 def get_all_players():
+    """מושך את רשימת כל השחקנים דרך Player Identity Admin API."""
     players = []
     seen_ids = set()
     after = None
@@ -69,29 +62,27 @@ def get_all_players():
     return players
 
 
-def probe_and_fetch_files(player_id):
-    for template in CANDIDATE_LIST_URLS:
-        url = template.format(player_id=player_id)
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=30)
-            print(f"  [Try] {url}\n        -> status={resp.status_code} body={resp.text[:200]}", flush=True)
-            if resp.status_code == 200:
-                data = resp.json()
-                keys = [f.get("key") for f in data.get("results", []) if f.get("key")]
-                base_list_url = url.split("?")[0]
-                return base_list_url, keys
-        except Exception as e:
-            print(f"  [Err] {url} -> {e}", flush=True)
-    return None, []
+def get_player_files(player_id):
+    """מושך את רשימת שמות הקבצים (keys) של שחקן מה-endpoint המדויק."""
+    url = f"{FILES_BASE_URL}/players/{player_id}/items"
+    resp = requests.get(url, headers=HEADERS, params={"pageSize": 100}, timeout=30)
+    print(f"  [List] {player_id} -> status={resp.status_code} body={resp.text[:250]}", flush=True)
+    if resp.status_code == 404:
+        return []
+    resp.raise_for_status()
+    data = resp.json()
+    results = data.get("results", [])
+    return [f.get("key") for f in results if f.get("key")]
 
 
-def download_file(base_list_url, file_key):
-    url = f"{base_list_url}/{file_key}"
+def download_player_file(player_id, file_key):
+    """מוריד את התוכן של קובץ JSON ספציפי של שחקן."""
+    url = f"{FILES_BASE_URL}/players/{player_id}/items/{file_key}"
     resp = requests.get(url, headers=HEADERS, timeout=30)
-    print(f"  [Download] {url} -> status={resp.status_code}", flush=True)
-    if resp.status_code == 200:
-        return resp.text
-    return None
+    if resp.status_code == 404:
+        return None
+    resp.raise_for_status()
+    return resp.text
 
 
 def main():
@@ -100,19 +91,23 @@ def main():
     print(f"Found {len(players)} player(s): {players}", flush=True)
 
     all_shifts = []
+
     for player_id in players:
-        print(f"\n--- Checking player: {player_id} ---", flush=True)
-        base_url, file_keys = probe_and_fetch_files(player_id)
-        print(f"  Found keys: {file_keys}", flush=True)
-        if not base_url:
-            continue
+        print(f"\n--- Player: {player_id} ---", flush=True)
+        file_keys = get_player_files(player_id)
+        print(f"  Found {len(file_keys)} file(s): {file_keys}", flush=True)
 
         for key in file_keys:
-            raw = download_file(base_url, key)
-            if not raw:
+            if not key.endswith(".json"):
                 continue
+
+            print(f"  Downloading {key}...", flush=True)
+            raw_content = download_player_file(player_id, key)
+            if not raw_content:
+                continue
+
             try:
-                parsed = json.loads(raw)
+                parsed = json.loads(raw_content)
             except json.JSONDecodeError as e:
                 print(f"  Warning: Could not parse {key}: {e}", flush=True)
                 continue
@@ -124,10 +119,11 @@ def main():
                     entry.setdefault("fileName", key)
                     all_shifts.append(entry)
 
-    with open("all_shifts.json", "w", encoding="utf-8") as f:
+    output_path = "all_shifts.json"
+    with open(output_path, "w", encoding="utf-8") as f:
         json.dump(all_shifts, f, indent=2, ensure_ascii=False)
 
-    print(f"\nDone! Saved {len(all_shifts)} shift record(s) to all_shifts.json.", flush=True)
+    print(f"\nDone! Saved {len(all_shifts)} shift record(s) to {output_path}.", flush=True)
 
 
 if __name__ == "__main__":
