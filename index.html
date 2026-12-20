@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nurse 3D World – סטטיסטיקות משמרות</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .btn-refresh {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-refresh:hover { opacity: 0.9; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+
+    .filters label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    .filters select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 260px;
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .player-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .player-card .name {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .player-card .pid {
+      font-size: 0.72rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+
+    .player-card .meta {
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 900px;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    tbody tr:hover {
+      background: var(--card-hover);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-pass { background: rgba(34, 197, 94, 0.18); color: var(--success); }
+    .badge-fail { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
+    .badge-other { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
+
+    .status-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Nurse 3D World – סטטיסטיקות משמרות</h1>
+        <div class="subtitle" id="lastUpdated">טוען נתונים מ־all_shifts.json...</div>
+      </div>
+      <button class="btn-refresh" id="refreshBtn">רענן נתונים</button>
+    </header>
+
+    <div id="errorBox" class="panel status-msg" style="display:none; color:#fca5a5;"></div>
+
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card"><div class="kpi-label">סה״כ שחקנים</div><div class="kpi-value" id="kpiPlayers">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">סה״כ משמרות (קבצים)</div><div class="kpi-value" id="kpiShifts">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">אחוז הצלחה</div><div class="kpi-value" id="kpiWinRate">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">ממוצע מטופלים למשמרת</div><div class="kpi-value" id="kpiAvgTreated">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">סה״כ טעויות טיפול</div><div class="kpi-value" id="kpiWrong">-</div></div>
+    </section>
+
+    <section class="filters">
+      <div>
+        <label for="playerFilter">שחקן:</label>
+        <select id="playerFilter"><option value="ALL">הכל</option></select>
+      </div>
+      <div>
+        <label for="levelFilter">שלב:</label>
+        <select id="levelFilter"><option value="ALL">הכל</option></select>
+      </div>
+      <div>
+        <label for="outcomeFilter">תוצאה:</label>
+        <select id="outcomeFilter"><option value="ALL">הכל</option></select>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="panel" style="margin-bottom:0;">
+        <h2>התפלגות סיבות סיום משמרת</h2>
+        <div class="chart-wrap"><canvas id="reasonChart"></canvas></div>
+      </div>
+      <div class="panel" style="margin-bottom:0;">
+        <h2>ממוצע מטופלים וטעויות לפי שלב</h2>
+        <div class="chart-wrap"><canvas id="levelChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:24px;">
+      <h2>שחקנים רשומים</h2>
+      <div class="players-grid" id="playersGrid"></div>
+    </section>
+
+    <section class="panel">
+      <h2>פירוט משמרות</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>תאריך (מקומי)</th>
+              <th>שחקן</th>
+              <th>שלב</th>
+              <th>תוצאה</th>
+              <th>סיבה</th>
+              <th>טופלו</th>
+              <th>פגי תוקף</th>
+              <th>טעויות</th>
+              <th>קנס</th>
+              <th>רעב סופי</th>
+              <th>ערנות סופית</th>
+              <th>שניות שנותרו</th>
+              <th>אנרגיה / ערנות / ארון</th>
+            </tr>
+          </thead>
+          <tbody id="shiftsBody">
+            <tr><td colspan="13" class="status-msg">טוען...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let allPlayers = [];
+    let allShifts = [];
+    let reasonChart = null;
+    let levelChart = null;
+
+    const fmtNum = (val, digits = 1) => {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return '-';
+      return Number(val).toFixed(digits);
+    };
+
+    const fmtDate = (iso) => {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString('he-IL', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+      });
+    };
+
+    function getOutcomeBadge(outcome) {
+      const o = (outcome || '').toLowerCase();
+      if (o === 'succeeded' || o === 'won' || o === 'passed' || o === 'victory' || o === 'success') {
+        return `<span class="badge badge-pass">${outcome}</span>`;
+      }
+      if (o === 'failed' || o === 'lost') {
+        return `<span class="badge badge-fail">${outcome}</span>`;
+      }
+      return `<span class="badge badge-other">${outcome || 'Unknown'}</span>`;
+    }
+
+    function populateSelect(selectEl, values) {
+      const prev = selectEl.value;
+      selectEl.innerHTML = '<option value="ALL">הכל</option>';
+      [...new Set(values)].sort().forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        selectEl.appendChild(opt);
+      });
+      if ([...selectEl.options].some(o => o.value === prev)) {
+        selectEl.value = prev;
+      }
+    }
+
+    function renderPlayers(players) {
+      const grid = document.getElementById('playersGrid');
+      if (!players.length) {
+        grid.innerHTML = '<div class="status-msg">לא נמצאו שחקנים.</div>';
+        return;
+      }
+      grid.innerHTML = players.map(p => {
+        const files = Array.isArray(p.files) ? p.files : [];
+        const treatedSum = files.reduce((acc, f) => acc + (f.shiftResult?.PatientsTreated || 0), 0);
+        return `
+          <div class="player-card">
+            <div class="name">${p.playerName || 'Unknown'}</div>
+            <div class="pid">${p.playerId || ''}</div>
+            <div class="meta">משמרות: <strong>${files.length}</strong> | סה״כ מטופלים: <strong>${treatedSum}</strong></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCharts(shifts) {
+      // 1. התפלגות סיבות
+      const reasonCounts = {};
+      shifts.forEach(s => {
+        const r = s.shiftResult?.Reason || 'Unknown';
+        reasonCounts[r] = (reasonCounts[r] || 0) + 1;
+      });
+
+      const rLabels = Object.keys(reasonCounts);
+      const rData = Object.values(reasonCounts);
+
+      if (reasonChart) reasonChart.destroy();
+      reasonChart = new Chart(document.getElementById('reasonChart'), {
+        type: 'doughnut',
+        data: {
+          labels: rLabels,
+          datasets: [{
+            data: rData,
+            backgroundColor: ['#ef4444', '#f59e0b', '#38bdf8', '#22c55e', '#a855f7', '#64748b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#f1f5f9' } }
+          }
+        }
+      });
+
+      // 2. ממוצע מטופלים וטעויות לפי שלב
+      const byLevel = {};
+      shifts.forEach(s => {
+        const lvl = s.shiftResult?.LevelTitle || s.shiftResult?.LevelScene || 'Unknown';
+        if (!byLevel[lvl]) byLevel[lvl] = { count: 0, treated: 0, wrong: 0 };
+        byLevel[lvl].count += 1;
+        byLevel[lvl].treated += (s.shiftResult?.PatientsTreated || 0);
+        byLevel[lvl].wrong += (s.shiftResult?.WrongTreatments || 0);
+      });
+
+      const lLabels = Object.keys(byLevel);
+      const avgTreated = lLabels.map(l => +(byLevel[l].treated / byLevel[l].count).toFixed(2));
+      const avgWrong = lLabels.map(l => +(byLevel[l].wrong / byLevel[l].count).toFixed(2));
+
+      if (levelChart) levelChart.destroy();
+      levelChart = new Chart(document.getElementById('levelChart'), {
+        type: 'bar',
+        data: {
+          labels: lLabels,
+          datasets: [
+            { label: 'ממוצע מטופלים', data: avgTreated, backgroundColor: '#38bdf8', borderRadius: 6 },
+            { label: 'ממוצע טעויות', data: avgWrong, backgroundColor: '#ef4444', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#f1f5f9' } }
+          }
+        }
+      });
+    }
+
+    function applyFilters() {
+      const pVal = document.getElementById('playerFilter').value;
+      const lVal = document.getElementById('levelFilter').value;
+      const oVal = document.getElementById('outcomeFilter').value;
+
+      const filtered = allShifts.filter(s => {
+        if (pVal !== 'ALL' && s.playerName !== pVal) return false;
+        const lvl = s.shiftResult?.LevelTitle || s.shiftResult?.LevelScene || 'Unknown';
+        if (lVal !== 'ALL' && lvl !== lVal) return false;
+        if (oVal !== 'ALL' && (s.shiftResult?.Outcome || 'Unknown') !== oVal) return false;
+        return true;
+      }).sort((a, b) => new Date(b.savedAtUtc || 0) - new Date(a.savedAtUtc || 0));
+
+      // KPIs
+      document.getElementById('kpiPlayers').textContent = allPlayers.length;
+      document.getElementById('kpiShifts').textContent = filtered.length;
+
+      const wins = filtered.filter(s => {
+        const o = (s.shiftResult?.Outcome || '').toLowerCase();
+        return ['succeeded', 'won', 'passed', 'victory', 'success'].includes(o);
+      }).length;
+      document.getElementById('kpiWinRate').textContent = filtered.length
+        ? `${Math.round((wins / filtered.length) * 100)}%`
+        : '0%';
+
+      const totalTreated = filtered.reduce((acc, s) => acc + (s.shiftResult?.PatientsTreated || 0), 0);
+      document.getElementById('kpiAvgTreated').textContent = filtered.length
+        ? (totalTreated / filtered.length).toFixed(1)
+        : '0';
+
+      const totalWrong = filtered.reduce((acc, s) => acc + (s.shiftResult?.WrongTreatments || 0), 0);
+      document.getElementById('kpiWrong').textContent = totalWrong;
+
+      // טבלה
+      const tbody = document.getElementById('shiftsBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="13" class="status-msg">אין משמרות שתואמות לסינון שנבחר.</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(s => {
+          const r = s.shiftResult || {};
+          const inter = s.nonNpcInteractions || {};
+          return `
+            <tr>
+              <td>${fmtDate(s.savedAtUtc)}</td>
+              <td><strong>${s.playerName || 'Unknown'}</strong></td>
+              <td>${r.LevelTitle || r.LevelScene || '-'}</td>
+              <td>${getOutcomeBadge(r.Outcome)}</td>
+              <td>${r.Reason || '-'}</td>
+              <td>${r.PatientsTreated ?? '-'}</td>
+              <td>${r.RequestsExpired ?? '-'}</td>
+              <td>${r.WrongTreatments ?? '-'}</td>
+              <td>${fmtNum(r.FinalShiftPenalty, 0)}</td>
+              <td>${fmtNum(r.FinalHunger, 1)}</td>
+              <td>${fmtNum(r.FinalWakefulness, 1)}</td>
+              <td>${fmtNum(r.SecondsRemaining, 1)}s</td>
+              <td>${inter.TimesEnergyRefilled ?? 0} / ${inter.TimesWakefulnessRefilled ?? 0} / ${inter.TimeWentToCloset ?? 0}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderCharts(filtered);
+    }
+
+    async function loadData() {
+      const errorBox = document.getElementById('errorBox');
+      errorBox.style.display = 'none';
+      try {
+        const res = await fetch(`./all_shifts.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        allPlayers = Array.isArray(data) ? data : [];
+        allShifts = [];
+        allPlayers.forEach(p => {
+          (p.files || []).forEach(f => {
+            allShifts.push({
+              ...f,
+              playerId: p.playerId,
+              playerName: p.playerName || 'Unknown'
+            });
+          });
+        });
+
+        populateSelect(document.getElementById('playerFilter'), allShifts.map(s => s.playerName));
+        populateSelect(document.getElementById('levelFilter'), allShifts.map(s => s.shiftResult?.LevelTitle || s.shiftResult?.LevelScene || 'Unknown'));
+        populateSelect(document.getElementById('outcomeFilter'), allShifts.map(s => s.shiftResult?.Outcome || 'Unknown'));
+
+        renderPlayers(allPlayers);
+        applyFilters();
+
+        document.getElementById('lastUpdated').textContent =
+          `עודכן לאחרונה בדפדפן: ${new Date().toLocaleTimeString('he-IL')}`;
+      } catch (err) {
+        errorBox.textContent = `שגיאה בטעינת all_shifts.json: ${err.message}`;
+        errorBox.style.display = 'block';
+      }
+    }
+
+    document.getElementById('playerFilter').addEventListener('change', applyFilters);
+    document.getElementById('levelFilter').addEventListener('change', applyFilters);
+    document.getElementById('outcomeFilter').addEventListener('change', applyFilters);
+    document.getElementById('refreshBtn').addEventListener('click', loadData);
+
+    loadData();
+  </script>
+</body>
+</html>
