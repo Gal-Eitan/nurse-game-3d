@@ -63,10 +63,10 @@ def get_all_players():
 
 
 def get_player_files(player_id):
-    """מושך את רשימת שמות הקבצים (keys) של שחקן מה-endpoint המדויק."""
+    """מושך את רשימת שמות הקבצים (keys) של שחקן."""
     url = f"{FILES_BASE_URL}/players/{player_id}/items"
     resp = requests.get(url, headers=HEADERS, params={"pageSize": 100}, timeout=30)
-    print(f"  [List] {player_id} -> status={resp.status_code} body={resp.text[:250]}", flush=True)
+    print(f"  [List] {player_id} -> status={resp.status_code}", flush=True)
     if resp.status_code == 404:
         return []
     resp.raise_for_status()
@@ -76,17 +76,26 @@ def get_player_files(player_id):
 
 
 def download_player_file(player_id, file_key):
-    """מוריד את התוכן של קובץ JSON ספציפי של שחקן."""
+    """מוריד את התוכן של קובץ JSON ספציפי דרך ה-signedUrl ש-Unity מחזירה."""
     url = f"{FILES_BASE_URL}/players/{player_id}/items/{file_key}"
     resp = requests.get(url, headers=HEADERS, timeout=30)
     if resp.status_code == 404:
         return None
     resp.raise_for_status()
-    return resp.text
+
+    # Unity מחזירה JSON שמכיל signedUrl לקובץ האמיתי ב-Storage
+    meta = resp.json()
+    signed_url = meta.get("signedUrl")
+    if not signed_url:
+        return resp.text
+
+    file_resp = requests.get(signed_url, timeout=30)
+    file_resp.raise_for_status()
+    return file_resp.text
 
 
 def main():
-    print(f"Fetching players...", flush=True)
+    print("Fetching players...", flush=True)
     players = get_all_players()
     print(f"Found {len(players)} player(s): {players}", flush=True)
 
