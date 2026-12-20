@@ -31,12 +31,17 @@ def extract_player_name(item):
         if item.get(key):
             return item[key]
 
-    # 2. מתוך usernameInfo (התחברות עם Username & Password)
+    # 2. מתוך usernamePasswordLoginMetadata (השדה האמיתי של Unity)
+    up_meta = item.get("usernamePasswordLoginMetadata")
+    if isinstance(up_meta, dict) and up_meta.get("username"):
+        return up_meta["username"]
+
+    # 3. מתוך usernameInfo (למקרה של גרסאות ישנות)
     username_info = item.get("usernameInfo")
     if isinstance(username_info, dict) and username_info.get("username"):
         return username_info["username"]
 
-    # 3. מתוך user / profile מקונן
+    # 4. מתוך user / profile מקונן
     for nested_key in ("user", "profile"):
         nested = item.get(nested_key)
         if isinstance(nested, dict):
@@ -44,7 +49,7 @@ def extract_player_name(item):
             if found:
                 return found
 
-    # 4. מתוך רשימת externalIds (אם יש)
+    # 5. מתוך רשימת externalIds (אם יש)
     for ext in item.get("externalIds") or []:
         if isinstance(ext, dict) and ext.get("externalId"):
             return ext["externalId"]
@@ -60,10 +65,7 @@ def get_player_details(player_id):
         print(f"  [User Detail] {player_id} -> status={resp.status_code}", flush=True)
         return None
     data = resp.json()
-    name = extract_player_name(data)
-    if not name:
-        print(f"  [User Detail Debug] {player_id} keys={list(data.keys())} body={str(data)[:300]}", flush=True)
-    return name
+    return extract_player_name(data)
 
 
 def get_all_players():
