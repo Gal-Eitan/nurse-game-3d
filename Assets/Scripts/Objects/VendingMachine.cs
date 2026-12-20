@@ -43,6 +43,7 @@ public class VendingMachine : MonoBehaviour
         {
             case StatType.Energy:
                 playerStats.RestoreEnergy(restoreAmount);
+                ShiftSession.nonNPCInteractions.IncrementEnergyRefill();
                 Debug.Log($"Restoring {restoreAmount}% energy.");
 
                 // Notify the tutorial.
@@ -51,6 +52,7 @@ public class VendingMachine : MonoBehaviour
 
             case StatType.Wakefulness:
                 playerStats.RestoreWakefulness(restoreAmount);
+                ShiftSession.nonNPCInteractions.IncrementWakefulnessRefill();
                 Debug.Log($"Restoring {restoreAmount}% wakefulness.");
 
                 // Notify the tutorial.

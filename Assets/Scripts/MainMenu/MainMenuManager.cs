@@ -2,13 +2,20 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections.Generic;
+using System;
 
 public class MainMenuManager : MonoBehaviour
 {
     [Header("Panels")]
-    [SerializeField] private GameObject mainPanel;
-    [SerializeField] private GameObject levelSelectionPanel;
-    [SerializeField] private GameObject settingsPanel;
+    // [SerializeField] private GameObject mainPanel;
+    // [SerializeField] private GameObject levelSelectionPanel;
+    // [SerializeField] private GameObject settingsPanel;
+    // [SerializeField] private GameObject loginOrRegisterPanel;
+
+    [SerializeField]
+    List<GameObject> panelList = new List<GameObject>();
+    Dictionary<string, GameObject> panelsDict = new Dictionary<string, GameObject>();
 
     [Header("Levels")]
     [Tooltip("When set, replaces the two arrays below (single source shared with LevelManager).")]
@@ -39,24 +46,51 @@ public class MainMenuManager : MonoBehaviour
         // Coming back from a level: the FPS controller leaves the cursor locked.
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        SetPanelsDict();
 
         RefreshLevelButtons();
-        ShowMainMenu();
+        ShowLoginOrRegister();
+    }
+
+    private void SetPanelsDict()
+    {
+        foreach (var panel in panelList)
+        {
+            if (panel != null)
+            {
+                panelsDict[panel.name.Replace("Panel", "")] = panel;
+            }
+        }
+    }
+
+     public void OpenSettings()
+    {
+        SelectPanel("Settings");
     }
 
     public void ShowMainMenu()
     {
-        mainPanel.SetActive(true);
-        levelSelectionPanel.SetActive(false);
-        settingsPanel.SetActive(false);
+        Debug.Log("ShowMainMenu called");
+        SelectPanel("Main");
+    }
+
+    public void ShowLoginOrRegister()
+    {
+        Debug.Log("ShowLoginOrRegister called");
+        SelectPanel("LoginOrRegister");
+    }
+
+    public void QuitGame()
+    {
+        Application.Quit();
     }
 
     public void OpenLevelSelection()
     {
         Debug.Log("Start Shift button pressed!");
-        mainPanel.SetActive(false);
-        levelSelectionPanel.SetActive(true);
-        settingsPanel.SetActive(false);
+        SelectPanel("LevelSelection");
+
+
 
         SelectLevel(0);
     }
@@ -102,17 +136,7 @@ public class MainMenuManager : MonoBehaviour
         );
     }
 
-    public void OpenSettings()
-    {
-        mainPanel.SetActive(false);
-        levelSelectionPanel.SetActive(false);
-        settingsPanel.SetActive(true);
-    }
-
-    public void QuitGame()
-    {
-        Application.Quit();
-    }
+   
 
     // ---------------------------------------------------------------- level data
 
@@ -162,6 +186,14 @@ public class MainMenuManager : MonoBehaviour
                 continue;
 
             levelButtons[i].targetGraphic.color = i == selectedLevel ? selectedColor : normalColor;
+        }
+    }
+
+    private void SelectPanel(string panelName)
+    {
+        foreach (var kvp in panelsDict)
+        {
+            kvp.Value.SetActive(kvp.Key == panelName);
         }
     }
 }
