@@ -21,7 +21,12 @@ HEADERS = {
 }
 
 IDENTITY_URL = f"https://services.api.unity.com/player-identity/v1/projects/{PROJECT_ID}/users"
-CLOUD_SAVE_URL = f"https://services.api.unity.com/cloud-save/v1/data/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}"
+# בסיסי URL אפשריים של Unity Cloud Save Files Admin API
+FILES_BASE_CANDIDATES = [
+    f"https://services.api.unity.com/cloud-save/v1/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}",
+    f"https://services.api.unity.com/cloud-save/v1/files/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}",
+    f"https://services.api.unity.com/cloud-save/v1/data/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}",
+]
 
 
 def get_all_players():
@@ -64,25 +69,41 @@ def get_all_players():
 
 
 def get_player_files(player_id):
-    """מושך את רשימת הקבצים (keys) של שחקן ומדפיס לוג דיבאג."""
-    url = f"{CLOUD_SAVE_URL}/players/{player_id}/files"
-    resp = requests.get(url, headers=HEADERS, timeout=30)
-    print(f"  [Files API] player={player_id} status={resp.status_code} body={resp.text[:300]}", flush=True)
-    if resp.status_code == 404:
-        return []
-    resp.raise_for_status()
-    data = resp.json()
-    return [f.get("key") for f in data.get("results", []) if f.get("key")]
+    """מאתר את ה-endpoint התקין של Player Files ומחזיר (base_url, [keys])."""
+    for base_url in FILES_BASE_CANDIDATES:
+        url = f"{base_url}/players/{player_id}/files"
+        resp = requests.get(url, headers=HEADERS, timeout=30)
+        print(f"  [Try] {url} -> status={resp.status_code}", flush=True)
+        if resp.status_code == 200:
+            data = resp.json()
+            keys = [f.get("key") for f in data.get("results", []) if f.get("key")]
+            return base_url, keys
+    return None, []
 
 
-def download_player_file(player_id, file_key):
+def download_player_file(base_url, player_id, file_key):
     """מוריד את התוכן של קובץ ספציפי של שחקן."""
-    url = f"{CLOUD_SAVE_URL}/players/{player_id}/files/{file_key}"
+    url = f"{base_url}/players/{player_id}/files/{file_key}"
     resp = requests.get(url, headers=HEADERS, timeout=30)
     if resp.status_code == 404:
         return None
     resp.raise_for_status()
     return resp.text
+
+
+def append_records(all_shifts, player_id, raw_content, source_key):
+    try:
+        parsed = json.loads(raw_content)
+    except json.JSONDecodeError as e:
+        print(f"  Warning: Could not parse {source_key} for {player_id}: {e}", flush=True)
+        return
+
+    items = parsed if isinstance(parsed, list) else [parsed]
+    for entry in items:
+        if isinstance(entry, dict):
+            entry.setdefault("playerId", player_id)
+            entry.setdefault("fileName", source_key)
+            all_shifts.append(entry)
 
 
 def main():
@@ -93,26 +114,16 @@ def main():
     all_shifts = []
 
     for player_id in players:
-        file_keys = get_player_files(player_id)
+        base_url, file_keys = get_player_files(player_id)
         print(f"  Player {player_id} keys: {file_keys}", flush=True)
+        if not base_url:
+            continue
 
         for key in file_keys:
             print(f"  Downloading {key} for player {player_id}...", flush=True)
-            raw_content = download_player_file(player_id, key)
-            if not raw_content:
-                continue
-
-            try:
-                parsed = json.loads(raw_content)
-            except json.JSONDecodeError as e:
-                print(f"  Warning: Could not parse {key} for {player_id}: {e}", flush=True)
-                continue
-
-            items = parsed if isinstance(parsed, list) else [parsed]
-            for entry in items:
-                if isinstance(entry, dict):
-                    entry.setdefault("playerId", player_id)
-                    all_shifts.append(entry)
+            raw_content = download_player_file(base_url, player_id, key)
+            if raw_content:
+                append_records(all_shifts, player_id, raw_content, key)
 
     output_path = "all_shifts.json"
     with open(output_path, "w", encoding="utf-8") as f:
