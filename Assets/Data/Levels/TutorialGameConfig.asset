@@ -22,6 +22,9 @@ MonoBehaviour:
     severity1DeathChance: 0
     severity2DeathChance: 0
     severity3DeathChance: 0
+    severity1TimeMultiplier: 1.25
+    severity2TimeMultiplier: 1
+    severity3TimeMultiplier: 0.7
     correctTreatmentBonus: 0
     wrongTreatmentSurvivalPenalty: 0
     patientDeathPenalty: 10

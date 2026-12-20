@@ -245,6 +245,44 @@ public class GameplayRulesTests
     }
 
     [Test]
+    public void MoreSevereSymptoms_GetLessTime_AndTurnUrgentSooner()
+    {
+        TreatmentOutcomeSettings outcomes = TreatmentOutcomeSettings.None();
+        outcomes.severity1TimeMultiplier = 1.5f;
+        outcomes.severity2TimeMultiplier = 1f;
+        outcomes.severity3TimeMultiplier = 0.5f;
+
+        BasePatient mild = Patient(outcomes, severity: 1);
+        BasePatient moderate = Patient(outcomes, severity: 2);
+        BasePatient severe = Patient(outcomes, severity: 3);
+        foreach (BasePatient p in new[] { mild, moderate, severe })
+            p.GenerateSpecificRequest(headache);
+
+        // Base request duration is 10 s.
+        Assert.AreEqual(15f, mild.CurrentRequestDuration, 1e-4f);
+        Assert.AreEqual(10f, moderate.CurrentRequestDuration, 1e-4f);
+        Assert.AreEqual(5f, severe.CurrentRequestDuration, 1e-4f);
+        Assert.AreEqual(5f, severe.RemainingTime, 1e-4f);
+        Assert.AreEqual(1f, severe.RemainingFraction, 1e-4f);
+
+        foreach (BasePatient p in new[] { mild, moderate, severe })
+            Tick(p, 4.5f);
+        Assert.AreEqual(UrgencyLevel.Critical, severe.Urgency, "0.5 of 5 s left");
+        Assert.AreEqual(UrgencyLevel.Moderate, moderate.Urgency, "5.5 of 10 s left");
+        Assert.AreEqual(UrgencyLevel.Stable, mild.Urgency, "10.5 of 15 s left");
+
+        Tick(severe, 1f);
+        Assert.IsFalse(severe.HasActiveRequest, "the severe request expired first");
+        Assert.AreEqual(PlayerStats.MaxValue - Penalty, stats.GetValue(PlayerStats.Stat.DistanceFromDismissal), 1e-4f, "one expiry penalty");
+        Assert.IsTrue(mild.HasActiveRequest && moderate.HasActiveRequest);
+
+        var defaults = new TreatmentOutcomeSettings();
+        Assert.Greater(defaults.TimeMultiplier(1), defaults.TimeMultiplier(2));
+        Assert.Greater(defaults.TimeMultiplier(2), defaults.TimeMultiplier(3));
+        Assert.AreEqual(1f, TreatmentOutcomeSettings.None().TimeMultiplier(3), "no config: the base request time");
+    }
+
+    [Test]
     public void Tracker_CapsSimultaneousRequests_AndFreesASlotWhenOneEnds()
     {
         var trackerGo = Track(new GameObject("Tracker"));

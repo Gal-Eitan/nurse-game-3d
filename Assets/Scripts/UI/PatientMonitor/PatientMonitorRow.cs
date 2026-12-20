@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// One entry in the Patient Monitor: who, where, what symptom, how urgent, how long left.
+/// One entry in the Patient Monitor: who, where, what symptom and how severe, how urgent, how long left.
 /// Never shows the treatment. Rows are pooled by PatientMonitorPanel and re-bound, not recreated.
 /// </summary>
 public class PatientMonitorRow : MonoBehaviour
@@ -30,11 +30,22 @@ public class PatientMonitorRow : MonoBehaviour
 
         if (nameText != null) nameText.text = patient.PatientName;
         if (roomText != null) roomText.text = patient.RoomName;
-        if (symptomText != null) symptomText.text = patient.CurrentSymptom != null ? patient.CurrentSymptom.DisplayName : "";
+        ShownSeverity = patient.HasActiveRequest ? PatientProfile.SeverityLabel(patient.CurrentSeverity) : "";
+        if (symptomText != null) symptomText.text = SymptomLine(patient);
 
         RefreshUrgency();
         shownSeconds = int.MinValue;
         RefreshTime();
+    }
+
+    /// <summary>"Fever · Severe", the severity in the colour the inspection panel uses.</summary>
+    private static string SymptomLine(BasePatient patient)
+    {
+        if (patient.CurrentSymptom == null)
+            return "";
+
+        string color = ColorUtility.ToHtmlStringRGB(MedicalItemText.SeverityColor(patient.CurrentSeverity));
+        return $"{patient.CurrentSymptom.DisplayName}  <color=#{color}>· {PatientProfile.SeverityLabel(patient.CurrentSeverity)}</color>";
     }
 
     public void RefreshUrgency()
@@ -74,7 +85,19 @@ public class PatientMonitorRow : MonoBehaviour
     }
 
     public string ShownName => nameText != null ? nameText.text : null;
-    public string ShownSymptom => symptomText != null ? symptomText.text : null;
+    /// <summary>The symptom name without the severity or markup.</summary>
+    public string ShownSymptom
+    {
+        get
+        {
+            if (symptomText == null) return null;
+            string text = symptomText.text;
+            int severityAt = text.IndexOf("  <color=", System.StringComparison.Ordinal);
+            return severityAt < 0 ? text : text.Substring(0, severityAt);
+        }
+    }
+    /// <summary>The severity label shown after the symptom ("Mild", "Moderate", "Severe").</summary>
+    public string ShownSeverity { get; private set; }
     public string ShownUrgency => urgencyText != null ? urgencyText.text : null;
     public string ShownTime => timeText != null ? timeText.text : null;
 

@@ -1,4 +1,5 @@
 using System.Text;
+using UnityEngine;
 
 /// <summary>Player-facing text built from the level's treatment rules (no hard-coded treatments).</summary>
 public static class MedicalItemText
@@ -35,4 +36,14 @@ public static class MedicalItemText
     /// <summary>"Severity: 2 — Moderate".</summary>
     public static string SeverityLine(int severity) =>
         $"Severity: {severity} — {PatientProfile.SeverityLabel(severity)}";
+
+    private static readonly Color[] SeverityColors =
+    {
+        new Color(0.45f, 0.85f, 0.50f, 1f),  // 1 mild
+        new Color(1.00f, 0.75f, 0.20f, 1f),  // 2 moderate
+        new Color(1.00f, 0.35f, 0.30f, 1f),  // 3 severe
+    };
+
+    /// <summary>The colour every screen uses for a severity (clamped to 1-3).</summary>
+    public static Color SeverityColor(int severity) => SeverityColors[Mathf.Clamp(severity, 1, 3) - 1];
 }

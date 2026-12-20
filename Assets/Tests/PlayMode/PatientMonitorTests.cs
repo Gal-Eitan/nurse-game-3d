@@ -189,6 +189,8 @@ public class PatientMonitorTests
         PatientMonitorRow row = Rows[0];
         Assert.AreEqual("Ann", row.ShownName);
         Assert.AreEqual("Headache", row.ShownSymptom);
+        Assert.AreEqual(PatientProfile.SeverityLabel(p.CurrentSeverity), row.ShownSeverity, "same severity as the inspection panel");
+        StringAssert.Contains(row.ShownSeverity, row.AllText());
         Assert.AreEqual("Stable", row.ShownUrgency);
         Assert.AreEqual("1:15", row.ShownTime);
         StringAssert.Contains("Room Ann", row.AllText());

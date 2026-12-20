@@ -56,7 +56,7 @@ public class BasePatient : MonoBehaviour
     private float maxRequestInterval = 15f;
 
     [Header("Request Deadline")]
-    [Tooltip("Seconds the nurse has to treat a request before it expires.")]
+    [Tooltip("Seconds the nurse has to treat a request before it expires, before the severity multiplier (TreatmentOutcomeSettings).")]
     [SerializeField, Min(1f)]
     private float requestDuration = 90f;
 
@@ -115,12 +115,15 @@ public class BasePatient : MonoBehaviour
 
     /// <summary>False for tutorial requests, which never expire.</summary>
     public bool HasDeadline { get; private set; }
+    /// <summary>The base request time; each request's time is this times its severity's multiplier.</summary>
     public float RequestDuration => requestDuration;
+    /// <summary>Seconds the open request had when it was made (RequestDuration scaled by its severity).</summary>
+    public float CurrentRequestDuration { get; private set; }
     public float ExpiryPenalty => expiryPenalty;
     public float WrongTreatmentPenalty => outcomes.wrongTreatmentSurvivalPenalty;
     public TreatmentOutcomeSettings Outcomes => outcomes;
     public float RemainingTime { get; private set; }
-    public float RemainingFraction => HasDeadline && requestDuration > 0f ? Mathf.Clamp01(RemainingTime / requestDuration) : 1f;
+    public float RemainingFraction => HasDeadline && CurrentRequestDuration > 0f ? Mathf.Clamp01(RemainingTime / CurrentRequestDuration) : 1f;
     public UrgencyLevel Urgency { get; private set; }
     public UrgencySettings UrgencySettings => urgencySettings;
 
@@ -316,7 +319,9 @@ public class BasePatient : MonoBehaviour
         CurrentSymptom = symptom;
         CurrentSeverity = SeverityOf(symptom);
         HasDeadline = withDeadline;
-        RemainingTime = requestDuration;
+        // More severe symptoms give the nurse less time, so they turn Urgent and Critical sooner.
+        CurrentRequestDuration = requestDuration * outcomes.TimeMultiplier(CurrentSeverity);
+        RemainingTime = CurrentRequestDuration;
         Urgency = UrgencySettings.Evaluate(urgencySettings, RemainingFraction);
 
         Debug.Log(

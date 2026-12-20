@@ -33,12 +33,6 @@ public class PatientInspectionPanel : MonoBehaviour
 
     private static readonly Color PanelBg = new Color(0.07f, 0.07f, 0.07f, 0.92f);
     private static readonly Color Notice = new Color(1.00f, 0.62f, 0.15f, 1f);
-    private static readonly Color[] SeverityColors =
-    {
-        new Color(0.45f, 0.85f, 0.50f, 1f),  // 1 mild
-        new Color(1.00f, 0.75f, 0.20f, 1f),  // 2 moderate
-        new Color(1.00f, 0.35f, 0.30f, 1f),  // 3 severe
-    };
 
     private Transform nurse;
 
@@ -147,7 +141,7 @@ public class PatientInspectionPanel : MonoBehaviour
             : $"{patient.PatientName}  ·  {patient.RoomName}";
         symptomText.text = "Symptom: " + symptom.DisplayName;
         severityText.text = MedicalItemText.SeverityLine(severity);
-        severityText.color = SeverityColors[severity - 1];
+        severityText.color = MedicalItemText.SeverityColor(severity);
 
         descriptionText.text = symptom.Description;
         descriptionText.gameObject.SetActive(!string.IsNullOrEmpty(symptom.Description));
