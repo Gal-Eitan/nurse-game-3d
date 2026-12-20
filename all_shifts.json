@@ -1,6 +1,30 @@
 [
   {
     "shiftResult": {
+      "LevelScene": "Tutorial",
+      "LevelTitle": "Tutorial",
+      "Outcome": "Failed",
+      "Reason": "TooHungry",
+      "PatientsTreated": 1,
+      "RequestsExpired": 0,
+      "WrongTreatments": 0,
+      "FinalShiftPenalty": 0.0,
+      "FinalHunger": 0.0,
+      "FinalWakefulness": 65.08182,
+      "SecondsRemaining": 300.0
+    },
+    "nonNpcInteractions": {
+      "TimesEnergyRefilled": 0,
+      "TimesWakefulnessRefilled": 1,
+      "TimeWentToCloset": 1
+    },
+    "savedAtUtc": "2026-12-20T17:18:54.3977837Z",
+    "playerId": "LyeD0PuW5dmiX2UdspSQlTYkoCmJ",
+    "playerName": "Unknown",
+    "fileName": "Tutorial_20261220_171854.json"
+  },
+  {
+    "shiftResult": {
       "LevelScene": "Easy",
       "LevelTitle": "Easy",
       "Outcome": "Failed",
@@ -20,6 +44,7 @@
     },
     "savedAtUtc": "2026-12-20T13:40:15.1225066Z",
     "playerId": "NDtztIt1iMQtpHLPagfNyUR0Mzsp",
+    "playerName": "Unknown",
     "fileName": "Easy_20261220_134015.json"
   },
   {
@@ -43,6 +68,7 @@
     },
     "savedAtUtc": "2026-12-20T13:45:31.9340056Z",
     "playerId": "NDtztIt1iMQtpHLPagfNyUR0Mzsp",
+    "playerName": "Unknown",
     "fileName": "Easy_20261220_134531.json"
   }
 ]
