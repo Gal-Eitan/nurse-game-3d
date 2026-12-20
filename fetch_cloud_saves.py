@@ -24,10 +24,30 @@ IDENTITY_URL = f"https://services.api.unity.com/player-identity/v1/projects/{PRO
 FILES_BASE_URL = f"https://services.api.unity.com/cloud-save/v1/files/projects/{PROJECT_ID}/environments/{ENVIRONMENT_ID}"
 
 
+def extract_player_name(item):
+    """מנסה לחלץ את שם השחקן או ה-username מתוך אובייקט משתמש של Unity."""
+    # 1. שם תצוגה / name ישיר אם קיים
+    name = item.get("name") or item.get("displayName") or item.get("username")
+    if name:
+        return name
+
+    # 2. מתוך שדה usernameInfo (התחברות עם Username & Password)
+    username_info = item.get("usernameInfo")
+    if isinstance(username_info, dict) and username_info.get("username"):
+        return username_info["username"]
+
+    # 3. מתוך רשימת externalIds (אם יש)
+    external_ids = item.get("externalIds") or []
+    for ext in external_ids:
+        if isinstance(ext, dict) and ext.get("externalId"):
+            return ext["externalId"]
+
+    return None
+
+
 def get_all_players():
-    """מושך את רשימת כל השחקנים דרך Player Identity Admin API."""
-    players = []
-    seen_ids = set()
+    """מושך את כל השחקנים ומחזיר מילון של {player_id: player_name}."""
+    players = {}
     after = None
 
     for page in range(1, 51):
@@ -46,9 +66,9 @@ def get_all_players():
         new_count = 0
         for item in results:
             player_id = item.get("id")
-            if player_id and player_id not in seen_ids:
-                seen_ids.add(player_id)
-                players.append(player_id)
+            if player_id and player_id not in players:
+                name = extract_player_name(item)
+                players[player_id] = name
                 new_count += 1
 
         if new_count == 0:
@@ -83,7 +103,6 @@ def download_player_file(player_id, file_key):
         return None
     resp.raise_for_status()
 
-    # Unity מחזירה JSON שמכיל signedUrl לקובץ האמיתי ב-Storage
     meta = resp.json()
     signed_url = meta.get("signedUrl")
     if not signed_url:
@@ -101,8 +120,8 @@ def main():
 
     all_shifts = []
 
-    for player_id in players:
-        print(f"\n--- Player: {player_id} ---", flush=True)
+    for player_id, player_name in players.items():
+        print(f"\n--- Player: {player_id} (name: {player_name}) ---", flush=True)
         file_keys = get_player_files(player_id)
         print(f"  Found {len(file_keys)} file(s): {file_keys}", flush=True)
 
@@ -125,6 +144,7 @@ def main():
             for entry in items:
                 if isinstance(entry, dict):
                     entry.setdefault("playerId", player_id)
+                    entry.setdefault("playerName", player_name or "Unknown")
                     entry.setdefault("fileName", key)
                     all_shifts.append(entry)
 
