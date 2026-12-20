@@ -1,0 +1,40 @@
+name: Sync Unity Cloud Saves
+
+on:
+  workflow_dispatch: # הפעלה ידנית בלחיצת כפתור
+  schedule:
+    - cron: '0 0 * * *' # אוטומטית פעם ביום בחצות UTC
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Fetch Cloud Saves
+        env:
+          UNITY_PROJECT_ID: ${{ secrets.UNITY_PROJECT_ID }}
+          UNITY_ENVIRONMENT_ID: ${{ secrets.UNITY_ENVIRONMENT_ID }}
+          UNITY_KEY_ID: ${{ secrets.UNITY_KEY_ID }}
+          UNITY_KEY_SECRET: ${{ secrets.UNITY_KEY_SECRET }}
+        run: python fetch_cloud_saves.py
+
+      - name: Commit and push updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add all_shifts.json
+          git diff --staged --quiet || git commit -m "Update all_shifts.json from Unity Cloud Save"
+          git push
