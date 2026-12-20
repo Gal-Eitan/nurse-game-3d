@@ -26,23 +26,44 @@ FILES_BASE_URL = f"https://services.api.unity.com/cloud-save/v1/files/projects/{
 
 def extract_player_name(item):
     """מנסה לחלץ את שם השחקן או ה-username מתוך אובייקט משתמש של Unity."""
-    # 1. שם תצוגה / name ישיר אם קיים
-    name = item.get("name") or item.get("displayName") or item.get("username")
-    if name:
-        return name
+    # 1. שדות ישירים
+    for key in ("name", "displayName", "username"):
+        if item.get(key):
+            return item[key]
 
-    # 2. מתוך שדה usernameInfo (התחברות עם Username & Password)
+    # 2. מתוך usernameInfo (התחברות עם Username & Password)
     username_info = item.get("usernameInfo")
     if isinstance(username_info, dict) and username_info.get("username"):
         return username_info["username"]
 
-    # 3. מתוך רשימת externalIds (אם יש)
-    external_ids = item.get("externalIds") or []
-    for ext in external_ids:
+    # 3. מתוך user / profile מקונן
+    for nested_key in ("user", "profile"):
+        nested = item.get(nested_key)
+        if isinstance(nested, dict):
+            found = extract_player_name(nested)
+            if found:
+                return found
+
+    # 4. מתוך רשימת externalIds (אם יש)
+    for ext in item.get("externalIds") or []:
         if isinstance(ext, dict) and ext.get("externalId"):
             return ext["externalId"]
 
     return None
+
+
+def get_player_details(player_id):
+    """שולף את פרטי השחקן הבודד כדי לקבל את ה-username / שם התצוגה."""
+    url = f"{IDENTITY_URL}/{player_id}"
+    resp = requests.get(url, headers=HEADERS, timeout=30)
+    if resp.status_code != 200:
+        print(f"  [User Detail] {player_id} -> status={resp.status_code}", flush=True)
+        return None
+    data = resp.json()
+    name = extract_player_name(data)
+    if not name:
+        print(f"  [User Detail Debug] {player_id} keys={list(data.keys())} body={str(data)[:300]}", flush=True)
+    return name
 
 
 def get_all_players():
@@ -68,6 +89,8 @@ def get_all_players():
             player_id = item.get("id")
             if player_id and player_id not in players:
                 name = extract_player_name(item)
+                if not name:
+                    name = get_player_details(player_id)
                 players[player_id] = name
                 new_count += 1
 
@@ -118,12 +141,14 @@ def main():
     players = get_all_players()
     print(f"Found {len(players)} player(s): {players}", flush=True)
 
-    all_shifts = []
+    all_players_data = []
 
     for player_id, player_name in players.items():
         print(f"\n--- Player: {player_id} (name: {player_name}) ---", flush=True)
         file_keys = get_player_files(player_id)
         print(f"  Found {len(file_keys)} file(s): {file_keys}", flush=True)
+
+        player_files = []
 
         for key in file_keys:
             if not key.endswith(".json"):
@@ -143,16 +168,21 @@ def main():
             items = parsed if isinstance(parsed, list) else [parsed]
             for entry in items:
                 if isinstance(entry, dict):
-                    entry.setdefault("playerId", player_id)
-                    entry.setdefault("playerName", player_name or "Unknown")
-                    entry.setdefault("fileName", key)
-                    all_shifts.append(entry)
+                    file_record = {"fileName": key}
+                    file_record.update(entry)
+                    player_files.append(file_record)
+
+        all_players_data.append({
+            "playerId": player_id,
+            "playerName": player_name or "Unknown",
+            "files": player_files,
+        })
 
     output_path = "all_shifts.json"
     with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(all_shifts, f, indent=2, ensure_ascii=False)
+        json.dump(all_players_data, f, indent=2, ensure_ascii=False)
 
-    print(f"\nDone! Saved {len(all_shifts)} shift record(s) to {output_path}.", flush=True)
+    print(f"\nDone! Saved {len(all_players_data)} player(s) to {output_path}.", flush=True)
 
 
 if __name__ == "__main__":
