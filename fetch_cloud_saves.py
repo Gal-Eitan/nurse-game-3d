@@ -30,7 +30,7 @@ def get_all_players():
     seen_ids = set()
     after = None
 
-    for page in range(1, 51):  # מקסימום 50 עמודים (5,000 שחקנים)
+    for page in range(1, 51):
         params = {"limit": 100}
         if after:
             params["after"] = after
@@ -66,4 +66,60 @@ def get_all_players():
 def get_player_files(player_id):
     """מושך את רשימת הקבצים (keys) של שחקן ומדפיס לוג דיבאג."""
     url = f"{CLOUD_SAVE_URL}/players/{player_id}/files"
-    resp
+    resp = requests.get(url, headers=HEADERS, timeout=30)
+    print(f"  [Files API] player={player_id} status={resp.status_code} body={resp.text[:300]}", flush=True)
+    if resp.status_code == 404:
+        return []
+    resp.raise_for_status()
+    data = resp.json()
+    return [f.get("key") for f in data.get("results", []) if f.get("key")]
+
+
+def download_player_file(player_id, file_key):
+    """מוריד את התוכן של קובץ ספציפי של שחקן."""
+    url = f"{CLOUD_SAVE_URL}/players/{player_id}/files/{file_key}"
+    resp = requests.get(url, headers=HEADERS, timeout=30)
+    if resp.status_code == 404:
+        return None
+    resp.raise_for_status()
+    return resp.text
+
+
+def main():
+    print(f"Fetching players for project {PROJECT_ID} (env: {ENVIRONMENT_ID})...", flush=True)
+    players = get_all_players()
+    print(f"Found {len(players)} player(s).", flush=True)
+
+    all_shifts = []
+
+    for player_id in players:
+        file_keys = get_player_files(player_id)
+        print(f"  Player {player_id} keys: {file_keys}", flush=True)
+
+        for key in file_keys:
+            print(f"  Downloading {key} for player {player_id}...", flush=True)
+            raw_content = download_player_file(player_id, key)
+            if not raw_content:
+                continue
+
+            try:
+                parsed = json.loads(raw_content)
+            except json.JSONDecodeError as e:
+                print(f"  Warning: Could not parse {key} for {player_id}: {e}", flush=True)
+                continue
+
+            items = parsed if isinstance(parsed, list) else [parsed]
+            for entry in items:
+                if isinstance(entry, dict):
+                    entry.setdefault("playerId", player_id)
+                    all_shifts.append(entry)
+
+    output_path = "all_shifts.json"
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(all_shifts, f, indent=2, ensure_ascii=False)
+
+    print(f"Done! Saved {len(all_shifts)} shift record(s) to {output_path}.", flush=True)
+
+
+if __name__ == "__main__":
+    main()
