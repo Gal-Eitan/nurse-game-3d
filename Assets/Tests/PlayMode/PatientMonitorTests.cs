@@ -16,6 +16,7 @@ public class PatientMonitorTests
 
     private SymptomData headache, fever;
     private MedicalItemData paracetamol;
+    private TreatmentRegistry rules;
     private PatientRequestTracker tracker;
     private PatientMonitorPanel panel;
     private GameObject window, emptyState;
@@ -27,7 +28,10 @@ public class PatientMonitorTests
     {
         headache = Track(Symptom("Headache"));
         fever = Track(Symptom("Fever"));
-        paracetamol = Track(Item("Paracetamol", headache, fever));
+        paracetamol = Track(Item("Paracetamol"));
+        rules = new TreatmentRegistry();
+        rules.Define(headache, new[] { paracetamol });
+        rules.Define(fever, new[] { paracetamol });
         Track(new GameObject("Stats")).AddComponent<PlayerStats>();
         yield return null;
     }
@@ -64,12 +68,11 @@ public class PatientMonitorTests
         return s;
     }
 
-    private static MedicalItemData Item(string name, params SymptomData[] treats)
+    private static MedicalItemData Item(string name)
     {
         var item = ScriptableObject.CreateInstance<MedicalItemData>();
         item.name = name;
         item.itemName = name;
-        Set(item, "treatedSymptoms", new List<SymptomData>(treats));
         return item;
     }
 
@@ -82,6 +85,7 @@ public class PatientMonitorTests
         Set(p, "roomName", "Room " + patientName);
         Set(p, "requestDuration", duration);
         Set(p, "possibleSymptoms", new List<WeightedItem<SymptomData>>());
+        p.Admit(null, rules, TreatmentOutcomeSettings.None());
         p.enabled = runUpdate;
         go.SetActive(true);
         p.DisableAutomaticRequests();

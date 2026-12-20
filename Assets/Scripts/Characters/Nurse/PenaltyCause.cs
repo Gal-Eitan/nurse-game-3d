@@ -7,6 +7,9 @@ public enum PenaltyCause
     /// <summary>The nurse gave a patient an item that doesn't treat their symptom.</summary>
     WrongTreatment,
 
+    /// <summary>A wrong treatment killed the patient.</summary>
+    PatientDied,
+
     /// <summary>Anything else (scripted events, designer tools).</summary>
     Other
 }

@@ -23,6 +23,7 @@ public class MedicalContainerTests
     private NurseItemCarrier carrier;
     private GameObject nurse;
     private TreatmentCatalog catalog;
+    private PatientRoster roster;
 
     private static T Load<T>(string path) where T : Object
     {
@@ -52,6 +53,13 @@ public class MedicalContainerTests
         systems.AddComponent<PlayerStats>();
         systems.AddComponent<ShiftTimer>();
         systems.AddComponent<PatientRequestTracker>();
+
+        // The level's treatment rules (for the "Treats:" lines) come from its roster; Medium uses every item.
+        var rosterGo = Track(new GameObject("PatientRoster"));
+        rosterGo.SetActive(false);
+        roster = rosterGo.AddComponent<PatientRoster>();
+        Set(roster, "config", Load<GameConfigSO>("Assets/Data/Levels/MediumGameConfig.asset"));
+        rosterGo.SetActive(true);
 
         nurse = Track(new GameObject("Nurse"));
         carrier = nurse.AddComponent<NurseItemCarrier>();
@@ -221,8 +229,8 @@ public class MedicalContainerTests
         {
             MedicalItemButton entry = Entry(item.itemName);
             Assert.AreEqual(item.Description, entry.ShownDescription);
-            Assert.AreEqual(MedicalItemText.TreatsLine(item), entry.ShownTreats);
-            foreach (SymptomData s in item.TreatedSymptoms)
+            Assert.AreEqual(MedicalItemText.TreatsLine(item, roster.Registry), entry.ShownTreats);
+            foreach (SymptomData s in roster.Registry.GetTreatableSymptoms(item))
                 StringAssert.Contains(s.DisplayName, entry.ShownTreats);
         }
 
@@ -391,6 +399,7 @@ public class MedicalContainerTests
         var p = go.AddComponent<BasePatient>();
         go.AddComponent<PatientTreatmentReceiver>();
         Set(p, "possibleSymptoms", new List<WeightedItem<SymptomData>>());
+        p.Admit(null, roster.Registry, TreatmentOutcomeSettings.None()); // the level's rules, but no death chance
         go.SetActive(true);
         p.DisableAutomaticRequests();
         return p;
@@ -412,10 +421,10 @@ public class MedicalContainerTests
         wrong.Select();
         patient.GetComponent<NurseInteractable>().Interact(nurse);
         Assert.IsTrue(patient.HasActiveRequest, "wrong item rejected");
+        Assert.IsFalse(carrier.IsHolding, "the wrong item was used up");
 
         OpenWithE(cabinet);
         yield return null;
-        ui.PutBack();
         ui.VisibleEntries.Single(e => e.ShownTreats.Contains("Burn")).Select();
         patient.GetComponent<NurseInteractable>().Interact(nurse);
 

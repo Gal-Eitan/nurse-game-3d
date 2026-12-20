@@ -1,10 +1,10 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// The set of symptoms and medical items available to a level, plus the reverse
-/// lookup (symptom -> valid treatments). Relationships themselves live on
-/// MedicalItemData, so adding an item or symptom never requires code changes.
+/// The symptom and medication assets the patient JSON can refer to, looked up by stable id.
+/// Which medication treats which symptom is defined by the JSON (see TreatmentRegistry), not here.
 /// </summary>
 [CreateAssetMenu(fileName = "TreatmentCatalog", menuName = "Hospital/Treatment Catalog")]
 public class TreatmentCatalog : ScriptableObject
@@ -15,33 +15,55 @@ public class TreatmentCatalog : ScriptableObject
     public IReadOnlyList<MedicalItemData> Items => items;
     public IReadOnlyList<SymptomData> Symptoms => symptoms;
 
-    /// <summary>Adds every catalog item that treats the symptom to results (results is cleared first).</summary>
-    public void GetTreatmentsFor(SymptomData symptom, List<MedicalItemData> results)
+    /// <summary>The medication with this id (or, failing that, this item name), ignoring case. Null if none.</summary>
+    public MedicalItemData FindItem(string key)
     {
-        results.Clear();
+        if (string.IsNullOrWhiteSpace(key))
+            return null;
 
-        if (symptom == null)
-            return;
+        key = key.Trim();
+        foreach (MedicalItemData item in items)
+            if (item != null && string.Equals(item.Id, key, StringComparison.OrdinalIgnoreCase))
+                return item;
 
         foreach (MedicalItemData item in items)
-        {
-            if (item != null && item.Treats(symptom))
-                results.Add(item);
-        }
+            if (item != null && string.Equals(item.itemName, key, StringComparison.OrdinalIgnoreCase))
+                return item;
+
+        return null;
     }
 
-    public List<MedicalItemData> GetTreatmentsFor(SymptomData symptom)
+    /// <summary>The symptom with this id (or, failing that, this display name), ignoring case. Null if none.</summary>
+    public SymptomData FindSymptom(string key)
     {
-        var results = new List<MedicalItemData>();
-        GetTreatmentsFor(symptom, results);
-        return results;
+        if (string.IsNullOrWhiteSpace(key))
+            return null;
+
+        key = key.Trim();
+        foreach (SymptomData symptom in symptoms)
+            if (symptom != null && string.Equals(symptom.Id, key, StringComparison.OrdinalIgnoreCase))
+                return symptom;
+
+        foreach (SymptomData symptom in symptoms)
+            if (symptom != null && string.Equals(symptom.DisplayName, key, StringComparison.OrdinalIgnoreCase))
+                return symptom;
+
+        return null;
+    }
+
+    /// <summary>Index in the symptom list (for ordering), or int.MaxValue if not listed.</summary>
+    public int SymptomOrder(SymptomData symptom)
+    {
+        int i = symptoms.IndexOf(symptom);
+        return i < 0 ? int.MaxValue : i;
     }
 
     /// <summary>Returns human-readable data problems. Empty means the catalog is consistent.</summary>
     public List<string> Validate()
     {
         var issues = new List<string>();
-        var seenIds = new HashSet<string>();
+        var seenSymptomIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenItemIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var seenSymptoms = new HashSet<SymptomData>();
         var seenItems = new HashSet<MedicalItemData>();
 
@@ -49,22 +71,15 @@ public class TreatmentCatalog : ScriptableObject
         {
             if (symptom == null) { issues.Add("Symptom list contains an empty entry."); continue; }
             if (!seenSymptoms.Add(symptom)) issues.Add($"Symptom '{symptom.name}' is listed twice.");
-            if (!seenIds.Add(symptom.Id)) issues.Add($"Symptom id '{symptom.Id}' is used by more than one symptom.");
-            if (GetTreatmentsFor(symptom).Count == 0) issues.Add($"Symptom '{symptom.DisplayName}' has no treatment in this catalog.");
+            else if (!seenSymptomIds.Add(symptom.Id)) issues.Add($"Symptom id '{symptom.Id}' is used by more than one symptom.");
         }
 
         foreach (MedicalItemData item in items)
         {
             if (item == null) { issues.Add("Item list contains an empty entry."); continue; }
             if (!seenItems.Add(item)) issues.Add($"Item '{item.name}' is listed twice.");
+            else if (!seenItemIds.Add(item.Id)) issues.Add($"Duplicate medication id '{item.Id}'.");
             if (string.IsNullOrEmpty(item.itemName)) issues.Add($"Item '{item.name}' has no itemName.");
-            if (item.TreatedSymptoms.Count == 0) issues.Add($"Item '{item.itemName}' treats no symptoms.");
-
-            foreach (SymptomData treated in item.TreatedSymptoms)
-            {
-                if (treated == null) issues.Add($"Item '{item.itemName}' has an empty symptom entry.");
-                else if (!symptoms.Contains(treated)) issues.Add($"Item '{item.itemName}' treats '{treated.DisplayName}', which is not in this catalog.");
-            }
         }
 
         return issues;

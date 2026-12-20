@@ -38,6 +38,7 @@ public class ShiftStatsCollector : MonoBehaviour
         tracker.RequestAdded += OnAdded;
         tracker.RequestRemoved += OnRemoved;
         tracker.TreatmentRejected += OnRejected;
+        tracker.PatientDied += OnDied;
         stats.PenaltyApplied += OnPenalty;
         stats.StatChanged += OnStat;
         stats.onGameOver.AddListener(OnGameOver);
@@ -100,6 +101,8 @@ public class ShiftStatsCollector : MonoBehaviour
     {
         if (item != null) Record.WrongTreatments++; // empty-handed attempts aren't treatments
     }
+
+    private void OnDied(BasePatient p) => Record.Deaths++;
 
     private void OnPenalty(PenaltyCause cause, float amount)
     {
@@ -175,6 +178,7 @@ public class ShiftStatsCollector : MonoBehaviour
             tracker.RequestAdded -= OnAdded;
             tracker.RequestRemoved -= OnRemoved;
             tracker.TreatmentRejected -= OnRejected;
+            tracker.PatientDied -= OnDied;
         }
         if (stats != null)
         {

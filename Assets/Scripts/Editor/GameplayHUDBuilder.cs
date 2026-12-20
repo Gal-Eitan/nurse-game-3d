@@ -123,6 +123,10 @@ public static class GameplayHUDBuilder
         BuildPatientMonitor((RectTransform)root.transform, monitorRowPrefab);
         BuildHeldItemView((RectTransform)root.transform);
         BuildContainerPanel((RectTransform)root.transform, itemEntryPrefab); // last = drawn on top
+
+        // Both lay themselves out at runtime (inspection panel) or draw with OnGUI (confirmation).
+        root.AddComponent<PatientInspectionPanel>();
+        root.AddComponent<TreatmentConfirmationOnGUI>();
         return root;
     }
 

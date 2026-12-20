@@ -199,6 +199,15 @@ public class PlayerStats : MonoBehaviour
         CheckGameOver();
     }
 
+    /// <summary>Moves the nurse away from dismissal (lowers the Shift Penalty) by a percentage of the full bar.</summary>
+    public void ReduceShiftPenalty(float amount)
+    {
+        if (amount <= 0f || gameOverTriggered)
+            return;
+
+        Restore(Stat.DistanceFromDismissal, amount);
+    }
+
     private void ChangeStat(Stat stat, float delta)
     {
         int i = (int)stat;

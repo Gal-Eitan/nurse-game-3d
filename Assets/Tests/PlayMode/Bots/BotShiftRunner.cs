@@ -105,7 +105,8 @@ public static class BotShiftRunner
         string problem = failure ??
             (!collector.Finished ? "the shift didn't end in time"
             : expiryPenalised && record.Expired - record.ExpiredAfterGameOver != record.PenaltyEventsExpired ? "expiry penalty not applied exactly once per expired request"
-            : wrongPenalised && record.WrongTreatments != record.PenaltyEventsWrong ? "wrong-treatment penalty not applied exactly once per wrong item"
+            // A wrong item either kills the patient (death penalty) or costs the survival penalty.
+            : wrongPenalised && record.WrongTreatments - record.Deaths != record.PenaltyEventsWrong ? "wrong-treatment penalty not applied exactly once per wrong item"
             : null);
         if (problem != null)
         {

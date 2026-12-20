@@ -1,14 +1,13 @@
 using UnityEngine;
 
 /// <summary>
-/// A symptom a patient can present with. Which items treat it is defined on
-/// MedicalItemData.treatedSymptoms (the single source of truth); use
-/// TreatmentCatalog for the reverse lookup. Fictional gameplay rules only.
+/// A symptom a patient can present with. Which medications treat it comes from the level's patient JSON
+/// (see TreatmentRegistry), matched by Id. Fictional gameplay rules only.
 /// </summary>
 [CreateAssetMenu(fileName = "NewSymptom", menuName = "Hospital/Symptom")]
 public class SymptomData : ScriptableObject
 {
-    [Tooltip("Stable key for save data and live-ops configs. Defaults to the asset name.")]
+    [Tooltip("Stable key for the patient JSON, save data and live-ops configs. Defaults to the asset name.")]
     [SerializeField] private string id;
 
     [SerializeField] private string displayName;
@@ -24,9 +23,19 @@ public class SymptomData : ScriptableObject
     public string Description => description;
     public Sprite Icon => icon;
 
-    /// <summary>True when the delivered item is a medical item that lists this symptom.</summary>
-    public bool IsTreatedBy(ItemData item)
+    /// <summary>True for a symptom made at runtime because the JSON named a symptom with no asset.</summary>
+    public bool IsRuntimeFallback { get; private set; }
+
+    /// <summary>Makes a stand-in for a symptom the JSON names but no asset provides.</summary>
+    internal static SymptomData CreateRuntimeFallback(string symptomName)
     {
-        return item is MedicalItemData medical && medical.Treats(this);
+        var symptom = CreateInstance<SymptomData>();
+        symptom.name = symptomName;
+        symptom.id = symptomName;
+        symptom.displayName = symptomName;
+        symptom.description = "";
+        symptom.IsRuntimeFallback = true;
+        symptom.hideFlags = HideFlags.DontSave;
+        return symptom;
     }
 }

@@ -121,17 +121,20 @@ public class HudPrefabTests
     public void TreatsLine_ListsEverySymptomTheItemTreats()
     {
         var catalog = AssetDatabase.LoadAssetAtPath<TreatmentCatalog>("Assets/Data/TreatmentCatalog.asset");
+        using var kit = new PatientDataTestKit();
+        TreatmentRegistry registry = kit.LoadLevel("Medium").Registry;
         foreach (MedicalItemData item in catalog.Items)
         {
-            string line = MedicalItemText.TreatsLine(item);
+            string line = MedicalItemText.TreatsLine(item, registry);
             StringAssert.StartsWith(MedicalItemText.TreatsPrefix, line);
-            foreach (SymptomData s in item.TreatedSymptoms)
+            Assert.IsNotEmpty(registry.GetTreatableSymptoms(item), item.itemName + " treats something on Medium");
+            foreach (SymptomData s in registry.GetTreatableSymptoms(item))
                 StringAssert.Contains(s.DisplayName, line, item.itemName);
         }
 
         var paracetamol = catalog.Items.Single(i => i.itemName == "Paracetamol");
-        Assert.AreEqual("Treats: Headache, Fever", MedicalItemText.TreatsLine(paracetamol));
-        Assert.AreEqual("Treats: nothing", MedicalItemText.TreatsLine(null));
+        Assert.AreEqual("Treats: Headache, Fever", MedicalItemText.TreatsLine(paracetamol, registry));
+        Assert.AreEqual("Treats: nothing", MedicalItemText.TreatsLine(null, registry));
     }
 
     [Test]

@@ -43,6 +43,7 @@ public class RoomSign : MonoBehaviour
         patient.UrgencyChanged += OnUrgencyChanged;
         patient.RequestResolved += OnRequestEnded;
         patient.RequestExpired += OnRequestEnded;
+        patient.Died += OnRequestEnded;
     }
 
     private void OnDisable()
@@ -54,6 +55,7 @@ public class RoomSign : MonoBehaviour
         patient.UrgencyChanged -= OnUrgencyChanged;
         patient.RequestResolved -= OnRequestEnded;
         patient.RequestExpired -= OnRequestEnded;
+        patient.Died -= OnRequestEnded;
     }
 
     private void Start()

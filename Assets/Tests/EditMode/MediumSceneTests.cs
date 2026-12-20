@@ -75,9 +75,10 @@ public class MediumSceneTests
         Assert.AreEqual(2, closets.Count);
         Assert.IsEmpty(closets[0].AvailableItems.Intersect(closets[1].AvailableItems), "no item is stocked in both");
 
-        var catalog = AssetDatabase.LoadAssetAtPath<TreatmentCatalog>("Assets/Data/TreatmentCatalog.asset");
-        foreach (SymptomData s in catalog.Symptoms)
-            Assert.IsTrue(closets.SelectMany(c => c.AvailableItems).Any(s.IsTreatedBy), s.DisplayName);
+        using var kit = new PatientDataTestKit();
+        var plan = kit.AssertLevelIsTreatable(scene, "Medium");
+        foreach (MedicalContainer closet in closets)
+            CollectionAssert.AreEquivalent(closet.AvailableItems, plan[closet], closet.name + " keeps its supplies at level start");
     }
 
     [Test]

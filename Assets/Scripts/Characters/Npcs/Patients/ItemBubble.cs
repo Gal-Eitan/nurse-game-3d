@@ -68,6 +68,7 @@ public class ItemBubble : MonoBehaviour
         patient.UrgencyChanged += OnPatientUrgencyChanged;
         patient.RequestResolved += OnPatientRequestEnded;
         patient.RequestExpired += OnPatientRequestEnded;
+        patient.Died += OnPatientRequestEnded;
 
         if (patient.HasActiveRequest)
             OnRequestCreated();
@@ -82,6 +83,7 @@ public class ItemBubble : MonoBehaviour
         patient.UrgencyChanged -= OnPatientUrgencyChanged;
         patient.RequestResolved -= OnPatientRequestEnded;
         patient.RequestExpired -= OnPatientRequestEnded;
+        patient.Died -= OnPatientRequestEnded;
     }
 
     private void LateUpdate()

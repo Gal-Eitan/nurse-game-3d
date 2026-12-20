@@ -93,16 +93,12 @@ public class EasySceneTests
     [Test]
     public void EverySymptomPatientsCanHave_IsTreatableFromTheCloset()
     {
-        MedicalContainer closet = All<MedicalContainer>().Single(c => c is not MedicalCart); // the cart is storage, not supply
-        foreach (BasePatient p in All<BasePatient>())
-        {
-            SerializedProperty pool = new SerializedObject(p).FindProperty("possibleSymptoms");
-            for (int i = 0; i < pool.arraySize; i++)
-            {
-                var symptom = (SymptomData)pool.GetArrayElementAtIndex(i).FindPropertyRelative("item").objectReferenceValue;
-                Assert.IsTrue(closet.AvailableItems.Any(symptom.IsTreatedBy), symptom.DisplayName + " has a treatment in the closet");
-            }
-        }
+        using var kit = new PatientDataTestKit();
+        var plan = kit.AssertLevelIsTreatable(scene, "Easy");
+        Assert.AreEqual(1, plan.Count, "one supply closet (the cart is storage, not supply)");
+        CollectionAssert.AreEquivalent(
+            AssetDatabase.LoadAssetAtPath<TreatmentCatalog>("Assets/Data/TreatmentCatalog.asset").Items,
+            plan.Values.Single(), "Easy's closet keeps every item (the two its symptoms don't need are distractors)");
     }
 
     [Test]

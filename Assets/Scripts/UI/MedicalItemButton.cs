@@ -6,7 +6,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// One medical item in a container list: icon, name, description and the symptoms it treats.
-/// Ported from the 2D game; text comes from MedicalItemData so new items need no UI changes.
+/// Ported from the 2D game; text comes from MedicalItemData and the level's treatment rules,
+/// so new items need no UI changes.
 /// </summary>
 public class MedicalItemButton : MonoBehaviour
 {
@@ -19,7 +20,8 @@ public class MedicalItemButton : MonoBehaviour
 
     public MedicalItemData Item { get; private set; }
 
-    public void Setup(MedicalItemData item, Action onSelected)
+    /// <param name="treatsLine">"Treats: ..." built by MedicalItemText.TreatsLine from the level's rules.</param>
+    public void Setup(MedicalItemData item, string treatsLine, Action onSelected)
     {
         Item = item;
 
@@ -33,7 +35,7 @@ public class MedicalItemButton : MonoBehaviour
         itemDescription.text = item.Description;
 
         if (treatsText != null)
-            treatsText.text = MedicalItemText.TreatsLine(item);
+            treatsText.text = treatsLine;
 
         selectButton.onClick.RemoveAllListeners();
         selectButton.onClick.AddListener(() =>

@@ -542,7 +542,13 @@ MonoBehaviour:
   maxRequestInterval: 16
   requestDuration: 90
   expiryPenalty: 12
-  wrongTreatmentPenalty: 0
+  outcomes:
+    severity1DeathChance: 0
+    severity2DeathChance: 0
+    severity3DeathChance: 0
+    correctTreatmentBonus: 0
+    wrongTreatmentSurvivalPenalty: 0
+    patientDeathPenalty: 0
   urgencySettings: {fileID: 11400000, guid: cfcdaa085eb724e4b8480df44805070f, type: 2}
   playerStats: {fileID: 0}
   requestTracker: {fileID: 0}
@@ -570,6 +576,7 @@ MonoBehaviour:
   interactable: {fileID: 0}
   treatPrompt: Treat {0}
   idlePrompt: Check on {0}
+  deceasedPrompt: '{0} has passed away'
 --- !u!114 &43447969
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1185,7 +1192,13 @@ MonoBehaviour:
   maxRequestInterval: 16
   requestDuration: 90
   expiryPenalty: 12
-  wrongTreatmentPenalty: 0
+  outcomes:
+    severity1DeathChance: 0
+    severity2DeathChance: 0
+    severity3DeathChance: 0
+    correctTreatmentBonus: 0
+    wrongTreatmentSurvivalPenalty: 0
+    patientDeathPenalty: 0
   urgencySettings: {fileID: 11400000, guid: cfcdaa085eb724e4b8480df44805070f, type: 2}
   playerStats: {fileID: 0}
   requestTracker: {fileID: 0}
@@ -1213,6 +1226,7 @@ MonoBehaviour:
   interactable: {fileID: 0}
   treatPrompt: Treat {0}
   idlePrompt: Check on {0}
+  deceasedPrompt: '{0} has passed away'
 --- !u!114 &125092212
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4851,7 +4865,13 @@ MonoBehaviour:
   maxRequestInterval: 16
   requestDuration: 90
   expiryPenalty: 12
-  wrongTreatmentPenalty: 0
+  outcomes:
+    severity1DeathChance: 0
+    severity2DeathChance: 0
+    severity3DeathChance: 0
+    correctTreatmentBonus: 0
+    wrongTreatmentSurvivalPenalty: 0
+    patientDeathPenalty: 0
   urgencySettings: {fileID: 11400000, guid: cfcdaa085eb724e4b8480df44805070f, type: 2}
   playerStats: {fileID: 0}
   requestTracker: {fileID: 0}
@@ -4879,6 +4899,7 @@ MonoBehaviour:
   interactable: {fileID: 0}
   treatPrompt: Treat {0}
   idlePrompt: Check on {0}
+  deceasedPrompt: '{0} has passed away'
 --- !u!114 &1196964398
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5034,6 +5055,52 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.9600008, y: 2.1, z: 0.2}
   m_Center: {x: -0.47999954, y: 1.05, z: 0.018749999}
+--- !u!1 &1272917350
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1272917352}
+  - component: {fileID: 1272917351}
+  m_Layer: 0
+  m_Name: PatientRoster
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1272917351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1272917350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96d52782f2c51dd4885cfd05aeebf4e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastShift.Gameplay::PatientRoster
+  config: {fileID: 11400000, guid: ff70a60c2e6b1db4897d605b88a13ae2, type: 2}
+  defaultCabinet: {fileID: 0}
+--- !u!4 &1272917352
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1272917350}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1277030131
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7425,7 +7492,13 @@ MonoBehaviour:
   maxRequestInterval: 16
   requestDuration: 90
   expiryPenalty: 12
-  wrongTreatmentPenalty: 0
+  outcomes:
+    severity1DeathChance: 0
+    severity2DeathChance: 0
+    severity3DeathChance: 0
+    correctTreatmentBonus: 0
+    wrongTreatmentSurvivalPenalty: 0
+    patientDeathPenalty: 0
   urgencySettings: {fileID: 11400000, guid: cfcdaa085eb724e4b8480df44805070f, type: 2}
   playerStats: {fileID: 0}
   requestTracker: {fileID: 0}
@@ -7453,6 +7526,7 @@ MonoBehaviour:
   interactable: {fileID: 0}
   treatPrompt: Treat {0}
   idlePrompt: Check on {0}
+  deceasedPrompt: '{0} has passed away'
 --- !u!114 &1679677423
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8890,7 +8964,13 @@ MonoBehaviour:
   maxRequestInterval: 16
   requestDuration: 90
   expiryPenalty: 12
-  wrongTreatmentPenalty: 0
+  outcomes:
+    severity1DeathChance: 0
+    severity2DeathChance: 0
+    severity3DeathChance: 0
+    correctTreatmentBonus: 0
+    wrongTreatmentSurvivalPenalty: 0
+    patientDeathPenalty: 0
   urgencySettings: {fileID: 11400000, guid: cfcdaa085eb724e4b8480df44805070f, type: 2}
   playerStats: {fileID: 0}
   requestTracker: {fileID: 0}
@@ -8918,6 +8998,7 @@ MonoBehaviour:
   interactable: {fileID: 0}
   treatPrompt: Treat {0}
   idlePrompt: Check on {0}
+  deceasedPrompt: '{0} has passed away'
 --- !u!114 &1979494710
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9486,3 +9567,4 @@ SceneRoots:
   - {fileID: 1277030131}
   - {fileID: 2009532133}
   - {fileID: 853474776}
+  - {fileID: 1272917352}

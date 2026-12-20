@@ -76,9 +76,10 @@ public class HardSceneTests
         List<MedicalItemData> stocked = closets.SelectMany(c => c.AvailableItems).ToList();
         CollectionAssert.AllItemsAreUnique(stocked, "no item is stocked in two places");
 
-        var catalog = AssetDatabase.LoadAssetAtPath<TreatmentCatalog>("Assets/Data/TreatmentCatalog.asset");
-        foreach (SymptomData s in catalog.Symptoms)
-            Assert.IsTrue(closets.SelectMany(c => c.AvailableItems).Any(s.IsTreatedBy), s.DisplayName);
+        using var kit = new PatientDataTestKit();
+        var plan = kit.AssertLevelIsTreatable(scene, "Hard");
+        foreach (MedicalContainer closet in closets)
+            CollectionAssert.AreEquivalent(closet.AvailableItems, plan[closet], closet.name + " keeps its supplies at level start");
     }
 
     [Test]
