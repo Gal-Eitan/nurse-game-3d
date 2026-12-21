@@ -9,6 +9,7 @@ After playing through the medium and hard levels multiple times, here're our con
 - A pause button is needed.
 - There should be some cooldown on the vending machines inbetween uses.
 - Spriting is too cheap. We need to bump the drain rate to 2 instead of 1.5.
+- the easy level is too hard for new players
 
 
 # Playtest Survey: Balance Check – Results and Conclusions
