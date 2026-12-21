@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// 3D port of the 2D PatientItemReceiver: when the nurse interacts ([E]) with this patient,
-/// the held item is offered as treatment and only consumed if it treats the current symptom.
+/// empty hands inspect the symptom and a held medication is delivered (BasePatient.Deliver).
+/// A delivered medication is used up whether or not it was the right one.
 /// Requires a NurseInteractable (and a collider) on this object or a child.
 /// </summary>
 [RequireComponent(typeof(BasePatient))]
@@ -13,6 +14,7 @@ public class PatientTreatmentReceiver : MonoBehaviour
     [Header("Prompts")]
     [SerializeField] private string treatPrompt = "Treat {0}";
     [SerializeField] private string idlePrompt = "Check on {0}";
+    [SerializeField] private string deceasedPrompt = "{0} has passed away";
 
     private BasePatient patient;
 
@@ -32,6 +34,7 @@ public class PatientTreatmentReceiver : MonoBehaviour
         patient.RequestCreated += OnRequestChanged;
         patient.RequestResolved += OnRequestChanged;
         patient.RequestExpired += OnRequestChanged;
+        patient.Died += OnRequestChanged;
         RefreshPrompt();
     }
 
@@ -43,6 +46,7 @@ public class PatientTreatmentReceiver : MonoBehaviour
         patient.RequestCreated -= OnRequestChanged;
         patient.RequestResolved -= OnRequestChanged;
         patient.RequestExpired -= OnRequestChanged;
+        patient.Died -= OnRequestChanged;
     }
 
     public void OnInteract(GameObject nurse)
@@ -54,16 +58,19 @@ public class PatientTreatmentReceiver : MonoBehaviour
         TryReceive(carrier);
     }
 
-    /// <summary>Offers the carrier's item to the patient. Returns true if the patient was treated.</summary>
-    public bool TryReceive(NurseItemCarrier carrier)
+    /// <summary>Offers the carrier's item (or empty hands) to the patient. Returns true if the patient was treated.</summary>
+    public bool TryReceive(NurseItemCarrier carrier) => Receive(carrier) == TreatmentOutcome.Treated;
+
+    /// <summary>Delivers the carrier's item, or inspects with empty hands; a delivered item is used up.</summary>
+    public TreatmentOutcome Receive(NurseItemCarrier carrier)
     {
         ItemData offered = carrier != null ? carrier.HeldItem : null;
+        TreatmentOutcome outcome = patient.Deliver(offered);
 
-        if (!patient.TryTreat(offered))
-            return false;
+        if (offered != null && outcome != TreatmentOutcome.NoRequest)
+            carrier.TakeHeldItem();
 
-        carrier.TakeHeldItem();
-        return true;
+        return outcome;
     }
 
     private void OnRequestChanged(BasePatient _) => RefreshPrompt();
@@ -74,7 +81,7 @@ public class PatientTreatmentReceiver : MonoBehaviour
             return;
 
         interactable.prompt = string.Format(
-            patient.HasActiveRequest ? treatPrompt : idlePrompt,
+            patient.IsDeceased ? deceasedPrompt : patient.HasActiveRequest ? treatPrompt : idlePrompt,
             patient.PatientName);
     }
 }

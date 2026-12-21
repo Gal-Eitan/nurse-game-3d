@@ -33,7 +33,8 @@ public static class LevelConfigurator
         {
             SetIf(p, "requestDuration", config.RequestDuration);
             SetIf(p, "expiryPenalty", config.ExpiryPenalty);
-            SetIf(p, "wrongTreatmentPenalty", config.WrongTreatmentPenalty);
+            if (config.WrongTreatmentPenalty.HasValue)
+                p.Outcomes.wrongTreatmentSurvivalPenalty = config.WrongTreatmentPenalty.Value; // the patient's own copy
             SetIf(p, "minRequestInterval", config.MinRequestInterval);
             SetIf(p, "maxRequestInterval", config.MaxRequestInterval);
             p.EnableAutomaticRequests(); // restarts the request timer with the new interval
@@ -61,6 +62,8 @@ public static class LevelConfigurator
             (float x, float z, float yaw) = slots[i];
             var room = new GameObject($"Extra Room {i + 1}");
             BasePatient copy = UnityEngine.Object.Instantiate(built[0], new Vector3(-x, 0f, z), Quaternion.Euler(0f, -yaw, 0f), room.transform);
+            // Give the new bed its own JSON patient now (as the game would in its Start), so the settings below stick.
+            UnityEngine.Object.FindAnyObjectByType<PatientRoster>()?.Admit(copy);
             Set(copy, "patientName", $"Extra Patient {i + 1}");
             Set(copy, "roomName", room.name);
             tracker.Register(copy); // Awake registers too; harmless if already there

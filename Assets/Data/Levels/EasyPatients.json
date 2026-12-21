@@ -1,0 +1,214 @@
+{
+  "patients": [
+    {
+      "patientName": "Ms. Peretz",
+      "diseaseName": "Migraine",
+      "possibleSymptoms": [
+        {
+          "symptomName": "Headache",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Fever",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Dehydration",
+          "severity": 2,
+          "treatments": [
+            "Water",
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "BleedingCut",
+          "severity": 2,
+          "treatments": [
+            "Bandage"
+          ]
+        },
+        {
+          "symptomName": "Burn",
+          "severity": 2,
+          "treatments": [
+            "Ointment"
+          ]
+        }
+      ]
+    },
+    {
+      "patientName": "Mr. Biton",
+      "diseaseName": "Gastroenteritis",
+      "possibleSymptoms": [
+        {
+          "symptomName": "Headache",
+          "severity": 1,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Fever",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Dehydration",
+          "severity": 3,
+          "treatments": [
+            "Water",
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "BleedingCut",
+          "severity": 2,
+          "treatments": [
+            "Bandage"
+          ]
+        },
+        {
+          "symptomName": "Burn",
+          "severity": 2,
+          "treatments": [
+            "Ointment"
+          ]
+        }
+      ]
+    },
+    {
+      "patientName": "Ms. Azulay",
+      "diseaseName": "Kitchen burn",
+      "possibleSymptoms": [
+        {
+          "symptomName": "Headache",
+          "severity": 1,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Fever",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Dehydration",
+          "severity": 2,
+          "treatments": [
+            "Water",
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "BleedingCut",
+          "severity": 2,
+          "treatments": [
+            "Bandage"
+          ]
+        },
+        {
+          "symptomName": "Burn",
+          "severity": 3,
+          "treatments": [
+            "Ointment"
+          ]
+        }
+      ]
+    },
+    {
+      "patientName": "Mr. Amsalem",
+      "diseaseName": "Fall injury",
+      "possibleSymptoms": [
+        {
+          "symptomName": "Headache",
+          "severity": 1,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Fever",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Dehydration",
+          "severity": 2,
+          "treatments": [
+            "Water",
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "BleedingCut",
+          "severity": 3,
+          "treatments": [
+            "Bandage"
+          ]
+        },
+        {
+          "symptomName": "Burn",
+          "severity": 2,
+          "treatments": [
+            "Ointment"
+          ]
+        }
+      ]
+    },
+    {
+      "patientName": "Ms. Tal",
+      "diseaseName": "Influenza",
+      "possibleSymptoms": [
+        {
+          "symptomName": "Headache",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Fever",
+          "severity": 3,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Dehydration",
+          "severity": 2,
+          "treatments": [
+            "Water",
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "BleedingCut",
+          "severity": 2,
+          "treatments": [
+            "Bandage"
+          ]
+        },
+        {
+          "symptomName": "Burn",
+          "severity": 2,
+          "treatments": [
+            "Ointment"
+          ]
+        }
+      ]
+    }
+  ]
+}

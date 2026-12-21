@@ -223,6 +223,29 @@ public static class LevelBuildKit
         if (Object.FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
             new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem),
                 typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
+
+        PatientRoster(ctx.Scene.name);
+    }
+
+    /// <summary>Where a level's GameConfigSO lives (its patient JSON sits next to it).</summary>
+    public static string GameConfigPath(string level) => $"Assets/Data/Levels/{level}GameConfig.asset";
+
+    /// <summary>
+    /// The level's PatientRoster (root object "PatientRoster"), pointed at the level's GameConfigSO.
+    /// Reuses an existing roster, so it is safe to run on a built level.
+    /// </summary>
+    public static PatientRoster PatientRoster(string level)
+    {
+        var roster = Object.FindAnyObjectByType<PatientRoster>(FindObjectsInactive.Include);
+        if (roster == null)
+            roster = new GameObject("PatientRoster").AddComponent<PatientRoster>();
+
+        var config = AssetDatabase.LoadAssetAtPath<GameConfigSO>(GameConfigPath(level));
+        if (config == null)
+            Debug.LogWarning($"No GameConfigSO at {GameConfigPath(level)}; assign one to the PatientRoster.");
+
+        SetProps(roster, ("config", config));
+        return roster;
     }
 
     // ================================================================ content
@@ -518,6 +541,7 @@ public static class LevelBuildKit
             if (value is bool b) p.boolValue = b;
             else if (value is string s) p.stringValue = s;
             else if (value is float f) p.floatValue = f;
+            else if (p.propertyType == SerializedPropertyType.ObjectReference) p.objectReferenceValue = value as Object;
         }
         so.ApplyModifiedPropertiesWithoutUndo();
     }

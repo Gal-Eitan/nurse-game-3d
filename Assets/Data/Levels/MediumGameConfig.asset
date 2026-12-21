@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6fe8a227b32c0c4cb70475812c15868, type: 3}
+  m_Name: MediumGameConfig
+  m_EditorClassIdentifier: LastShift.Gameplay::GameConfigSO
+  patientData: {fileID: 4900000, guid: ff308742db242b845ac7f4aee2924ec7, type: 3}
+  catalog: {fileID: 11400000, guid: cd28204148f8c334f84c44239d0a6b0b, type: 2}
+  fallbackMedicationIcon: {fileID: 21300000, guid: 8106be00940556141b0e99b9d174be41, type: 3}
+  initialPatientCount: 0
+  randomizePatientAssignment: 1
+  outcomes:
+    severity1DeathChance: 0.1
+    severity2DeathChance: 0.45
+    severity3DeathChance: 0.85
+    severity1TimeMultiplier: 1.25
+    severity2TimeMultiplier: 1
+    severity3TimeMultiplier: 0.7
+    correctTreatmentBonus: 0
+    wrongTreatmentSurvivalPenalty: 0
+    patientDeathPenalty: 12

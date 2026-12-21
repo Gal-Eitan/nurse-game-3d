@@ -59,6 +59,16 @@ public class MedicalContainer : MonoBehaviour
         return item != null;
     }
 
+    /// <summary>
+    /// Replaces this cabinet's stock with the level's fixed inventory. Called once at level start by
+    /// PatientRoster (via CabinetInventoryInitializer), before patients can be treated.
+    /// </summary>
+    public void InitializeStock(IEnumerable<MedicalItemData> items)
+    {
+        availableItems = new List<MedicalItemData>(items);
+        RaiseContentsChanged();
+    }
+
     protected virtual void Awake()
     {
         if (interactable == null)

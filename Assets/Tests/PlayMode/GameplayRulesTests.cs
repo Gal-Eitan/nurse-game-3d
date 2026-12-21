@@ -8,7 +8,8 @@ using UnityEngine.TestTools;
 
 /// <summary>
 /// The balancing rules the playtests vary: penalties are applied exactly once per cause (and reported
-/// through PlayerStats.PenaltyApplied), wrong items cost wrongTreatmentPenalty, the level can cap
+/// through PlayerStats.PenaltyApplied), wrong items cost the survival penalty or kill the patient
+/// (chance by severity, death penalty), the right item can lower the Shift Penalty, the level can cap
 /// simultaneous requests, wakefulness drains over shift time and vending use is reported.
 /// Patients are disabled so Update never runs; time is advanced with BasePatient.Tick.
 /// Each test starts in an empty scene: a level left loaded by an earlier test (its shift timer, request
@@ -24,6 +25,7 @@ public class GameplayRulesTests
     private SymptomData headache;
     private MedicalItemData paracetamol, bandage;
     private PlayerStats stats;
+    private TreatmentRegistry rules;
 
     private T Track<T>(T o) where T : Object { created.Add(o); return o; }
 
@@ -47,7 +49,8 @@ public class GameplayRulesTests
         for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
         {
             Scene other = SceneManager.GetSceneAt(i);
-            if (other != empty && other.isLoaded)
+            // Never the Test Runner's own scene: unloading it stops the run when this class runs first.
+            if (other != empty && other.isLoaded && !other.name.StartsWith("InitTestScene"))
                 yield return SceneManager.UnloadSceneAsync(other);
         }
 
@@ -55,7 +58,8 @@ public class GameplayRulesTests
         headache.name = "Headache";
         paracetamol = Track(ScriptableObject.CreateInstance<MedicalItemData>());
         paracetamol.itemName = "Paracetamol";
-        Set(paracetamol, "treatedSymptoms", new List<SymptomData> { headache });
+        rules = new TreatmentRegistry();
+        rules.Define(headache, new[] { paracetamol });
         bandage = Track(ScriptableObject.CreateInstance<MedicalItemData>());
         bandage.itemName = "Bandage";
 
@@ -77,17 +81,25 @@ public class GameplayRulesTests
 
     private BasePatient Patient(PatientRequestTracker tracker = null, float wrongPenalty = 0f)
     {
+        TreatmentOutcomeSettings outcomes = TreatmentOutcomeSettings.None();
+        outcomes.wrongTreatmentSurvivalPenalty = wrongPenalty;
+        return Patient(outcomes, tracker);
+    }
+
+    private BasePatient Patient(TreatmentOutcomeSettings outcomes, PatientRequestTracker tracker = null, int severity = 2)
+    {
         var go = Track(new GameObject("Patient"));
         go.SetActive(false);
         var patient = go.AddComponent<BasePatient>();
         Set(patient, "possibleSymptoms", new List<WeightedItem<SymptomData>> { new() { item = headache, weight = 1f } });
         Set(patient, "requestDuration", 10f);
         Set(patient, "expiryPenalty", Penalty);
-        Set(patient, "wrongTreatmentPenalty", wrongPenalty);
         Set(patient, "playerStats", stats);
         Set(patient, "requestTracker", tracker);
         Set(patient, "minRequestInterval", 1f);
         Set(patient, "maxRequestInterval", 1f);
+        var profile = new PatientProfile("Test Patient", "Test", new[] { new PatientSymptom(headache, severity) });
+        patient.Admit(profile, rules, outcomes);
         go.SetActive(true);
         patient.enabled = false;
         return patient;
@@ -113,8 +125,8 @@ public class GameplayRulesTests
         BasePatient p = Patient(wrongPenalty: WrongPenalty);
         p.GenerateSpecificRequest(headache);
 
-        Assert.IsFalse(p.TryTreat(null), "empty hands");
-        Assert.IsEmpty(penalties, "empty-handed attempts are free");
+        Assert.AreEqual(TreatmentOutcome.Inspected, p.Deliver(null), "empty hands check on the patient");
+        Assert.IsEmpty(penalties, "checking is free");
 
         Assert.IsFalse(p.TryTreat(bandage));
         Assert.AreEqual(1, penalties.Count);
@@ -134,6 +146,140 @@ public class GameplayRulesTests
         Assert.IsFalse(p.TryTreat(bandage));
         Assert.IsEmpty(penalties);
         Assert.AreEqual(PlayerStats.MaxValue, stats.GetValue(PlayerStats.Stat.DistanceFromDismissal));
+    }
+
+    [Test]
+    public void RightItem_LowersShiftPenalty_ByTheBonus_WithinTheBar()
+    {
+        TreatmentOutcomeSettings outcomes = TreatmentOutcomeSettings.None();
+        outcomes.correctTreatmentBonus = 4f;
+        BasePatient p = Patient(outcomes);
+        stats.ApplyDismissalPenalty(10f, PenaltyCause.Other);
+
+        p.GenerateSpecificRequest(headache);
+        Assert.AreEqual(TreatmentOutcome.Treated, p.Deliver(paracetamol));
+        Assert.AreEqual(PlayerStats.MaxValue - 6f, stats.GetValue(PlayerStats.Stat.DistanceFromDismissal), 1e-4f);
+
+        p.GenerateSpecificRequest(headache);
+        p.Deliver(paracetamol);
+        p.GenerateSpecificRequest(headache);
+        p.Deliver(paracetamol);
+        Assert.AreEqual(PlayerStats.MaxValue, stats.GetValue(PlayerStats.Stat.DistanceFromDismissal), 1e-4f, "never above the full bar");
+    }
+
+    [Test]
+    public void WrongItem_Survived_CostsSurvivalPenaltyOnce_AndKeepsSymptomAndSeverity()
+    {
+        TreatmentOutcomeSettings outcomes = TreatmentOutcomeSettings.None();
+        outcomes.wrongTreatmentSurvivalPenalty = WrongPenalty;
+        outcomes.patientDeathPenalty = 50f;
+        BasePatient p = Patient(outcomes, severity: 3);
+        p.GenerateSpecificRequest(headache);
+
+        int survived = 0, died = 0;
+        p.WrongTreatmentSurvived += (_, _) => survived++;
+        p.Died += _ => died++;
+
+        Assert.AreEqual(TreatmentOutcome.WrongSurvived, p.Deliver(bandage));
+        Assert.AreEqual(1, survived);
+        Assert.AreEqual(0, died);
+        Assert.AreEqual(new[] { (PenaltyCause.WrongTreatment, WrongPenalty) }, penalties.ToArray());
+        Assert.AreEqual(headache, p.CurrentSymptom);
+        Assert.AreEqual(3, p.CurrentSeverity);
+        Assert.IsTrue(p.HasActiveRequest);
+    }
+
+    [Test]
+    public void WrongItem_Fatal_CostsDeathPenaltyOnce_AndThePatientMakesNoMoreRequests()
+    {
+        TreatmentOutcomeSettings outcomes = TreatmentOutcomeSettings.None();
+        outcomes.severity2DeathChance = 1f;
+        outcomes.wrongTreatmentSurvivalPenalty = WrongPenalty;
+        outcomes.patientDeathPenalty = 20f;
+
+        var trackerGo = Track(new GameObject("Tracker"));
+        var tracker = trackerGo.AddComponent<PatientRequestTracker>();
+        BasePatient p = Patient(outcomes, tracker, severity: 2);
+        tracker.Register(p);
+
+        var removed = new List<RequestEndReason>();
+        int died = 0;
+        tracker.RequestRemoved += (_, reason) => removed.Add(reason);
+        tracker.PatientDied += _ => died++;
+
+        p.GenerateSpecificRequest(headache);
+        Assert.AreEqual(TreatmentOutcome.Died, p.Deliver(bandage));
+
+        Assert.AreEqual(new[] { (PenaltyCause.PatientDied, 20f) }, penalties.ToArray(), "only the death penalty");
+        Assert.AreEqual(1, died);
+        Assert.AreEqual(new[] { RequestEndReason.Died }, removed.ToArray());
+        Assert.IsTrue(p.IsDeceased);
+        Assert.IsFalse(p.HasActiveRequest);
+        Assert.IsEmpty(tracker.ActiveRequests);
+
+        Tick(p, 5f);
+        Assert.IsFalse(p.HasActiveRequest, "no new requests after death");
+        Assert.IsFalse(p.GenerateSpecificRequest(headache));
+        Assert.AreEqual(TreatmentOutcome.NoRequest, p.Deliver(paracetamol));
+    }
+
+    [Test]
+    public void DeathChance_FollowsTheSymptomsSeverity()
+    {
+        TreatmentOutcomeSettings outcomes = TreatmentOutcomeSettings.None();
+        outcomes.severity1DeathChance = 0f;
+        outcomes.severity3DeathChance = 1f;
+
+        BasePatient mild = Patient(outcomes, severity: 1);
+        BasePatient severe = Patient(outcomes, severity: 3);
+        mild.GenerateSpecificRequest(headache);
+        severe.GenerateSpecificRequest(headache);
+
+        Assert.AreEqual(TreatmentOutcome.WrongSurvived, mild.Deliver(bandage));
+        Assert.AreEqual(TreatmentOutcome.Died, severe.Deliver(bandage));
+
+        var defaults = new TreatmentOutcomeSettings();
+        Assert.AreEqual(0.1f, defaults.DeathChance(1), 1e-6f);
+        Assert.AreEqual(0.45f, defaults.DeathChance(2), 1e-6f);
+        Assert.AreEqual(0.85f, defaults.DeathChance(3), 1e-6f);
+    }
+
+    [Test]
+    public void MoreSevereSymptoms_GetLessTime_AndTurnUrgentSooner()
+    {
+        TreatmentOutcomeSettings outcomes = TreatmentOutcomeSettings.None();
+        outcomes.severity1TimeMultiplier = 1.5f;
+        outcomes.severity2TimeMultiplier = 1f;
+        outcomes.severity3TimeMultiplier = 0.5f;
+
+        BasePatient mild = Patient(outcomes, severity: 1);
+        BasePatient moderate = Patient(outcomes, severity: 2);
+        BasePatient severe = Patient(outcomes, severity: 3);
+        foreach (BasePatient p in new[] { mild, moderate, severe })
+            p.GenerateSpecificRequest(headache);
+
+        // Base request duration is 10 s.
+        Assert.AreEqual(15f, mild.CurrentRequestDuration, 1e-4f);
+        Assert.AreEqual(10f, moderate.CurrentRequestDuration, 1e-4f);
+        Assert.AreEqual(5f, severe.CurrentRequestDuration, 1e-4f);
+        Assert.AreEqual(5f, severe.RemainingTime, 1e-4f);
+        Assert.AreEqual(1f, severe.RemainingFraction, 1e-4f);
+
+        foreach (BasePatient p in new[] { mild, moderate, severe })
+            Tick(p, 4.5f);
+        Assert.AreEqual(UrgencyLevel.Critical, severe.Urgency, "0.5 of 5 s left");
+        Assert.AreEqual(UrgencyLevel.Moderate, moderate.Urgency, "5.5 of 10 s left");
+        Assert.AreEqual(UrgencyLevel.Stable, mild.Urgency, "10.5 of 15 s left");
+
+        Tick(severe, 1f);
+        Assert.IsFalse(severe.HasActiveRequest, "the severe request expired first");
+        Assert.AreEqual(PlayerStats.MaxValue - Penalty, stats.GetValue(PlayerStats.Stat.DistanceFromDismissal), 1e-4f, "one expiry penalty");
+        Assert.IsTrue(mild.HasActiveRequest && moderate.HasActiveRequest);
+
+        var defaults = new TreatmentOutcomeSettings();
+        Assert.Greater(defaults.TimeMultiplier(1), defaults.TimeMultiplier(2));
+        Assert.Greater(defaults.TimeMultiplier(2), defaults.TimeMultiplier(3));
+        Assert.AreEqual(1f, TreatmentOutcomeSettings.None().TimeMultiplier(3), "no config: the base request time");
     }
 
     [Test]

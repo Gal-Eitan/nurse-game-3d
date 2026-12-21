@@ -2545,7 +2545,6 @@ MonoBehaviour:
   messageText: {fileID: 604883287163977375}
   accent: {fileID: 9187934737910882088}
   displaySeconds: 2.5
-  treatedColor: {r: 0.27, g: 0.78, b: 0.38, a: 1}
   rejectedColor: {r: 1, g: 0.55, b: 0.12, a: 1}
   expiredColor: {r: 0.92, g: 0.22, b: 0.22, a: 1}
 --- !u!1 &6089387804560888689
@@ -3150,6 +3149,8 @@ GameObject:
   - component: {fileID: 1969962110513008299}
   - component: {fileID: 4174609669713803346}
   - component: {fileID: 5330912620631639370}
+  - component: {fileID: 3668808817977046923}
+  - component: {fileID: 2253351041600205773}
   m_Layer: 0
   m_Name: GameplayHUD
   m_TagString: Untagged
@@ -3245,6 +3246,54 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &3668808817977046923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7030843491836131276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29ca8eff8ce95fb4190ca49cc0961933, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastShift.Gameplay::PatientInspectionPanel
+  tracker: {fileID: 0}
+  panel: {fileID: 0}
+  titleText: {fileID: 0}
+  symptomText: {fileID: 0}
+  severityText: {fileID: 0}
+  descriptionText: {fileID: 0}
+  noticeText: {fileID: 0}
+  hintText: {fileID: 0}
+  closeAction:
+    m_Name: CloseInspection
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 8d0eb279-f42a-4cf8-b86a-f4f4f97989d2
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings: []
+    m_Flags: 0
+    m_Priority: 0
+  autoCloseDistance: 4
+  wrongTreatmentNotice: That treatment didn't work. Check the medication descriptions
+    and try another one.
+--- !u!114 &2253351041600205773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7030843491836131276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb1b775e5197fd74ca7c980937b5835a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LastShift.Gameplay::TreatmentConfirmationOnGUI
+  tracker: {fileID: 0}
+  displaySeconds: 2.5
+  textColor: {r: 0.27, g: 0.85, b: 0.42, a: 1}
 --- !u!1 &7252991116257132283
 GameObject:
   m_ObjectHideFlags: 0

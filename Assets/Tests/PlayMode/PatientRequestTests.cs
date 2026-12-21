@@ -16,16 +16,22 @@ public class PatientRequestTests
     private SymptomData headache, rash;
     private MedicalItemData paracetamol, ointment, antihistamine, bandage;
     private PlayerStats stats;
+    private TreatmentRegistry rules;
 
     [SetUp]
     public void SetUp()
     {
         headache = Track(Symptom("Headache"));
         rash = Track(Symptom("Rash"));
-        paracetamol = Track(Item("Paracetamol", headache));
-        ointment = Track(Item("Ointment", rash));
-        antihistamine = Track(Item("Antihistamine", rash));
+        paracetamol = Track(Item("Paracetamol"));
+        ointment = Track(Item("Ointment"));
+        antihistamine = Track(Item("Antihistamine"));
         bandage = Track(Item("Bandage"));
+
+        // What the level's JSON would say: Headache <- Paracetamol; Rash <- Ointment or Antihistamine.
+        rules = new TreatmentRegistry();
+        rules.Define(headache, new[] { paracetamol });
+        rules.Define(rash, new[] { ointment, antihistamine });
 
         stats = Track(new GameObject("Stats")).AddComponent<PlayerStats>();
     }
@@ -56,12 +62,11 @@ public class PatientRequestTests
         return s;
     }
 
-    private static MedicalItemData Item(string name, params SymptomData[] treats)
+    private static MedicalItemData Item(string name)
     {
         var item = ScriptableObject.CreateInstance<MedicalItemData>();
         item.name = name;
         item.itemName = name;
-        Set(item, "treatedSymptoms", new List<SymptomData>(treats));
         return item;
     }
 
@@ -88,6 +93,7 @@ public class PatientRequestTests
         Set(patient, "minRequestInterval", 1f);
         Set(patient, "maxRequestInterval", 1f);
         Set(patient, "tutorialSymptom", headache);
+        patient.Admit(null, rules, TreatmentOutcomeSettings.None()); // keeps the pool above; no deaths or penalties
         patient.enabled = false; // no Update: time only moves via Tick
         go.SetActive(true);
         return patient;
@@ -150,17 +156,19 @@ public class PatientRequestTests
         p.GenerateSpecificRequest(headache);
 
         var rejected = new List<ItemData>();
-        int fulfilled = 0;
+        int fulfilled = 0, inspected = 0;
         p.TreatmentRejected += (_, item) => rejected.Add(item);
+        p.Inspected += _ => inspected++;
         p.onRequestFulfilled.AddListener(() => fulfilled++);
 
-        Assert.IsFalse(p.TryTreat(ointment));   // treats something else
-        Assert.IsFalse(p.TryTreat(bandage));    // treats nothing
-        Assert.IsFalse(p.TryTreat(null));       // empty hands
+        Assert.AreEqual(TreatmentOutcome.WrongSurvived, p.Deliver(ointment)); // treats something else
+        Assert.IsFalse(p.TryTreat(bandage));                                  // treats nothing
+        Assert.AreEqual(TreatmentOutcome.Inspected, p.Deliver(null));        // empty hands: a check, not a treatment
 
         Assert.AreEqual(headache, p.CurrentSymptom);
         Assert.AreEqual(0, fulfilled);
-        Assert.AreEqual(new ItemData[] { ointment, bandage, null }, rejected.ToArray());
+        Assert.AreEqual(1, inspected);
+        Assert.AreEqual(new ItemData[] { ointment, bandage }, rejected.ToArray());
         Assert.AreEqual(0f, Penalty, 0.001f);
     }
 
@@ -282,7 +290,7 @@ public class PatientRequestTests
     }
 
     [UnityTest]
-    public IEnumerator Receiver_ConsumesOnlyCorrectItem()
+    public IEnumerator Receiver_UsesUpAnyDeliveredItem_AndInspectsWithEmptyHands()
     {
         BasePatient p = Patient(headache);
         p.gameObject.SetActive(false);
@@ -297,12 +305,16 @@ public class PatientRequestTests
         var interactable = p.GetComponent<NurseInteractable>();
         Assert.AreEqual("Treat Patient", interactable.prompt);
 
+        int inspected = 0;
+        p.Inspected += _ => inspected++;
+        interactable.Interact(nurse);
+        Assert.AreEqual(1, inspected, "empty hands check on the patient");
+
         carrier.TryHold(ointment);
         interactable.Interact(nurse);
-        Assert.AreEqual(ointment, carrier.HeldItem, "wrong item stays in hand");
-        Assert.IsTrue(p.HasActiveRequest);
+        Assert.IsNull(carrier.HeldItem, "a wrong item is used up too");
+        Assert.IsTrue(p.HasActiveRequest, "the patient survived (no death chance here) and still needs treating");
 
-        carrier.Clear();
         carrier.TryHold(paracetamol);
         interactable.Interact(nurse);
         Assert.IsNull(carrier.HeldItem, "correct item is used up");

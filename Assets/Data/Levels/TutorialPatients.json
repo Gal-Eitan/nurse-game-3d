@@ -1,0 +1,196 @@
+{
+  "patients": [
+    {
+      "patientName": "Mr. Cohen",
+      "diseaseName": "Migraine",
+      "possibleSymptoms": [
+        {
+          "symptomName": "Headache",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Fever",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Dehydration",
+          "severity": 2,
+          "treatments": [
+            "Water",
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "Dizziness",
+          "severity": 1,
+          "treatments": [
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "BleedingCut",
+          "severity": 2,
+          "treatments": [
+            "Bandage"
+          ]
+        },
+        {
+          "symptomName": "InfectedWound",
+          "severity": 3,
+          "treatments": [
+            "Disinfectant"
+          ]
+        },
+        {
+          "symptomName": "Rash",
+          "severity": 1,
+          "treatments": [
+            "Antihistamine",
+            "Ointment"
+          ]
+        },
+        {
+          "symptomName": "Burn",
+          "severity": 2,
+          "treatments": [
+            "Ointment"
+          ]
+        }
+      ]
+    },
+    {
+      "patientName": "Ms. Levi",
+      "diseaseName": "Influenza",
+      "possibleSymptoms": [
+        {
+          "symptomName": "Headache",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Fever",
+          "severity": 3,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Dehydration",
+          "severity": 2,
+          "treatments": [
+            "Water",
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "Dizziness",
+          "severity": 1,
+          "treatments": [
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "BleedingCut",
+          "severity": 2,
+          "treatments": [
+            "Bandage"
+          ]
+        },
+        {
+          "symptomName": "InfectedWound",
+          "severity": 3,
+          "treatments": [
+            "Disinfectant"
+          ]
+        },
+        {
+          "symptomName": "Rash",
+          "severity": 1,
+          "treatments": [
+            "Antihistamine",
+            "Ointment"
+          ]
+        },
+        {
+          "symptomName": "Burn",
+          "severity": 2,
+          "treatments": [
+            "Ointment"
+          ]
+        }
+      ]
+    },
+    {
+      "patientName": "Mr. Mizrahi",
+      "diseaseName": "Observation",
+      "possibleSymptoms": [
+        {
+          "symptomName": "Headache",
+          "severity": 1,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Fever",
+          "severity": 2,
+          "treatments": [
+            "Paracetamol"
+          ]
+        },
+        {
+          "symptomName": "Dehydration",
+          "severity": 2,
+          "treatments": [
+            "Water",
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "Dizziness",
+          "severity": 1,
+          "treatments": [
+            "IVBag"
+          ]
+        },
+        {
+          "symptomName": "BleedingCut",
+          "severity": 2,
+          "treatments": [
+            "Bandage"
+          ]
+        },
+        {
+          "symptomName": "InfectedWound",
+          "severity": 3,
+          "treatments": [
+            "Disinfectant"
+          ]
+        },
+        {
+          "symptomName": "Rash",
+          "severity": 1,
+          "treatments": [
+            "Antihistamine",
+            "Ointment"
+          ]
+        },
+        {
+          "symptomName": "Burn",
+          "severity": 2,
+          "treatments": [
+            "Ointment"
+          ]
+        }
+      ]
+    }
+  ]
+}

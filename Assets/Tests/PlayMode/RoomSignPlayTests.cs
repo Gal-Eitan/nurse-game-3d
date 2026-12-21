@@ -29,7 +29,7 @@ public class RoomSignPlayTests
         Assert.AreEqual(UrgencySettings.ColorFor(patient.UrgencySettings, patient.Urgency), sign.CurrentColor);
 
         MedicalItemData cure = Object.FindObjectsByType<MedicalContainer>(FindObjectsSortMode.None)
-            .SelectMany(c => c.AvailableItems).First(symptom.IsTreatedBy);
+            .SelectMany(c => c.AvailableItems).First(i => patient.TreatmentRules.CanTreat(i, symptom));
         Assert.IsTrue(patient.TryTreat(cure));
         Assert.AreEqual(idle, sign.CurrentColor, "treated -> idle");
     }

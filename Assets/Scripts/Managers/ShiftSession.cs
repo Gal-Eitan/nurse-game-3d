@@ -79,7 +79,8 @@ public static class ShiftSession
     public static string LastLevelScene { get; private set; }
     public static ShiftResult LastResult { get; private set; }
 
-    public static NonNPCInteractionCounter nonNPCInteractions { get; private set; }
+    // Never null: a level started without BeginLevel (editor play on a level scene, tests) still counts.
+    public static NonNPCInteractionCounter nonNPCInteractions { get; private set; } = new NonNPCInteractionCounter();
 
     public static string username { get; set; } = "Player";
 
@@ -104,5 +105,6 @@ public static class ShiftSession
     {
         LastLevelScene = null;
         LastResult = null;
+        nonNPCInteractions = new NonNPCInteractionCounter();
     }
 }

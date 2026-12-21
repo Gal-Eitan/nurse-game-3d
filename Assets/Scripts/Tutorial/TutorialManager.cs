@@ -218,7 +218,9 @@ public class TutorialManager : MonoBehaviour
     // ------------------------------------------------------------- task handlers
 
     /// <summary>Pressing E on the patient (empty-handed, or with a wrong item) shows what's wrong.</summary>
-    private void OnPatientChecked(BasePatient patient, ItemData _)
+    private void OnPatientChecked(BasePatient patient, ItemData _) => OnPatientChecked(patient);
+
+    private void OnPatientChecked(BasePatient patient)
     {
         if (CurrentStage == TutorialStage.CheckPatient && patient == firstTutorialPatient)
             SetStage(TutorialStage.GrabItem);
@@ -230,7 +232,7 @@ public class TutorialManager : MonoBehaviour
         if (!lookingForIt || item == null || !HasValidTutorialRequest())
             return;
 
-        if (firstTutorialPatient.CurrentSymptom.IsTreatedBy(item))
+        if (firstTutorialPatient.CanBeTreatedBy(item))
             SetStage(TutorialStage.DeliverItem);
     }
 
@@ -264,7 +266,10 @@ public class TutorialManager : MonoBehaviour
         TutorialEvents.FoodConsumed += OnFoodConsumed;
         TutorialEvents.DrinkConsumed += OnDrinkConsumed;
         if (firstTutorialPatient != null)
+        {
             firstTutorialPatient.TreatmentRejected += OnPatientChecked;
+            firstTutorialPatient.Inspected += OnPatientChecked;
+        }
     }
 
     private void OnDisable()
@@ -274,7 +279,10 @@ public class TutorialManager : MonoBehaviour
         TutorialEvents.FoodConsumed -= OnFoodConsumed;
         TutorialEvents.DrinkConsumed -= OnDrinkConsumed;
         if (firstTutorialPatient != null)
+        {
             firstTutorialPatient.TreatmentRejected -= OnPatientChecked;
+            firstTutorialPatient.Inspected -= OnPatientChecked;
+        }
     }
 
     // ------------------------------------------------------------- arrows

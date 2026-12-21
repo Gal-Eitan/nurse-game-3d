@@ -224,6 +224,19 @@ public class MedicalContainerUI : MonoBehaviour
         closedByKeyFrame = Time.frameCount;
     }
 
+    /// <summary>The level's PatientRoster: its treatment rules and admitted patients' symptoms build the "Treats:" lines.</summary>
+    private PatientRoster Roster
+    {
+        get
+        {
+            if (roster == null)
+                roster = FindAnyObjectByType<PatientRoster>();
+            return roster;
+        }
+    }
+
+    private PatientRoster roster;
+
     public void Open(MedicalContainer container, NurseItemCarrier nurse)
     {
         if (container == null || IsOpen || Time.frameCount == closedByKeyFrame)
@@ -291,7 +304,8 @@ public class MedicalContainerUI : MonoBehaviour
 
             MedicalItemData captured = item;
             MedicalItemButton button = buttons[shown];
-            button.Setup(captured, () => Take(captured));
+            button.Setup(captured, MedicalItemText.TreatsLine(captured, Roster != null ? Roster.Registry : null,
+                Roster != null ? Roster.AdmittedSymptoms : null), () => Take(captured));
             button.gameObject.SetActive(true);
             button.transform.SetSiblingIndex(shown);
             shown++;

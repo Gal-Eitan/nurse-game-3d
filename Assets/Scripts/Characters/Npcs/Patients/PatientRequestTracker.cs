@@ -6,6 +6,8 @@ public enum RequestEndReason
 {
     Treated,
     Expired,
+    /// <summary>A wrong treatment killed the patient.</summary>
+    Died,
     /// <summary>The patient left the level (destroyed / unregistered) with a request open.</summary>
     Removed
 }
@@ -35,6 +37,9 @@ public class PatientRequestTracker : MonoBehaviour
     public event Action<BasePatient> RequestUpdated;
     public event Action<BasePatient, RequestEndReason> RequestRemoved;
     public event Action<BasePatient, ItemData> TreatmentRejected;
+    public event Action<BasePatient> PatientInspected;
+    public event Action<BasePatient, ItemData> WrongTreatmentSurvived;
+    public event Action<BasePatient> PatientDied;
 
     private void OnEnable()
     {
@@ -63,6 +68,9 @@ public class PatientRequestTracker : MonoBehaviour
         patient.RequestResolved += OnRequestResolved;
         patient.RequestExpired += OnRequestExpired;
         patient.TreatmentRejected += OnTreatmentRejected;
+        patient.Inspected += OnInspected;
+        patient.WrongTreatmentSurvived += OnWrongTreatmentSurvived;
+        patient.Died += OnDied;
 
         if (patient.HasActiveRequest)
             OnRequestCreated(patient);
@@ -89,6 +97,9 @@ public class PatientRequestTracker : MonoBehaviour
         patient.RequestResolved -= OnRequestResolved;
         patient.RequestExpired -= OnRequestExpired;
         patient.TreatmentRejected -= OnTreatmentRejected;
+        patient.Inspected -= OnInspected;
+        patient.WrongTreatmentSurvived -= OnWrongTreatmentSurvived;
+        patient.Died -= OnDied;
     }
 
     private void OnRequestCreated(BasePatient patient)
@@ -118,5 +129,15 @@ public class PatientRequestTracker : MonoBehaviour
     private void OnTreatmentRejected(BasePatient patient, ItemData item)
     {
         TreatmentRejected?.Invoke(patient, item);
+    }
+
+    private void OnInspected(BasePatient patient) => PatientInspected?.Invoke(patient);
+
+    private void OnWrongTreatmentSurvived(BasePatient patient, ItemData item) => WrongTreatmentSurvived?.Invoke(patient, item);
+
+    private void OnDied(BasePatient patient)
+    {
+        End(patient, RequestEndReason.Died);
+        PatientDied?.Invoke(patient);
     }
 }

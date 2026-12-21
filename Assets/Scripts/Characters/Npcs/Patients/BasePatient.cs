@@ -4,10 +4,27 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
+/// <summary>What happened when the nurse used E on a patient with an open request.</summary>
+public enum TreatmentOutcome
+{
+    /// <summary>No open request (or the patient has died): nothing happened.</summary>
+    NoRequest,
+    /// <summary>Empty hands: the nurse checked the symptom and its severity.</summary>
+    Inspected,
+    /// <summary>The medication treats the symptom: the request is resolved.</summary>
+    Treated,
+    /// <summary>Wrong medication; the patient survived and still has the same symptom.</summary>
+    WrongSurvived,
+    /// <summary>Wrong medication; the patient died.</summary>
+    Died
+}
+
 /// <summary>
-/// A patient that periodically presents a symptom. The nurse must deliver an item that
-/// treats the symptom (see SymptomData.IsTreatedBy) before the request deadline runs out.
+/// A patient that periodically presents a symptom. The nurse must deliver a medication that
+/// treats the symptom (per the level's TreatmentRegistry) before the request deadline runs out.
 /// Expired requests move the nurse closer to dismissal (PlayerStats.ApplyDismissalPenalty).
+/// PatientRoster admits each patient at level start: name and symptoms from the level's JSON,
+/// the treatment rules and the treatment outcomes from its GameConfigSO.
 /// </summary>
 public class BasePatient : MonoBehaviour
 {
@@ -39,7 +56,7 @@ public class BasePatient : MonoBehaviour
     private float maxRequestInterval = 15f;
 
     [Header("Request Deadline")]
-    [Tooltip("Seconds the nurse has to treat a request before it expires.")]
+    [Tooltip("Seconds the nurse has to treat a request before it expires, before the severity multiplier (TreatmentOutcomeSettings).")]
     [SerializeField, Min(1f)]
     private float requestDuration = 90f;
 
@@ -47,10 +64,10 @@ public class BasePatient : MonoBehaviour
     [SerializeField, Min(0f)]
     private float expiryPenalty = 10f;
 
-    [Tooltip("Shift Penalty added (percent of the full bar) when the nurse gives an item that doesn't treat " +
-             "the symptom. Empty-handed attempts never cost anything. 0 = wrong items are only rejected.")]
-    [SerializeField, Min(0f)]
-    private float wrongTreatmentPenalty = 0f;
+    [Tooltip("Bonus and penalties for treatments, and the chance a wrong one kills the patient. " +
+             "Replaced by the level's GameConfigSO when PatientRoster admits the patient.")]
+    [SerializeField]
+    private TreatmentOutcomeSettings outcomes = TreatmentOutcomeSettings.None();
 
     [Tooltip("Optional. Built-in thresholds are used when empty.")]
     [SerializeField] private UrgencySettings urgencySettings;
@@ -72,11 +89,24 @@ public class BasePatient : MonoBehaviour
     public event Action<BasePatient, UrgencyLevel> UrgencyChanged;
     public event Action<BasePatient> RequestResolved;
     public event Action<BasePatient> RequestExpired;
-    /// <summary>Raised when the nurse tries to treat with an item (or nothing) that doesn't help.</summary>
+    /// <summary>Raised when the nurse delivers a medication that doesn't treat the symptom (before any death).</summary>
     public event Action<BasePatient, ItemData> TreatmentRejected;
+    /// <summary>Raised when the nurse checks the patient empty-handed: the symptom and severity are shown.</summary>
+    public event Action<BasePatient> Inspected;
+    /// <summary>Raised after a wrong medication the patient survived; the request is still open.</summary>
+    public event Action<BasePatient, ItemData> WrongTreatmentSurvived;
+    /// <summary>Raised when a wrong medication kills the patient. The request ends and the patient makes no more.</summary>
+    public event Action<BasePatient> Died;
 
     public SymptomData CurrentSymptom { get; private set; }
     public bool HasActiveRequest => CurrentSymptom != null;
+
+    /// <summary>Severity (1-3) of the open request's symptom for this patient; 0 with no request.</summary>
+    public int CurrentSeverity { get; private set; }
+    public bool IsDeceased { get; private set; }
+    public bool IsAdmitted { get; private set; }
+    public string DiseaseName { get; private set; } = "";
+    public TreatmentRegistry TreatmentRules => treatmentRules;
     public bool AutomaticRequestsEnabled => automaticRequestsEnabled;
 
     public string PatientName => string.IsNullOrEmpty(patientName) ? name : patientName;
@@ -85,23 +115,26 @@ public class BasePatient : MonoBehaviour
 
     /// <summary>False for tutorial requests, which never expire.</summary>
     public bool HasDeadline { get; private set; }
+    /// <summary>The base request time; each request's time is this times its severity's multiplier.</summary>
     public float RequestDuration => requestDuration;
+    /// <summary>Seconds the open request had when it was made (RequestDuration scaled by its severity).</summary>
+    public float CurrentRequestDuration { get; private set; }
     public float ExpiryPenalty => expiryPenalty;
-    public float WrongTreatmentPenalty => wrongTreatmentPenalty;
+    public float WrongTreatmentPenalty => outcomes.wrongTreatmentSurvivalPenalty;
+    public TreatmentOutcomeSettings Outcomes => outcomes;
     public float RemainingTime { get; private set; }
-    public float RemainingFraction => HasDeadline && requestDuration > 0f ? Mathf.Clamp01(RemainingTime / requestDuration) : 1f;
+    public float RemainingFraction => HasDeadline && CurrentRequestDuration > 0f ? Mathf.Clamp01(RemainingTime / CurrentRequestDuration) : 1f;
     public UrgencyLevel Urgency { get; private set; }
     public UrgencySettings UrgencySettings => urgencySettings;
 
     private float requestTimer;
     private readonly List<float> baseWeights = new();
+    private readonly Dictionary<SymptomData, int> severities = new();
+    private TreatmentRegistry treatmentRules;
 
     private void Awake()
     {
-        // Live-ops multipliers are applied to these, so repeated config loads never compound.
-        baseWeights.Clear();
-        foreach (WeightedItem<SymptomData> entry in possibleSymptoms)
-            baseWeights.Add(entry != null ? entry.weight : 0f);
+        RecordBaseWeights();
 
         // Patients created after the tracker (spawned, additive rooms) still appear in the monitor.
         // Awake runs even if this component starts disabled.
@@ -116,6 +149,14 @@ public class BasePatient : MonoBehaviour
     {
         if (playerStats == null)
             playerStats = FindAnyObjectByType<PlayerStats>();
+
+        // Patients added after the level started (not seen by the roster's Awake) are admitted here.
+        if (!IsAdmitted)
+        {
+            PatientRoster roster = FindAnyObjectByType<PatientRoster>();
+            if (roster != null)
+                roster.Admit(this);
+        }
 
         if (LiveOpsConfigManager.Instance != null)
         {
@@ -159,6 +200,51 @@ public class BasePatient : MonoBehaviour
         Tick(Time.deltaTime);
     }
 
+    /// <summary>
+    /// Gives the patient its treatment rules and outcome settings and, if a profile is given, its name and
+    /// possible symptoms (each with weight 1) from the level's JSON. Called by PatientRoster once per level.
+    /// A null profile keeps the authored name and symptom pool.
+    /// </summary>
+    public void Admit(PatientProfile profile, TreatmentRegistry rules, TreatmentOutcomeSettings outcomeSettings)
+    {
+        treatmentRules = rules;
+        outcomes = outcomeSettings != null ? outcomeSettings.Clone() : TreatmentOutcomeSettings.None();
+        severities.Clear();
+
+        if (profile != null)
+        {
+            patientName = profile.PatientName;
+            DiseaseName = profile.DiseaseName;
+            possibleSymptoms = new List<WeightedItem<SymptomData>>();
+
+            foreach (PatientSymptom possible in profile.PossibleSymptoms)
+            {
+                possibleSymptoms.Add(new WeightedItem<SymptomData> { item = possible.Symptom, weight = 1f });
+                severities[possible.Symptom] = possible.Severity;
+            }
+
+            RecordBaseWeights();
+        }
+
+        IsAdmitted = true;
+    }
+
+    /// <summary>Severity (1-3) of a symptom for this patient. Symptoms outside its JSON entry count as 1.</summary>
+    public int SeverityOf(SymptomData symptom) =>
+        symptom != null && severities.TryGetValue(symptom, out int severity) ? severity : 1;
+
+    /// <summary>True when the item treats the current symptom under the level's treatment rules.</summary>
+    public bool CanBeTreatedBy(ItemData item) =>
+        HasActiveRequest && treatmentRules != null && treatmentRules.CanTreat(item, CurrentSymptom);
+
+    // Live-ops multipliers are applied to these, so repeated config loads never compound.
+    private void RecordBaseWeights()
+    {
+        baseWeights.Clear();
+        foreach (WeightedItem<SymptomData> entry in possibleSymptoms)
+            baseWeights.Add(entry != null ? entry.weight : 0f);
+    }
+
     /// <summary>Advances request deadline and the time until the next request.</summary>
     internal void Tick(float deltaTime)
     {
@@ -179,8 +265,8 @@ public class BasePatient : MonoBehaviour
             return;
         }
 
-        // Automatic requests pause while the tutorial controls this patient.
-        if (!automaticRequestsEnabled)
+        // Automatic requests pause while the tutorial controls this patient; the dead make none.
+        if (!automaticRequestsEnabled || IsDeceased)
             return;
 
         requestTimer -= deltaTime;
@@ -227,12 +313,15 @@ public class BasePatient : MonoBehaviour
     // Shared request creation logic.
     private bool CreateRequest(SymptomData symptom, bool withDeadline)
     {
-        if (HasActiveRequest || symptom == null)
+        if (HasActiveRequest || symptom == null || IsDeceased)
             return false;
 
         CurrentSymptom = symptom;
+        CurrentSeverity = SeverityOf(symptom);
         HasDeadline = withDeadline;
-        RemainingTime = requestDuration;
+        // More severe symptoms give the nurse less time, so they turn Urgent and Critical sooner.
+        CurrentRequestDuration = requestDuration * outcomes.TimeMultiplier(CurrentSeverity);
+        RemainingTime = CurrentRequestDuration;
         Urgency = UrgencySettings.Evaluate(urgencySettings, RemainingFraction);
 
         Debug.Log(
@@ -296,32 +385,60 @@ public class BasePatient : MonoBehaviour
     }
 
     /// <summary>
-    /// Resolves the request if the item treats the current symptom. A wrong item leaves the request
-    /// active and costs wrongTreatmentPenalty (if any); empty hands only leave it active.
+    /// The nurse uses E on the patient. Empty hands: the symptom is inspected. The right medication
+    /// resolves the request (plus the configured bonus). A wrong one may kill the patient (chance by the
+    /// symptom's severity: death penalty) or not (survival penalty, same symptom stays). Exactly one
+    /// bonus or penalty per delivery. Consuming the held item is the caller's job (PatientTreatmentReceiver).
     /// </summary>
-    public bool TryTreat(ItemData deliveredItem)
+    public TreatmentOutcome Deliver(ItemData deliveredItem)
     {
-        if (!HasActiveRequest)
-            return false;
+        if (!HasActiveRequest || IsDeceased)
+            return TreatmentOutcome.NoRequest;
 
-        if (CurrentSymptom.IsTreatedBy(deliveredItem))
+        if (deliveredItem == null)
         {
-            
-        }
-        else
-        {
-            if (deliveredItem != null && playerStats != null)
-                playerStats.ApplyDismissalPenalty(wrongTreatmentPenalty, PenaltyCause.WrongTreatment);
-
-            TreatmentRejected?.Invoke(this, deliveredItem);
-            return false;
+            Inspected?.Invoke(this);
+            return TreatmentOutcome.Inspected;
         }
 
+        if (CanBeTreatedBy(deliveredItem))
+        {
+            Resolve(deliveredItem);
+            return TreatmentOutcome.Treated;
+        }
+
+        TreatmentRejected?.Invoke(this, deliveredItem);
+
+        if (RollDeath(outcomes.DeathChance(CurrentSeverity)))
+        {
+            Die();
+            return TreatmentOutcome.Died;
+        }
+
+        if (playerStats != null)
+            playerStats.ApplyDismissalPenalty(outcomes.wrongTreatmentSurvivalPenalty, PenaltyCause.WrongTreatment);
+
+        WrongTreatmentSurvived?.Invoke(this, deliveredItem);
+        return TreatmentOutcome.WrongSurvived;
+    }
+
+    /// <summary>Delivers the item; true only if it treated the symptom (see Deliver).</summary>
+    public bool TryTreat(ItemData deliveredItem) => Deliver(deliveredItem) == TreatmentOutcome.Treated;
+
+    private static bool RollDeath(float chance) =>
+        chance >= 1f || (chance > 0f && UnityEngine.Random.value < chance);
+
+    private void Resolve(ItemData deliveredItem)
+    {
         Debug.Log(
             $"{PatientName} treated for {CurrentSymptom.DisplayName} with {deliveredItem.itemName}"
         );
 
         CurrentSymptom = null;
+        CurrentSeverity = 0;
+
+        if (playerStats != null)
+            playerStats.ReduceShiftPenalty(outcomes.correctTreatmentBonus);
 
         onRequestFulfilled?.Invoke();
         RequestResolved?.Invoke(this);
@@ -330,8 +447,22 @@ public class BasePatient : MonoBehaviour
 
         // Notify the tutorial system.
         TutorialEvents.RaiseRequestFulfilled();
+    }
 
-        return true;
+    private void Die()
+    {
+        Debug.Log($"{PatientName} died after a wrong treatment for {CurrentSymptom.DisplayName}.");
+
+        // The patient leaves play: no more requests, and nobody takes the bed.
+        IsDeceased = true;
+        CurrentSymptom = null;
+        CurrentSeverity = 0;
+        RemainingTime = 0f;
+
+        if (playerStats != null)
+            playerStats.ApplyDismissalPenalty(outcomes.patientDeathPenalty, PenaltyCause.PatientDied);
+
+        Died?.Invoke(this);
     }
 
     private void Expire()
@@ -341,6 +472,7 @@ public class BasePatient : MonoBehaviour
         );
 
         CurrentSymptom = null;
+        CurrentSeverity = 0;
         RemainingTime = 0f;
 
         if (playerStats != null)

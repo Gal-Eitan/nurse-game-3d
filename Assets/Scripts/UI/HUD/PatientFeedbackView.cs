@@ -4,8 +4,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Short HUD message for treatment outcomes: treated, wrong treatment, expired.
-/// Wrong-treatment messages never reveal the correct item.
+/// Short HUD message for treatment outcomes: wrong treatment, expired, died.
+/// The treated confirmation is TreatmentConfirmationOnGUI's; empty-handed checks open the
+/// PatientInspectionPanel. Wrong-treatment messages never reveal the correct item.
 /// </summary>
 public class PatientFeedbackView : MonoBehaviour
 {
@@ -20,7 +21,6 @@ public class PatientFeedbackView : MonoBehaviour
 
     [Header("Behaviour")]
     [SerializeField, Min(0.5f)] private float displaySeconds = 2.5f;
-    [SerializeField] private Color treatedColor = new Color(0.27f, 0.78f, 0.38f, 1f);
     [SerializeField] private Color rejectedColor = new Color(1.00f, 0.55f, 0.12f, 1f);
     [SerializeField] private Color expiredColor = new Color(0.92f, 0.22f, 0.22f, 1f);
 
@@ -59,21 +59,20 @@ public class PatientFeedbackView : MonoBehaviour
 
     private void OnRequestRemoved(BasePatient patient, RequestEndReason reason)
     {
-        if (reason == RequestEndReason.Treated)
-            Show($"{patient.PatientName} is feeling better", treatedColor);
-        else if (reason == RequestEndReason.Expired)
+        if (reason == RequestEndReason.Expired)
             Show($"{patient.PatientName} waited too long  ·  Shift Penalty +{patient.ExpiryPenalty:0.#}%", expiredColor);
-        // Removed: patient left the level; nothing to tell the player.
+        else if (reason == RequestEndReason.Died)
+            Show($"{patient.PatientName} died after the wrong treatment  ·  Shift Penalty +{patient.Outcomes.patientDeathPenalty:0.#}%", expiredColor);
+        // Treated: shown by TreatmentConfirmationOnGUI. Removed: patient left the level; nothing to tell the player.
     }
 
     private void OnTreatmentRejected(BasePatient patient, ItemData item)
     {
-        string symptom = patient.CurrentSymptom != null ? patient.CurrentSymptom.DisplayName : "this";
+        if (item == null)
+            return;
 
-        Show(item == null
-                ? "You're not holding anything"
-                : $"{item.itemName} doesn't help with {symptom}",
-            rejectedColor);
+        string symptom = patient.CurrentSymptom != null ? patient.CurrentSymptom.DisplayName : "this";
+        Show($"{item.itemName} doesn't help with {symptom}", rejectedColor);
     }
 
     public void Show(string message, Color color)

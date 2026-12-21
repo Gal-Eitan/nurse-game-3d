@@ -103,6 +103,9 @@ public class TutorialSceneTests
         var catalog = AssetDatabase.LoadAssetAtPath<TreatmentCatalog>("Assets/Data/TreatmentCatalog.asset");
         MedicalContainer closet = All<MedicalContainer>().Single(c => c is not MedicalCart); // the cart is storage, not supply
         CollectionAssert.AreEquivalent(catalog.Items, closet.AvailableItems);
+
+        using var kit = new PatientDataTestKit();
+        CollectionAssert.AreEquivalent(catalog.Items, kit.AssertLevelIsTreatable(scene, "Tutorial")[closet], "still all there at level start");
     }
 
     [Test]
