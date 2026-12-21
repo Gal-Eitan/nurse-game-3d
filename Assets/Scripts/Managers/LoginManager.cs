@@ -27,6 +27,7 @@ public class LoginManager : MonoBehaviour
     
     private async void Start()
     {
+        errorLabel.gameObject.SetActive(false);
         
         await UnityServices.InitializeAsync();
         Debug.Log("Unity Services Ready");
@@ -60,6 +61,7 @@ public class LoginManager : MonoBehaviour
         {
             // למשל: שם משתמש תפוס או סיסמה חלשה מדי
             Debug.LogError($"username already exists: {ex.Message}");
+            errorLabel.gameObject.SetActive(true);
             errorLabel.text = "username already exists";
             return RequestStatus.UserAlreadyExists;
         }
@@ -72,6 +74,7 @@ public class LoginManager : MonoBehaviour
                 ex.Message.Contains("already in use", System.StringComparison.OrdinalIgnoreCase) ||
                 ex.Message.Contains("409"))
             {
+                errorLabel.gameObject.SetActive(true);
                 errorLabel.text = "username already exists";
                 return RequestStatus.UserAlreadyExists;
             }
@@ -81,15 +84,17 @@ public class LoginManager : MonoBehaviour
                 ex.Message.Contains("password", System.StringComparison.OrdinalIgnoreCase) ||
                 ex.Message.Contains("username", System.StringComparison.OrdinalIgnoreCase))
             {
+                errorLabel.gameObject.SetActive(true);
                 errorLabel.text = "invalid username";
                 return RequestStatus.WrongPassword; // or add a dedicated enum value if you want
             }
-
+            errorLabel.gameObject.SetActive(true);
             errorLabel.text = "network error";
             return RequestStatus.NetworkError;
         }
         Debug.Log($"signed up successfully! Player ID: {AuthenticationService.Instance.PlayerId}");
         errorLabel.text = "";
+        errorLabel.gameObject.SetActive(false);
         ShiftSession.username = registerUsernameInput.text; // Store the username in ShiftSession
         return RequestStatus.Success;
     }
@@ -122,6 +127,7 @@ public class LoginManager : MonoBehaviour
         {
             
             Debug.LogError($"wrong username or password: {ex.Message}");
+            errorLabel.gameObject.SetActive(true);
             errorLabel.text = "wrong username or password";
             return RequestStatus.WrongPassword;
         }
@@ -135,17 +141,21 @@ public class LoginManager : MonoBehaviour
                 ex.Message.Contains("Invalid username or password", System.StringComparison.OrdinalIgnoreCase) ||
                 ex.Message.Contains("401"))
             {
+                
+                errorLabel.gameObject.SetActive(true);
                 errorLabel.text = "wrong username or password";
                 ShiftSession.username = loginUsernameInput.text; // Store the username in ShiftSession
                 return RequestStatus.WrongPassword;
             }
 
+            errorLabel.gameObject.SetActive(true);
             errorLabel.text = "network error";
             return RequestStatus.NetworkError;
         }
         Debug.Log($"signed in successfully! Player ID: {AuthenticationService.Instance.PlayerId}");
         ShiftSession.username = loginUsernameInput.text; // Store the username in ShiftSession
         errorLabel.text = "";
+        errorLabel.gameObject.SetActive(false);
         return RequestStatus.Success;
     }
 
