@@ -1,8 +1,8 @@
 
 # Dev Playthrough and Commentary
 
-Eitan: 
-After I played through the medium and hard levels multiple times, here're my conclusions:
+
+After playing through the medium and hard levels multiple times, here're our conclusions:
 - The levels are still too easy to get lost in, even with the arrows on the floor.
 - The game has the right amount of challenge for a newbie. It took me several attempts to beat medium and hard.
 - As we've discussed, medical items should be classified into categories. Then when a level has multiple categories like in hard and medium, we could put only items from a certain category in each.
