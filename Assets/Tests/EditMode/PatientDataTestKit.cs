@@ -41,9 +41,9 @@ public sealed class PatientDataTestKit : IDisposable
     public LevelPatientData Load(string json, TreatmentCatalog catalog) => Track(PatientDataLoader.Load(json, catalog));
 
     /// <summary>
-    /// Checks a level scene's PatientRoster points at the level's config and that the cabinets it would stock
-    /// at level start (planned, nothing changed) can treat every symptom any of the level's patients may get.
-    /// Returns that plan: cabinet -> medications.
+    /// Checks a level scene's PatientRoster points at the level's config and that, if every JSON patient got a
+    /// bed, the cabinets it would stock (planned, nothing changed) could treat every symptom they may get.
+    /// Any smaller set of admitted patients gets a subset of this. Returns that plan: cabinet -> medications.
     /// </summary>
     public Dictionary<MedicalContainer, List<MedicalItemData>> AssertLevelIsTreatable(Scene scene, string level)
     {
@@ -52,8 +52,7 @@ public sealed class PatientDataTestKit : IDisposable
         Assert.AreEqual(Config(level), roster.Config, "the roster uses this level's GameConfigSO");
 
         LevelPatientData data = LoadLevel(level);
-        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(
-            data.Registry, data.Patients, Config(level).BaselineDistractors);
+        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients);
         var plan = CabinetInventoryInitializer.Plan(
             roots.SelectMany(r => r.GetComponentsInChildren<MedicalContainer>(true)), inventory);
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -113,6 +114,16 @@ public class TreatmentRegistryTests
         Assert.AreEqual("Treats: nothing", MedicalItemText.TreatsLine(kit.Item("Unused"), registry));
         Assert.AreEqual("Treats: nothing", MedicalItemText.TreatsLine(null, registry));
         Assert.AreEqual("Treats: nothing", MedicalItemText.TreatsLine(medA, null));
+    }
+
+    [Test]
+    public void TreatsLine_NamesOnlyTheGivenSymptoms_WhenLimited()
+    {
+        // Only Patient 2 (Muscle Pain) is in a bed.
+        var admitted = new HashSet<SymptomData> { musclePain };
+        Assert.AreEqual("Treats: Muscle Pain", MedicalItemText.TreatsLine(medB, registry, admitted));
+        Assert.AreEqual("Treats: nothing", MedicalItemText.TreatsLine(medA, registry, admitted));
+        Assert.AreEqual("Treats: Headache, Fever", MedicalItemText.TreatsLine(medA, registry, null), "null: no limit");
     }
 
     [Test]

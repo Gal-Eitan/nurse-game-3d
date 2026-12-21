@@ -100,13 +100,13 @@ public class PatientRosterTests
             { ""symptomName"": ""Nausea"", ""severity"": 3, ""treatments"": [ ""AntiNausea"" ] } ] }
     ] }";
 
-    private GameConfigSO Config(string json, int initialPatients = 0, TreatmentOutcomeSettings outcomes = null)
+    private GameConfigSO Config(string json, int initialPatients = 0, TreatmentOutcomeSettings outcomes = null, bool randomize = true)
     {
         var config = Track(ScriptableObject.CreateInstance<GameConfigSO>());
         Set(config, "patientData", Track(new TextAsset(json)));
         Set(config, "catalog", catalog);
         Set(config, "initialPatientCount", initialPatients);
-        Set(config, "baselineDistractors", new List<MedicalItemData> { distractor });
+        Set(config, "randomizePatientAssignment", randomize);
         Set(config, "outcomes", outcomes ?? TreatmentOutcomeSettings.None());
         return config;
     }
@@ -229,17 +229,26 @@ public class PatientRosterTests
     // ------------------------------------------------------------ cabinets
 
     [Test]
-    public void Cabinets_AreStockedAtStart_WithEveryPossibleTreatment_AndTheDistractors()
+    public void Cabinets_AreStockedAtStart_WithOnlyTheAdmittedPatientsTreatments()
     {
-        MedicalContainer pharmacy = Cabinet("Pharmacy", paracetamol);
-        MedicalContainer supply = Cabinet("Supply");
-        Bed("Room 1"); // one bed: most JSON patients never get one, but their medications are still stocked
-        PatientRoster roster = Roster(Config(FivePatients));
+        // The designer listed Paracetamol and an item no patient needs in the pharmacy, Anti-Nausea in the supply room.
+        MedicalContainer pharmacy = Cabinet("Pharmacy", paracetamol, distractor);
+        MedicalContainer supply = Cabinet("Supply", antiNausea);
+        Bed("Room 1"); // JSON order: Ann (Headache: Paracetamol or Ibuprofen); nobody with Nausea gets a bed
+        PatientRoster roster = Roster(Config(FivePatients, randomize: false));
 
-        CollectionAssert.AreEquivalent(new[] { paracetamol, ibuprofen, antiNausea, distractor }, Snapshot(pharmacy, supply));
-        CollectionAssert.AreEqual(new[] { paracetamol }, pharmacy.AvailableItems.Take(1), "the pharmacy keeps its item");
+        CollectionAssert.AreEquivalent(new[] { paracetamol, ibuprofen }, Snapshot(pharmacy, supply));
         CollectionAssert.AreEquivalent(roster.Inventory, Snapshot(pharmacy, supply));
         CollectionAssert.AllItemsAreUnique(Snapshot(pharmacy, supply));
+        CollectionAssert.Contains(pharmacy.AvailableItems, paracetamol, "the pharmacy keeps its item");
+        CollectionAssert.DoesNotContain(Snapshot(pharmacy, supply), antiNausea, "no admitted patient needs Anti-Nausea");
+
+        foreach (MedicalItemData item in Snapshot(pharmacy, supply))
+            Assert.IsTrue(roster.Registry.CanTreat(item, headache), item.itemName + " treats Ann's headache");
+
+        CollectionAssert.AreEquivalent(new[] { headache }, roster.AdmittedSymptoms, "the Treats: lines name only Ann's symptoms");
+        Assert.AreEqual("Treats: Headache", MedicalItemText.TreatsLine(paracetamol, roster.Registry, roster.AdmittedSymptoms),
+            "Paracetamol also treats Fever, but nobody admitted has it");
     }
 
     [Test]
@@ -267,17 +276,24 @@ public class PatientRosterTests
     }
 
     [UnityTest]
-    public IEnumerator Cabinets_StayTheSame_WhenAPatientIsAddedLater()
+    public IEnumerator APatientAddedLater_GetsTheirMedicationsStocked_InTheirAuthoredCabinet()
     {
-        MedicalContainer closet = Cabinet("Closet");
-        Bed("Room 1");
-        Roster(Config(FivePatients));
-        List<MedicalItemData> before = Snapshot(closet);
+        MedicalContainer pharmacy = Cabinet("Pharmacy", paracetamol, ibuprofen);
+        MedicalContainer supply = Cabinet("Supply", antiNausea);
+        for (int i = 1; i <= 4; i++)
+            Bed("Room " + i); // Ann, Ben, Cy, Dee: Headache and Fever only
+        PatientRoster roster = Roster(Config(FivePatients, randomize: false));
+        CollectionAssert.IsEmpty(supply.AvailableItems);
+        List<MedicalItemData> pharmacyBefore = Snapshot(pharmacy);
 
-        Bed("Room 2").enabled = true;
+        BasePatient late = Bed("Room 5"); // Eve: Nausea
+        late.enabled = true;
         yield return null;
 
-        CollectionAssert.AreEqual(before, Snapshot(closet));
+        Assert.AreEqual("Eve", late.PatientName);
+        CollectionAssert.AreEqual(new[] { antiNausea }, supply.AvailableItems, "back in the cabinet the scene lists it in");
+        CollectionAssert.AreEqual(pharmacyBefore, Snapshot(pharmacy), "the rest of the stock is unchanged");
+        CollectionAssert.Contains(roster.Inventory, antiNausea);
     }
 
     // ------------------------------------------------------------ restart
@@ -285,7 +301,7 @@ public class PatientRosterTests
     [UnityTest]
     public IEnumerator ANewLevelSession_StartsFresh()
     {
-        GameConfigSO config = Config(FivePatients.Replace(@"""Ibuprofen""", @"""Aspirin"""));
+        GameConfigSO config = Config(FivePatients.Replace(@"""Ibuprofen""", @"""Aspirin"""), randomize: false); // Ann (Headache: Paracetamol or Aspirin) gets the bed
         Bed("Room 1");
         LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Unknown medication id \"Aspirin\""));
         PatientRoster first = Roster(config);

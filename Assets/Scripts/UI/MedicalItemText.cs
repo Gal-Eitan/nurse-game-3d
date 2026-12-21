@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
@@ -6,8 +7,11 @@ public static class MedicalItemText
 {
     public const string TreatsPrefix = "Treats: ";
 
-    /// <summary>"Treats: Headache, Fever" from the treatment registry built from the level's patient JSON.</summary>
-    public static string TreatsLine(MedicalItemData item, TreatmentRegistry registry)
+    /// <summary>
+    /// "Treats: Headache, Fever" from the treatment registry built from the level's patient JSON.
+    /// With onlyThese, only those symptoms are named (the cabinet passes the admitted patients' symptoms).
+    /// </summary>
+    public static string TreatsLine(MedicalItemData item, TreatmentRegistry registry, ICollection<SymptomData> onlyThese = null)
     {
         var sb = new StringBuilder(TreatsPrefix);
         bool any = false;
@@ -16,7 +20,7 @@ public static class MedicalItemText
         {
             foreach (SymptomData symptom in registry.GetTreatableSymptoms(item))
             {
-                if (symptom == null)
+                if (symptom == null || (onlyThese != null && !onlyThese.Contains(symptom)))
                     continue;
 
                 if (any)

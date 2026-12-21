@@ -17,7 +17,6 @@ MonoBehaviour:
   fallbackMedicationIcon: {fileID: 21300000, guid: 8106be00940556141b0e99b9d174be41, type: 3}
   initialPatientCount: 0
   randomizePatientAssignment: 0
-  baselineDistractors: []
   outcomes:
     severity1DeathChance: 0
     severity2DeathChance: 0

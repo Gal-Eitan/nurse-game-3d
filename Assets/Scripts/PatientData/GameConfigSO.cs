@@ -1,17 +1,14 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// One level's patient and treatment setup: the patient JSON, the medication/symptom assets it refers to,
-/// the cabinet's extra distractor medications and the treatment outcomes. Each level scene's PatientRoster
+/// and the treatment outcomes. The cabinets hold only what the admitted patients may need (PatientRoster). Each level scene's PatientRoster
 /// points at its own asset, so levels differ by data only.
 /// Request timing, deadlines and expiry penalties stay on the patients (set by the level builders).
 /// </summary>
 [CreateAssetMenu(fileName = "GameConfig", menuName = "Hospital/Game Config")]
 public class GameConfigSO : ScriptableObject
 {
-    public const int MaxBaselineDistractors = 3;
-
     [Header("Patient data")]
     [Tooltip("JSON with the level's patients and, per symptom, its severity and every medication that treats it.")]
     [SerializeField] private TextAsset patientData;
@@ -29,10 +26,6 @@ public class GameConfigSO : ScriptableObject
     [Tooltip("Pick patients for the beds at random (without repeats). Off: the JSON order, beds sorted by room.")]
     [SerializeField] private bool randomizePatientAssignment = true;
 
-    [Header("Medication cabinets")]
-    [Tooltip("Up to three medications stocked from the start even though no symptom in the level needs them.")]
-    [SerializeField] private List<MedicalItemData> baselineDistractors = new();
-
     [Header("Treatment outcomes")]
     [SerializeField] private TreatmentOutcomeSettings outcomes = new();
 
@@ -41,12 +34,5 @@ public class GameConfigSO : ScriptableObject
     public Sprite FallbackMedicationIcon => fallbackMedicationIcon;
     public int InitialPatientCount => initialPatientCount;
     public bool RandomizePatientAssignment => randomizePatientAssignment;
-    public IReadOnlyList<MedicalItemData> BaselineDistractors => baselineDistractors;
     public TreatmentOutcomeSettings Outcomes => outcomes;
-
-    private void OnValidate()
-    {
-        if (baselineDistractors.Count > MaxBaselineDistractors)
-            Debug.LogWarning($"{name}: more than {MaxBaselineDistractors} baseline distractors.", this);
-    }
 }

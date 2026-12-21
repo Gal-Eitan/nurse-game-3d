@@ -3,11 +3,11 @@ using System.Linq;
 using NUnit.Framework;
 using static PatientDataTestKit;
 
-/// <summary>The level-wide cabinet stock worked out once at level start (CabinetInventoryInitializer).</summary>
+/// <summary>The cabinet stock worked out at level start from the admitted patients (CabinetInventoryInitializer).</summary>
 public class CabinetInventoryTests
 {
     private PatientDataTestKit kit;
-    private MedicalItemData medA, medB, medC, medD, distractor1, distractor2;
+    private MedicalItemData medA, medB, medC, medD, unused;
     private LevelPatientData data;
 
     [SetUp]
@@ -20,9 +20,8 @@ public class CabinetInventoryTests
         medB = kit.Item("MedB");
         medC = kit.Item("MedC");
         medD = kit.Item("MedD");
-        distractor1 = kit.Item("Distractor1");
-        distractor2 = kit.Item("Distractor2");
-        TreatmentCatalog catalog = kit.Catalog(new[] { medA, medB, medC, medD, distractor1, distractor2 },
+        unused = kit.Item("Unused");
+        TreatmentCatalog catalog = kit.Catalog(new[] { medA, medB, medC, medD, unused },
             new[] { headache, fever, nausea, musclePain });
 
         // Headache: A, B. Fever: A, C. Nausea: D. Muscle Pain: B.
@@ -37,9 +36,9 @@ public class CabinetInventoryTests
     public void TearDown() => kit.Dispose();
 
     [Test]
-    public void Inventory_CoversEveryPossibleSymptom_OfEveryEligiblePatient()
+    public void Inventory_CoversEveryPossibleSymptom_OfTheAdmittedPatients()
     {
-        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients, null);
+        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients);
 
         CollectionAssert.AreEquivalent(new[] { medA, medB, medC, medD }, inventory);
         foreach (PatientProfile patient in data.Patients)
@@ -48,31 +47,22 @@ public class CabinetInventoryTests
     }
 
     [Test]
-    public void Inventory_IncludesMedicationsForPatientsWhoNeverSpawn()
+    public void Inventory_LeavesOutMedicationsOnlyPatientsWithoutABedNeed()
     {
-        // Only the first two would fit in two beds; the third patient's Nausea still needs MedD.
-        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients, null);
-        CollectionAssert.Contains(inventory, medD);
+        // Only the first two patients got a bed; nobody admitted has Nausea, so MedD isn't stocked.
+        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients.Take(2));
+        CollectionAssert.AreEquivalent(new[] { medA, medB, medC }, inventory);
     }
 
     [Test]
-    public void Inventory_IsDeduplicated()
+    public void Inventory_IsDeduplicated_AndEveryItemTreatsSomething()
     {
-        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(
-            data.Registry, data.Patients, new[] { medA, distractor1, distractor1 });
+        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients);
 
         CollectionAssert.AllItemsAreUnique(inventory);
-        Assert.AreEqual(5, inventory.Count);
-    }
-
-    [Test]
-    public void BaselineDistractors_AreKept()
-    {
-        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(
-            data.Registry, data.Patients, new[] { distractor1, distractor2, null });
-
-        CollectionAssert.IsSubsetOf(new[] { distractor1, distractor2 }, inventory);
-        Assert.IsEmpty(data.Registry.GetTreatableSymptoms(distractor1), "a distractor treats nothing in this level");
+        CollectionAssert.DoesNotContain(inventory, unused);
+        foreach (MedicalItemData item in inventory)
+            Assert.IsNotEmpty(data.Registry.GetTreatableSymptoms(item), item.Id);
     }
 
     [Test]
@@ -80,26 +70,40 @@ public class CabinetInventoryTests
     {
         // The designer split the items: a pharmacy with A, a supply room with C and an unused item.
         MedicalContainer pharmacy = kit.Cabinet("Pharmacy", medA);
-        MedicalContainer supply = kit.Cabinet("Supply", medC, distractor2);
+        MedicalContainer supply = kit.Cabinet("Supply", medC, unused);
         MedicalCart cart = kit.Container<MedicalCart>("Cart");
-        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients, new[] { distractor1 });
+        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients);
 
         CabinetInventoryInitializer.Populate(new MedicalContainer[] { pharmacy, supply, cart }, inventory, supply);
 
         CollectionAssert.AreEqual(new[] { medA }, pharmacy.AvailableItems);
-        CollectionAssert.AreEquivalent(new[] { medC, medB, medD, distractor1 }, supply.AvailableItems,
-            "kept C, dropped the item outside the inventory, got the unplaced ones as the default closet");
+        CollectionAssert.AreEquivalent(new[] { medC, medB, medD }, supply.AvailableItems,
+            "kept C, dropped the item no patient needs, got the unplaced ones as the default closet");
         Assert.IsEmpty(cart.AvailableItems, "the medication cart is never stocked");
         CollectionAssert.AreEquivalent(inventory, pharmacy.AvailableItems.Concat(supply.AvailableItems));
     }
 
     [Test]
+    public void Restock_FromTheRecordedLayout_PutsANewMedicationBackInItsCabinet()
+    {
+        MedicalContainer pharmacy = kit.Cabinet("Pharmacy", medA, medB);
+        MedicalContainer supply = kit.Cabinet("Supply", medD);
+        var layout = CabinetInventoryInitializer.AuthoredLayout(new[] { pharmacy, supply });
+
+        CabinetInventoryInitializer.Populate(layout, CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients.Take(1)));
+        Assert.IsEmpty(supply.AvailableItems, "the first patient doesn't need MedD");
+
+        CabinetInventoryInitializer.Populate(layout, CabinetInventoryInitializer.BuildInventory(data.Registry, data.Patients));
+        CollectionAssert.AreEqual(new[] { medD }, supply.AvailableItems, "MedD goes back where the scene lists it");
+    }
+
+    [Test]
     public void Plan_ChangesNothing()
     {
-        MedicalContainer closet = kit.Cabinet("Closet", distractor2);
+        MedicalContainer closet = kit.Cabinet("Closet", unused);
         var plan = CabinetInventoryInitializer.Plan(new[] { closet }, new[] { medA });
 
         CollectionAssert.AreEqual(new[] { medA }, plan[closet]);
-        CollectionAssert.AreEqual(new[] { distractor2 }, closet.AvailableItems);
+        CollectionAssert.AreEqual(new[] { unused }, closet.AvailableItems);
     }
 }

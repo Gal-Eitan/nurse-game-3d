@@ -49,7 +49,6 @@ public class TreatmentDataTests
     {
         GameConfigSO config = PatientDataTestKit.Config(level);
         Assert.AreEqual(LoadProjectCatalog(), config.Catalog, "levels share the project catalog");
-        Assert.LessOrEqual(config.BaselineDistractors.Count, GameConfigSO.MaxBaselineDistractors);
 
         LevelPatientData data = kit.LoadLevel(level);
         Assert.IsEmpty(data.Errors, string.Join("\n", data.Errors));
@@ -98,11 +97,14 @@ public class TreatmentDataTests
     public void LevelInventory_TreatsEveryPossibleSymptom(string level)
     {
         LevelPatientData data = kit.LoadLevel(level);
-        List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(
-            data.Registry, data.Patients, PatientDataTestKit.Config(level).BaselineDistractors);
-
         foreach (PatientProfile patient in data.Patients)
+        {
+            // What the cabinets get when only this patient is in a bed.
+            List<MedicalItemData> inventory = CabinetInventoryInitializer.BuildInventory(data.Registry, new[] { patient });
             foreach (PatientSymptom possible in patient.PossibleSymptoms)
                 Assert.That(inventory.Any(m => data.Registry.CanTreat(m, possible.Symptom)), $"{patient.PatientName}: {possible.Symptom.Id}");
+            foreach (MedicalItemData item in inventory)
+                Assert.That(patient.PossibleSymptoms.Any(s => data.Registry.CanTreat(item, s.Symptom)), $"{patient.PatientName}: {item.Id} treats them");
+        }
     }
 }

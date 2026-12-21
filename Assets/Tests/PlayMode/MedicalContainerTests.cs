@@ -54,7 +54,14 @@ public class MedicalContainerTests
         systems.AddComponent<ShiftTimer>();
         systems.AddComponent<PatientRequestTracker>();
 
-        // The level's treatment rules (for the "Treats:" lines) come from its roster; Medium uses every item.
+        // The "Treats:" lines come from the roster's rules and name only admitted patients' symptoms.
+        // A bed for each of Medium's 7 JSON patients, so every symptom (and every item) is in play.
+        for (int i = 0; i < 7; i++)
+        {
+            var bed = Track(new GameObject("Bed " + i));
+            bed.AddComponent<BasePatient>().enabled = false; // no automatic requests
+        }
+
         var rosterGo = Track(new GameObject("PatientRoster"));
         rosterGo.SetActive(false);
         roster = rosterGo.AddComponent<PatientRoster>();
@@ -229,7 +236,7 @@ public class MedicalContainerTests
         {
             MedicalItemButton entry = Entry(item.itemName);
             Assert.AreEqual(item.Description, entry.ShownDescription);
-            Assert.AreEqual(MedicalItemText.TreatsLine(item, roster.Registry), entry.ShownTreats);
+            Assert.AreEqual(MedicalItemText.TreatsLine(item, roster.Registry, roster.AdmittedSymptoms), entry.ShownTreats);
             foreach (SymptomData s in roster.Registry.GetTreatableSymptoms(item))
                 StringAssert.Contains(s.DisplayName, entry.ShownTreats);
         }

@@ -96,9 +96,10 @@ public class EasySceneTests
         using var kit = new PatientDataTestKit();
         var plan = kit.AssertLevelIsTreatable(scene, "Easy");
         Assert.AreEqual(1, plan.Count, "one supply closet (the cart is storage, not supply)");
-        CollectionAssert.AreEquivalent(
-            AssetDatabase.LoadAssetAtPath<TreatmentCatalog>("Assets/Data/TreatmentCatalog.asset").Items,
-            plan.Values.Single(), "Easy's closet keeps every item (the two its symptoms don't need are distractors)");
+        TreatmentRegistry registry = kit.LoadLevel("Easy").Registry;
+        foreach (MedicalItemData item in plan.Values.Single())
+            Assert.IsNotEmpty(registry.GetTreatableSymptoms(item), item.Id + " treats something on Easy");
+        CollectionAssert.DoesNotContain(plan.Values.Single().Select(i => i.Id), "Disinfectant", "no Easy symptom needs it");
     }
 
     [Test]

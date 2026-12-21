@@ -66,6 +66,7 @@ public class MedicalContainer : MonoBehaviour
     public void InitializeStock(IEnumerable<MedicalItemData> items)
     {
         availableItems = new List<MedicalItemData>(items);
+        RaiseContentsChanged();
     }
 
     protected virtual void Awake()

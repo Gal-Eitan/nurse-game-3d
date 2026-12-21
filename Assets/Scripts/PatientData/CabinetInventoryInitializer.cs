@@ -2,35 +2,24 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Works out a level's fixed cabinet stock once, at level start, and puts it in the cabinets.
-/// The stock is every medication that treats any symptom any of the level's patients may present
-/// (including patients who never get a bed), plus the configured distractors, without duplicates.
-/// It never changes during the level: nothing here listens to patient events.
+/// Works out a level's cabinet stock at level start and puts it in the cabinets. The stock is exactly the
+/// medications that treat a symptom one of the level's admitted patients may present, without duplicates:
+/// nothing that treats no one is stocked. Treatments, deaths and expiries never change it; only a patient
+/// admitted later adds the medications they need (PatientRoster).
 /// Medical carts are storage, not supply, and are never touched.
 /// </summary>
 public static class CabinetInventoryInitializer
 {
-    /// <summary>Required medications for every possible symptom, then the distractors; each once.</summary>
-    public static List<MedicalItemData> BuildInventory(
-        TreatmentRegistry registry,
-        IEnumerable<PatientProfile> eligiblePatients,
-        IEnumerable<MedicalItemData> baselineDistractors)
-    {
-        List<MedicalItemData> inventory = registry != null
-            ? registry.GetRequiredMedications(eligiblePatients)
-            : new List<MedicalItemData>();
+    /// <summary>Every medication that treats any possible symptom of these patients, each once.</summary>
+    public static List<MedicalItemData> BuildInventory(TreatmentRegistry registry, IEnumerable<PatientProfile> patients) =>
+        registry != null ? registry.GetRequiredMedications(patients) : new List<MedicalItemData>();
 
-        if (baselineDistractors != null)
-        {
-            foreach (MedicalItemData distractor in baselineDistractors)
-            {
-                if (distractor != null && !inventory.Contains(distractor))
-                    inventory.Add(distractor);
-            }
-        }
-
-        return inventory;
-    }
+    /// <summary>What each cabinet lists in the scene, before any stocking. Carts are skipped.</summary>
+    public static Dictionary<MedicalContainer, List<MedicalItemData>> AuthoredLayout(IEnumerable<MedicalContainer> containers) =>
+        containers
+            .Where(c => c != null && c is not MedicalCart)
+            .Distinct()
+            .ToDictionary(c => c, c => c.AvailableItems.Where(i => i != null).ToList());
 
     /// <summary>
     /// Stocks the cabinets with exactly the inventory (see Plan) and returns what each cabinet got.
@@ -38,12 +27,22 @@ public static class CabinetInventoryInitializer
     public static Dictionary<MedicalContainer, List<MedicalItemData>> Populate(
         IEnumerable<MedicalContainer> containers,
         IReadOnlyList<MedicalItemData> inventory,
+        MedicalContainer defaultCabinet = null) =>
+        Populate(AuthoredLayout(containers), inventory, defaultCabinet);
+
+    /// <summary>Same, from a layout recorded earlier (so a restock still follows the scene's cabinet roles).</summary>
+    public static Dictionary<MedicalContainer, List<MedicalItemData>> Populate(
+        IReadOnlyDictionary<MedicalContainer, List<MedicalItemData>> authored,
+        IReadOnlyList<MedicalItemData> inventory,
         MedicalContainer defaultCabinet = null)
     {
-        Dictionary<MedicalContainer, List<MedicalItemData>> stock = Plan(containers, inventory, defaultCabinet);
+        Dictionary<MedicalContainer, List<MedicalItemData>> stock = Plan(authored, inventory, defaultCabinet);
 
         foreach (KeyValuePair<MedicalContainer, List<MedicalItemData>> pair in stock)
-            pair.Key.InitializeStock(pair.Value);
+        {
+            if (pair.Key != null)
+                pair.Key.InitializeStock(pair.Value);
+        }
 
         return stock;
     }
@@ -57,21 +56,28 @@ public static class CabinetInventoryInitializer
     public static Dictionary<MedicalContainer, List<MedicalItemData>> Plan(
         IEnumerable<MedicalContainer> containers,
         IReadOnlyList<MedicalItemData> inventory,
+        MedicalContainer defaultCabinet = null) =>
+        Plan(AuthoredLayout(containers), inventory, defaultCabinet);
+
+    public static Dictionary<MedicalContainer, List<MedicalItemData>> Plan(
+        IReadOnlyDictionary<MedicalContainer, List<MedicalItemData>> authored,
+        IReadOnlyList<MedicalItemData> inventory,
         MedicalContainer defaultCabinet = null)
     {
-        List<MedicalContainer> cabinets = containers
-            .Where(c => c != null && c is not MedicalCart)
-            .ToList();
-
         var stock = new Dictionary<MedicalContainer, List<MedicalItemData>>();
-        if (cabinets.Count == 0 || inventory == null)
+        if (authored == null || authored.Count == 0 || inventory == null)
             return stock;
 
         var placed = new HashSet<MedicalItemData>();
-        foreach (MedicalContainer cabinet in cabinets)
+        MedicalContainer first = null;
+        foreach (KeyValuePair<MedicalContainer, List<MedicalItemData>> cabinet in authored)
         {
+            if (cabinet.Key == null || cabinet.Key is MedicalCart)
+                continue;
+
+            first ??= cabinet.Key;
             var items = new List<MedicalItemData>();
-            foreach (MedicalItemData item in cabinet.AvailableItems)
+            foreach (MedicalItemData item in cabinet.Value)
             {
                 if (item != null && inventory.Contains(item) && !items.Contains(item))
                 {
@@ -80,10 +86,13 @@ public static class CabinetInventoryInitializer
                 }
             }
 
-            stock.Add(cabinet, items);
+            stock.Add(cabinet.Key, items);
         }
 
-        MedicalContainer fallback = defaultCabinet != null && stock.ContainsKey(defaultCabinet) ? defaultCabinet : cabinets[0];
+        if (first == null)
+            return stock;
+
+        MedicalContainer fallback = defaultCabinet != null && stock.ContainsKey(defaultCabinet) ? defaultCabinet : first;
         foreach (MedicalItemData item in inventory)
         {
             if (item != null && !placed.Contains(item))
