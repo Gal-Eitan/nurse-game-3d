@@ -1,5 +1,10 @@
 [
   {
+    "playerId": "1pNzKPgODLjSyn4bmMULaxBUR5Mi",
+    "playerName": "shacharts",
+    "files": []
+  },
+  {
     "playerId": "7tk0oSrPheEKczaRjfgEPKRJqgNw",
     "playerName": "shlomielkin",
     "files": [
@@ -59,6 +64,133 @@
         "savedAtUtc": "2026-12-20T19:31:49.8760000Z"
       }
     ]
+  },
+  {
+    "playerId": "ARH6ub8HTPoTtvimgDFXFewOlI10",
+    "playerName": "8ball",
+    "files": [
+      {
+        "fileName": "Hard_20261221_193552.json",
+        "shiftResult": {
+          "LevelScene": "Hard",
+          "LevelTitle": "Hard",
+          "Outcome": "Failed",
+          "Reason": "FellAsleep",
+          "PatientsTreated": 4,
+          "RequestsExpired": 2,
+          "WrongTreatments": 1,
+          "FinalShiftPenalty": 30.0,
+          "FinalHunger": 44.7890778,
+          "FinalWakefulness": 0.0,
+          "SecondsRemaining": 320.11084
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 0,
+          "TimesWakefulnessRefilled": 0,
+          "TimeWentToCloset": 8
+        },
+        "savedAtUtc": "2026-12-21T19:35:52.9040000Z"
+      },
+      {
+        "fileName": "Hard_20261221_194026.json",
+        "shiftResult": {
+          "LevelScene": "Hard",
+          "LevelTitle": "Hard",
+          "Outcome": "Failed",
+          "Reason": "Dismissed",
+          "PatientsTreated": 11,
+          "RequestsExpired": 6,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 100.0,
+          "FinalHunger": 46.2367668,
+          "FinalWakefulness": 34.346756,
+          "SecondsRemaining": 154.537766
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 7,
+          "TimesWakefulnessRefilled": 10,
+          "TimeWentToCloset": 21
+        },
+        "savedAtUtc": "2026-12-21T19:40:26.1430000Z"
+      },
+      {
+        "fileName": "Medium_20261221_191553.json",
+        "shiftResult": {
+          "LevelScene": "Medium",
+          "LevelTitle": "Medium",
+          "Outcome": "Failed",
+          "Reason": "FellAsleep",
+          "PatientsTreated": 12,
+          "RequestsExpired": 3,
+          "WrongTreatments": 1,
+          "FinalShiftPenalty": 36.0,
+          "FinalHunger": 36.30537,
+          "FinalWakefulness": 0.0,
+          "SecondsRemaining": 85.23557
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 7,
+          "TimesWakefulnessRefilled": 9,
+          "TimeWentToCloset": 16
+        },
+        "savedAtUtc": "2026-12-21T19:15:53.5040000Z"
+      },
+      {
+        "fileName": "Medium_20261221_193405.json",
+        "shiftResult": {
+          "LevelScene": "Medium",
+          "LevelTitle": "Medium",
+          "Outcome": "Completed",
+          "Reason": "ShiftTimeUp",
+          "PatientsTreated": 19,
+          "RequestsExpired": 1,
+          "WrongTreatments": 2,
+          "FinalShiftPenalty": 12.0,
+          "FinalHunger": 48.0057449,
+          "FinalWakefulness": 19.4598255,
+          "SecondsRemaining": 0.0
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 11,
+          "TimesWakefulnessRefilled": 15,
+          "TimeWentToCloset": 27
+        },
+        "savedAtUtc": "2026-12-21T19:34:05.8180000Z"
+      }
+    ]
+  },
+  {
+    "playerId": "EB953t8alf373b08sSlGqzAN7Dol",
+    "playerName": "testunitylocal",
+    "files": [
+      {
+        "fileName": "Tutorial_20261221_200734.json",
+        "shiftResult": {
+          "LevelScene": "Tutorial",
+          "LevelTitle": "Tutorial",
+          "Outcome": "Completed",
+          "Reason": "ShiftTimeUp",
+          "PatientsTreated": 14,
+          "RequestsExpired": 0,
+          "WrongTreatments": 1,
+          "FinalShiftPenalty": 0.0,
+          "FinalHunger": 80.0598145,
+          "FinalWakefulness": 59.99492,
+          "SecondsRemaining": 0.0
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 10,
+          "TimesWakefulnessRefilled": 14,
+          "TimeWentToCloset": 15
+        },
+        "savedAtUtc": "2026-12-21T20:07:34.0539252Z"
+      }
+    ]
+  },
+  {
+    "playerId": "KalQQyJlM7aqJQOwXYpz8NeI9FwZ",
+    "playerName": "gal2",
+    "files": []
   },
   {
     "playerId": "LyeD0PuW5dmiX2UdspSQlTYkoCmJ",
@@ -140,6 +272,166 @@
           "TimeWentToCloset": 2
         },
         "savedAtUtc": "2026-12-20T13:45:31.9340056Z"
+      },
+      {
+        "fileName": "Easy_20261221_152730.json",
+        "shiftResult": {
+          "LevelScene": "Easy",
+          "LevelTitle": "Easy",
+          "Outcome": "Failed",
+          "Reason": "FellAsleep",
+          "PatientsTreated": 0,
+          "RequestsExpired": 0,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 0.0,
+          "FinalHunger": 100.0,
+          "FinalWakefulness": 0.0,
+          "SecondsRemaining": 199.997055
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 0,
+          "TimesWakefulnessRefilled": 0,
+          "TimeWentToCloset": 0
+        },
+        "savedAtUtc": "2026-12-21T15:27:30.4146475Z"
+      },
+      {
+        "fileName": "Easy_20261221_153717.json",
+        "shiftResult": {
+          "LevelScene": "Easy",
+          "LevelTitle": "Easy",
+          "Outcome": "Failed",
+          "Reason": "FellAsleep",
+          "PatientsTreated": 0,
+          "RequestsExpired": 3,
+          "WrongTreatments": 1,
+          "FinalShiftPenalty": 40.0,
+          "FinalHunger": 59.3563652,
+          "FinalWakefulness": 0.0,
+          "SecondsRemaining": 119.990372
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 0,
+          "TimesWakefulnessRefilled": 4,
+          "TimeWentToCloset": 1
+        },
+        "savedAtUtc": "2026-12-21T15:37:17.0000561Z"
+      }
+    ]
+  },
+  {
+    "playerId": "jfwYxPHF6COKzhh7KH3cPi1rZ3oo",
+    "playerName": "swoosh",
+    "files": [
+      {
+        "fileName": "Easy_20261221_164535.json",
+        "shiftResult": {
+          "LevelScene": "Easy",
+          "LevelTitle": "Easy",
+          "Outcome": "Completed",
+          "Reason": "ShiftTimeUp",
+          "PatientsTreated": 15,
+          "RequestsExpired": 0,
+          "WrongTreatments": 2,
+          "FinalShiftPenalty": 0.0,
+          "FinalHunger": 85.83056,
+          "FinalWakefulness": 80.93816,
+          "SecondsRemaining": 0.0
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 16,
+          "TimesWakefulnessRefilled": 16,
+          "TimeWentToCloset": 19
+        },
+        "savedAtUtc": "2026-12-21T16:45:35.4270000Z"
+      },
+      {
+        "fileName": "Hard_20261221_170040.json",
+        "shiftResult": {
+          "LevelScene": "Hard",
+          "LevelTitle": "Hard",
+          "Outcome": "Failed",
+          "Reason": "Dismissed",
+          "PatientsTreated": 3,
+          "RequestsExpired": 6,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 100.0,
+          "FinalHunger": 55.696125,
+          "FinalWakefulness": 8.57004452,
+          "SecondsRemaining": 248.578308
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 4,
+          "TimesWakefulnessRefilled": 4,
+          "TimeWentToCloset": 19
+        },
+        "savedAtUtc": "2026-12-21T17:00:40.6300000Z"
+      },
+      {
+        "fileName": "Hard_20261221_170747.json",
+        "shiftResult": {
+          "LevelScene": "Hard",
+          "LevelTitle": "Hard",
+          "Outcome": "Completed",
+          "Reason": "ShiftTimeUp",
+          "PatientsTreated": 33,
+          "RequestsExpired": 0,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 0.0,
+          "FinalHunger": 100.0,
+          "FinalWakefulness": 99.58798,
+          "SecondsRemaining": 0.0
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 25,
+          "TimesWakefulnessRefilled": 24,
+          "TimeWentToCloset": 39
+        },
+        "savedAtUtc": "2026-12-21T17:07:47.2090000Z"
+      },
+      {
+        "fileName": "Medium_20261221_165739.json",
+        "shiftResult": {
+          "LevelScene": "Medium",
+          "LevelTitle": "Medium",
+          "Outcome": "Completed",
+          "Reason": "ShiftTimeUp",
+          "PatientsTreated": 19,
+          "RequestsExpired": 2,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 24.0,
+          "FinalHunger": 91.89102,
+          "FinalWakefulness": 90.91646,
+          "SecondsRemaining": 0.0
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 17,
+          "TimesWakefulnessRefilled": 20,
+          "TimeWentToCloset": 45
+        },
+        "savedAtUtc": "2026-12-21T16:57:39.0330000Z"
+      },
+      {
+        "fileName": "Tutorial_20261221_164027.json",
+        "shiftResult": {
+          "LevelScene": "Tutorial",
+          "LevelTitle": "Tutorial",
+          "Outcome": "Completed",
+          "Reason": "ShiftTimeUp",
+          "PatientsTreated": 19,
+          "RequestsExpired": 0,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 0.0,
+          "FinalHunger": 76.70657,
+          "FinalWakefulness": 74.3761444,
+          "SecondsRemaining": 0.0
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 16,
+          "TimesWakefulnessRefilled": 17,
+          "TimeWentToCloset": 19
+        },
+        "savedAtUtc": "2026-12-21T16:40:27.8670000Z"
       }
     ]
   }
