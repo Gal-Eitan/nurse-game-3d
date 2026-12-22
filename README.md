@@ -1,6 +1,6 @@
 # Last Shift (nurse-game-3d)
 
-## itch.io: https://gal-eitan.itch.io/last-shift
+## itch.io: [https://gal-eitan.itch.io/last-shift](https://gal-eitan.itch.io/the-last-shift)
 
 **Last Shift** is a first-person Unity game about a night-shift nurse. Patients develop symptoms. The nurse reads what each medical item treats, fetches the right one from the supply closets and delivers it before the request runs out. All the while the nurse has to keep hunger and wakefulness up at the vending machines. Survive the shift to win. You lose if a bar empties or the Shift Penalty from missed requests reaches 100%.
 
