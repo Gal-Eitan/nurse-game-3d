@@ -29,7 +29,9 @@ public class ShiftResult
     public float FinalShiftPenalty;   // 0-100, as shown on the HUD
     public float FinalHunger;
     public float FinalWakefulness;
-    public float SecondsRemaining;   
+    public float SecondsRemaining;
+    /// <summary>Who ran out of hunger or wakefulness in co-op ("Player 2", "You (Player 1)"); null in single-player.</summary>
+    public string FailedBy;
 }
 
 [System.Serializable]

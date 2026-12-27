@@ -16,7 +16,9 @@ public enum TreatmentOutcome
     /// <summary>Wrong medication; the patient survived and still has the same symptom.</summary>
     WrongSurvived,
     /// <summary>Wrong medication; the patient died.</summary>
-    Died
+    Died,
+    /// <summary>The item was handed to whoever simulates this patient (PatientTreatmentReceiver.Relay); the result comes later.</summary>
+    Relayed
 }
 
 /// <summary>
@@ -248,6 +250,17 @@ public class BasePatient : MonoBehaviour
     /// <summary>Advances request deadline and the time until the next request.</summary>
     internal void Tick(float deltaTime)
     {
+        if (IsMirror)
+        {
+            // Another game instance owns this patient: count down for display only, never expire or request.
+            if (HasActiveRequest && HasDeadline)
+            {
+                RemainingTime = Mathf.Max(0f, RemainingTime - deltaTime);
+                UpdateUrgency();
+            }
+            return;
+        }
+
         if (HasActiveRequest)
         {
             if (!HasDeadline)
@@ -400,6 +413,10 @@ public class BasePatient : MonoBehaviour
             Inspected?.Invoke(this);
             return TreatmentOutcome.Inspected;
         }
+
+        // A mirror only shows the patient; deliveries go to its owner (PatientTreatmentReceiver.Relay).
+        if (IsMirror)
+            return TreatmentOutcome.NoRequest;
 
         if (CanBeTreatedBy(deliveredItem))
         {
@@ -566,5 +583,107 @@ public class BasePatient : MonoBehaviour
     public void DisableAutomaticRequests()
     {
         automaticRequestsEnabled = false;
+    }
+
+    // ---------------------------------------------------------------- mirror (state owned elsewhere)
+
+    /// <summary>
+    /// True while another game instance simulates this patient (e.g. the other player in co-op). A mirror
+    /// makes no requests, never expires one and applies no penalties; its state comes from MirrorRequest,
+    /// MirrorRequestEnded and MirrorRejected, which raise the usual events so the HUD keeps working.
+    /// </summary>
+    public bool IsMirror { get; private set; }
+
+    /// <summary>Turns mirroring on or off. Turning it on drops any request this copy made on its own.</summary>
+    public void SetMirror(bool mirror)
+    {
+        if (mirror && !IsMirror && HasActiveRequest)
+        {
+            CurrentSymptom = null;
+            CurrentSeverity = 0;
+            RemainingTime = 0f;
+            RequestResolved?.Invoke(this);
+        }
+
+        IsMirror = mirror;
+    }
+
+    /// <summary>One of this patient's possible symptoms by SymptomData.Id (ignoring case), or null.</summary>
+    public SymptomData FindPossibleSymptom(string symptomId)
+    {
+        if (string.IsNullOrEmpty(symptomId))
+            return null;
+
+        foreach (WeightedItem<SymptomData> entry in possibleSymptoms)
+            if (entry != null && entry.item != null &&
+                string.Equals(entry.item.Id, symptomId, StringComparison.OrdinalIgnoreCase))
+                return entry.item;
+        return null;
+    }
+
+    /// <summary>Mirror: shows this request (starting it if it isn't the current one) with this much time left.</summary>
+    public void MirrorRequest(SymptomData symptom, float remainingTime)
+    {
+        if (!IsMirror || symptom == null || IsDeceased)
+            return;
+
+        if (!HasActiveRequest || CurrentSymptom != symptom)
+        {
+            if (HasActiveRequest)
+                MirrorRequestEnded(RequestEndReason.Removed);
+            CreateRequest(symptom, true);
+        }
+
+        RemainingTime = Mathf.Clamp(remainingTime, 0f, CurrentRequestDuration);
+        UpdateUrgency();
+    }
+
+    /// <summary>Mirror: the owner's request ended (treated, expired or the patient died). No penalties here.</summary>
+    public void MirrorRequestEnded(RequestEndReason reason)
+    {
+        if (!IsMirror)
+            return;
+
+        if (reason == RequestEndReason.Died)
+        {
+            if (IsDeceased)
+                return;
+            IsDeceased = true;
+            CurrentSymptom = null;
+            CurrentSeverity = 0;
+            RemainingTime = 0f;
+            Died?.Invoke(this);
+            return;
+        }
+
+        if (!HasActiveRequest)
+            return;
+
+        CurrentSymptom = null;
+        CurrentSeverity = 0;
+        RemainingTime = 0f;
+
+        if (reason == RequestEndReason.Expired)
+        {
+            onRequestExpired?.Invoke();
+            RequestExpired?.Invoke(this);
+        }
+        else
+        {
+            if (reason == RequestEndReason.Treated)
+                onRequestFulfilled?.Invoke();
+            RequestResolved?.Invoke(this);
+        }
+    }
+
+    /// <summary>Mirror: the owner rejected a delivered item; survived means the same symptom stays.</summary>
+    public void MirrorRejected(ItemData item, bool survived)
+    {
+        if (!IsMirror || item == null)
+            return;
+
+        TreatmentRejected?.Invoke(this, item);
+        if (survived)
+            WrongTreatmentSurvived?.Invoke(this, item);
     }
 }

@@ -208,6 +208,19 @@ public class PlayerStats : MonoBehaviour
         Restore(Stat.DistanceFromDismissal, amount);
     }
 
+    /// <summary>
+    /// Sets the shared dismissal value (100 = no Shift Penalty) to follow another game instance in co-op.
+    /// Raises StatChanged like any change, but no PenaltyApplied (the penalty was applied over there).
+    /// </summary>
+    public void SyncDistanceFromDismissal(float value)
+    {
+        if (gameOverTriggered)
+            return;
+
+        ChangeStat(Stat.DistanceFromDismissal, Mathf.Clamp(value, 0f, MaxValue) - GetValue(Stat.DistanceFromDismissal));
+        CheckGameOver();
+    }
+
     private void ChangeStat(Stat stat, float delta)
     {
         int i = (int)stat;

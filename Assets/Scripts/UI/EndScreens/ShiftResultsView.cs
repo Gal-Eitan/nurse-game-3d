@@ -33,11 +33,12 @@ public class ShiftResultsView : MonoBehaviour
     {
         if (r == null) return "";
 
+        string who = string.IsNullOrEmpty(r.FailedBy) ? "You" : r.FailedBy;
         switch (r.Reason)
         {
             case ShiftEndReason.Dismissed: return "Too many patients waited too long. You've been dismissed.";
-            case ShiftEndReason.TooHungry: return "You ran out of energy. Remember to eat between patients.";
-            case ShiftEndReason.FellAsleep: return "You fell asleep on the job. Coffee keeps you going.";
+            case ShiftEndReason.TooHungry: return who + " ran out of energy. Remember to eat between patients.";
+            case ShiftEndReason.FellAsleep: return who + " fell asleep on the job. Coffee keeps you going.";
             default: return "You made it to the end of the night. Well done.";
         }
     }

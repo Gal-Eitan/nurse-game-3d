@@ -103,6 +103,17 @@ public class ShiftTimer : MonoBehaviour
         Debug.Log("Shift timer started!");
     }
 
+    /// <summary>Sets the real-world seconds left (e.g. to follow another game instance's clock). Never ends the shift.</summary>
+    public void SyncRemainingSeconds(float seconds)
+    {
+        if (!isInitialized)
+            return;
+
+        remainingMinutes = Mathf.Clamp(seconds * timeScale, 0.0001f, totalMinutes);
+        UpdateTimerDisplay();
+        RaiseSecondTick();
+    }
+
     public void PauseTimer()
     {
         isRunning = false;

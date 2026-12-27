@@ -83,9 +83,24 @@ public class ShiftOutcomeController : MonoBehaviour
 
 
 
-    private void OnShiftTimeUp() => End(ShiftOutcome.Completed, ShiftEndReason.ShiftTimeUp);
+    /// <summary>
+    /// When set, the shift timer and game-over signals go here instead of ending the shift directly, so a
+    /// co-op session can decide for both players and then call End on each of them.
+    /// </summary>
+    public Action<ShiftOutcome, ShiftEndReason> EndOverride { get; set; }
 
-    private void OnGameOver() => End(ShiftOutcome.Failed, FailureReason());
+    /// <summary>Set before End in co-op: who ran out of hunger or wakefulness (shown on the game over screen).</summary>
+    public string FailedBy { get; set; }
+
+    private void OnShiftTimeUp() => RequestEnd(ShiftOutcome.Completed, ShiftEndReason.ShiftTimeUp);
+
+    private void OnGameOver() => RequestEnd(ShiftOutcome.Failed, FailureReason());
+
+    private void RequestEnd(ShiftOutcome outcome, ShiftEndReason reason)
+    {
+        if (EndOverride != null) EndOverride(outcome, reason);
+        else End(outcome, reason);
+    }
 
     private ShiftEndReason FailureReason()
     {
@@ -119,10 +134,11 @@ public class ShiftOutcomeController : MonoBehaviour
             FinalHunger = playerStats != null ? playerStats.GetValue(PlayerStats.Stat.Energy) : 0f,
             FinalWakefulness = playerStats != null ? playerStats.GetValue(PlayerStats.Stat.Wakefulness) : 0f,
             SecondsRemaining = shiftTimer != null ? shiftTimer.RemainingSeconds : 0f,
+            FailedBy = FailedBy,
         };
 
         ShiftSession.Finish(Result);
-        UnityCloudManager.SaveLevelResultToCloud(ShiftSession.LastResult,ShiftSession.nonNPCInteractions);
+        UnityCloudManager.SaveLevelResultToCloud(ShiftSession.LastResult, ShiftSession.nonNPCInteractions);
         StartCoroutine(LoadEndScreen(outcome == ShiftOutcome.Completed ? victoryScene : gameOverScene));
     }
 

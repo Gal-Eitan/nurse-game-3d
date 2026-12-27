@@ -1,0 +1,23 @@
+{
+    "name": "LastShift.Multiplayer.Editor",
+    "rootNamespace": "",
+    "references": [
+        "LastShift.Gameplay",
+        "LastShift.Multiplayer",
+        "LastShift.Editor",
+        "Fusion.Unity",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -18,6 +18,9 @@ public class PatientTreatmentReceiver : MonoBehaviour
 
     private BasePatient patient;
 
+    /// <summary>When set, delivered items go here instead of to this copy of the patient (co-op mirrors).</summary>
+    public IDeliveryRelay Relay { get; set; }
+
     private void Awake()
     {
         patient = GetComponent<BasePatient>();
@@ -65,6 +68,15 @@ public class PatientTreatmentReceiver : MonoBehaviour
     public TreatmentOutcome Receive(NurseItemCarrier carrier)
     {
         ItemData offered = carrier != null ? carrier.HeldItem : null;
+
+        // Someone else simulates this patient: hand the item over; the outcome arrives through the relay.
+        if (offered != null && Relay != null && patient.HasActiveRequest && !patient.IsDeceased)
+        {
+            carrier.TakeHeldItem();
+            Relay.Relay(patient, offered);
+            return TreatmentOutcome.Relayed;
+        }
+
         TreatmentOutcome outcome = patient.Deliver(offered);
 
         if (offered != null && outcome != TreatmentOutcome.NoRequest)
