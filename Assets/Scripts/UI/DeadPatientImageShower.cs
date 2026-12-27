@@ -28,7 +28,7 @@ public class DeadPatientImageShower : MonoBehaviour
 
     private void OnPatientDied(BasePatient patient)
     {
-        
+
         ShowAnimation();
     }
 
@@ -37,9 +37,9 @@ public class DeadPatientImageShower : MonoBehaviour
         Debug.Log("ShowAnimation");
 
         if (!showAnimationOnDeath)
-            {
-                return;
-            }
+        {
+            return;
+        }
         Debug.Log("starting to show");
         timer = displayDuration;
 
@@ -64,7 +64,7 @@ public class DeadPatientImageShower : MonoBehaviour
 
     private void opacityFromLogarithmicFunction(float timer, float displayDuration)
     {
-        
+
 
         float elapsedProgress = 1f - Mathf.Clamp01(timer / Mathf.Max(displayDuration, 0.0001f));
 

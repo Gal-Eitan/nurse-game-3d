@@ -122,7 +122,7 @@ public class ShiftOutcomeController : MonoBehaviour
         };
 
         ShiftSession.Finish(Result);
-        UnityCloudManager.SaveLevelResultToCloud(ShiftSession.LastResult,ShiftSession.nonNPCInteractions);
+        UnityCloudManager.SaveLevelResultToCloud(ShiftSession.LastResult, ShiftSession.nonNPCInteractions);
         StartCoroutine(LoadEndScreen(outcome == ShiftOutcome.Completed ? victoryScene : gameOverScene));
     }
 

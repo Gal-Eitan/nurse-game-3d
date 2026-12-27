@@ -63,7 +63,7 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
-     public void OpenSettings()
+    public void OpenSettings()
     {
         SelectPanel("Settings");
     }
@@ -136,7 +136,7 @@ public class MainMenuManager : MonoBehaviour
         );
     }
 
-   
+
 
     // ---------------------------------------------------------------- level data
 

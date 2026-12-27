@@ -29,15 +29,15 @@ public class ShiftResult
     public float FinalShiftPenalty;   // 0-100, as shown on the HUD
     public float FinalHunger;
     public float FinalWakefulness;
-    public float SecondsRemaining;   
+    public float SecondsRemaining;
 }
 
 [System.Serializable]
 public class NonNPCInteractionCounter
 {
-    public int TimesEnergyRefilled=0;
-    public int TimesWakefulnessRefilled=0;
-    public int TimeWentToCloset=0;
+    public int TimesEnergyRefilled = 0;
+    public int TimesWakefulnessRefilled = 0;
+    public int TimeWentToCloset = 0;
 
     public NonNPCInteractionCounter()
     {

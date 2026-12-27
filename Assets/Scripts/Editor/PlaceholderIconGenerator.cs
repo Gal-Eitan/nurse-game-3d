@@ -32,7 +32,8 @@ public static class PlaceholderIconGenerator
     private static readonly Dictionary<string, string[]> Icons = new()
     {
         {
-            "Icon_Water", new[]
+            "Icon_Water",
+            new[]
             {
                 "................",
                 "......oooo......",
@@ -53,7 +54,8 @@ public static class PlaceholderIconGenerator
             }
         },
         {
-            "Icon_Disinfectant", new[]
+            "Icon_Disinfectant",
+            new[]
             {
                 "................",
                 ".....oooooo.....",
@@ -74,7 +76,8 @@ public static class PlaceholderIconGenerator
             }
         },
         {
-            "Icon_Ointment", new[]
+            "Icon_Ointment",
+            new[]
             {
                 "................",
                 "................",
@@ -95,7 +98,8 @@ public static class PlaceholderIconGenerator
             }
         },
         {
-            "Icon_Antihistamine", new[]
+            "Icon_Antihistamine",
+            new[]
             {
                 "................",
                 "................",
