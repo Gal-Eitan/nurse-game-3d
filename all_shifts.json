@@ -91,7 +91,53 @@
   {
     "playerId": "8CfwiVNmw6kR46CEPtIhrJDtV5oL",
     "playerName": "hisfatherpureevil",
-    "files": []
+    "files": [
+      {
+        "fileName": "MediumCoop_20261226_172116.json",
+        "shiftResult": {
+          "LevelScene": "MediumCoop",
+          "LevelTitle": "MediumCoop",
+          "Outcome": "Failed",
+          "Reason": "FellAsleep",
+          "PatientsTreated": 2,
+          "RequestsExpired": 1,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 12.0,
+          "FinalHunger": 91.99669,
+          "FinalWakefulness": 56.060463,
+          "SecondsRemaining": 259.850922
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 3,
+          "TimesWakefulnessRefilled": 3,
+          "TimeWentToCloset": 2
+        },
+        "savedAtUtc": "2026-12-26T17:21:16.9508257Z"
+      },
+      {
+        "fileName": "MediumCoop_20261226_173212.json",
+        "shiftResult": {
+          "LevelScene": "MediumCoop",
+          "LevelTitle": "MediumCoop",
+          "Outcome": "Failed",
+          "Reason": "FellAsleep",
+          "PatientsTreated": 2,
+          "RequestsExpired": 0,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 0.0,
+          "FinalHunger": 59.9134064,
+          "FinalWakefulness": 73.42161,
+          "SecondsRemaining": 259.955963,
+          "FailedBy": "Player 1"
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 2,
+          "TimesWakefulnessRefilled": 4,
+          "TimeWentToCloset": 4
+        },
+        "savedAtUtc": "2026-12-26T17:32:12.3260167Z"
+      }
+    ]
   },
   {
     "playerId": "9c3j9hsnELVzA6Xv4ELMNyUBkJMY",
