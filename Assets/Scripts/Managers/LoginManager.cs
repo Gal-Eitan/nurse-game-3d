@@ -23,20 +23,20 @@ public class LoginManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI errorLabel;
 
     [SerializeField] private GameObject MainMenuManagerObject; // Reference to the MainMenuManager GameObject
-    
-    
+
+
     private async void Start()
     {
-        
+
         await UnityServices.InitializeAsync();
         Debug.Log("Unity Services Ready");
     }
 
     public async void OnSignUpButtonClicked()
     {
-        if (await SignUpAsync()==RequestStatus.Success)
+        if (await SignUpAsync() == RequestStatus.Success)
         {
-            
+
             MainMenuManager mainMenuManager = MainMenuManagerObject.GetComponent<MainMenuManager>();
             if (mainMenuManager != null)
             {
@@ -49,7 +49,7 @@ public class LoginManager : MonoBehaviour
         }
     }
 
-    
+
     public async Task<RequestStatus> SignUpAsync()
     {
         try
@@ -96,9 +96,9 @@ public class LoginManager : MonoBehaviour
 
     public async void OnSignInButtonClicked()
     {
-        if (await SignInAsync()==RequestStatus.Success)
+        if (await SignInAsync() == RequestStatus.Success)
         {
-            
+
             MainMenuManager mainMenuManager = MainMenuManagerObject.GetComponent<MainMenuManager>();
             if (mainMenuManager != null)
             {
@@ -111,7 +111,7 @@ public class LoginManager : MonoBehaviour
         }
     }
 
-    
+
     public async Task<RequestStatus> SignInAsync()
     {
         try
@@ -120,7 +120,7 @@ public class LoginManager : MonoBehaviour
         }
         catch (AuthenticationException ex)
         {
-            
+
             Debug.LogError($"wrong username or password: {ex.Message}");
             errorLabel.text = "wrong username or password";
             return RequestStatus.WrongPassword;

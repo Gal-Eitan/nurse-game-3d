@@ -15,11 +15,11 @@
 
 namespace Photon.Realtime
 {
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
     using Debug = UnityEngine.Debug;
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
 
     /// <summary>
@@ -106,7 +106,7 @@ namespace Photon.Realtime
             get { return string.IsNullOrEmpty(this.Name); }
         }
 
-        
+
         /// <summary>
         /// Creates a new TypedLobby instance, initialized to the given values.
         /// </summary>

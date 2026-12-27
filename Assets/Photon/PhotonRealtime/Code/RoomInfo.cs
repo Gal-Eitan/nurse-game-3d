@@ -19,9 +19,9 @@ namespace Photon.Realtime
     using System.Collections;
     using Photon.Client;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
 
     /// <summary>
@@ -183,7 +183,7 @@ namespace Photon.Realtime
         /// <returns>Summary of this RoomInfo instance.</returns>
         public override string ToString()
         {
-            return string.Format("Room: '{0}' {1},{2} {4}/{3} players.{5}", this.name, this.isVisible ? "visible" : "hidden", this.isOpen ? "open" : "closed", this.maxPlayers, this.PlayerCount, this.RemovedFromList ? " removed!":"");
+            return string.Format("Room: '{0}' {1},{2} {4}/{3} players.{5}", this.name, this.isVisible ? "visible" : "hidden", this.isOpen ? "open" : "closed", this.maxPlayers, this.PlayerCount, this.RemovedFromList ? " removed!" : "");
         }
 
         /// <summary>Returns most interesting room values as string, including custom properties.</summary>

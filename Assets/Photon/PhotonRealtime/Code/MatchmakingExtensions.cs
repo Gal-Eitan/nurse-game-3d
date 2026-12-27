@@ -12,9 +12,9 @@ namespace Photon.Realtime
     using Photon.Client;
     using System;
     using System.Collections;
-    #if UNITY_WEBGL
+#if UNITY_WEBGL
     using System.Diagnostics;
-    #endif
+#endif
     using System.Threading.Tasks;
 
     /// <summary>
@@ -211,7 +211,8 @@ namespace Photon.Realtime
                 }
 
                 // We expect the connection to either be offline or connected to Master or Lobby
-                if (client.IsConnected && !(client.State == ClientState.ConnectedToMasterServer || client.State == ClientState.JoinedLobby)) {
+                if (client.IsConnected && !(client.State == ClientState.ConnectedToMasterServer || client.State == ClientState.JoinedLobby))
+                {
                     // Wait for disconnect
                     await client.DisconnectAsync(asyncConfig);
                 }
@@ -236,9 +237,9 @@ namespace Photon.Realtime
                 }
 
 
-                #if UNITY_WEBGL
+#if UNITY_WEBGL
                 var sw = new Stopwatch();
-                #endif
+#endif
 
                 var canRejoin = arguments.CanRejoin;
                 var joinIterations = 0;
@@ -259,16 +260,16 @@ namespace Photon.Realtime
                         {
                             // This will happen when the client created a new connection and the corresponding actor is still marked active in the room (10 second timeout).
                             // TODO: do we get same actor (playerTTL > 0)
-                            #if UNITY_WEBGL
+#if UNITY_WEBGL
                             sw.Restart();
                             while (cancelToken.IsCancellationRequested == false && sw.ElapsedMilliseconds < 1000)
                             {
                                 // Task.Delay() requires threading which is not supported on WebGL. Using this yield seems to be the simplest workaround.
                                 await Task.Yield();
                             }
-                            #else
+#else
                             await Task.Delay(1000, cancelToken);
-                            #endif
+#endif
                         }
                         else if (result.Value == ErrorCode.JoinFailedWithRejoinerNotFound)
                         {
@@ -627,7 +628,8 @@ namespace Photon.Realtime
         /// Set is called from the matchmaking when the connection has been successful.
         /// </summary>
         /// <param name="client">Photon client object.</param>
-        public virtual void Set(RealtimeClient client) {
+        public virtual void Set(RealtimeClient client)
+        {
             Set(client, TimeSpan.FromSeconds(DefaultTimeout));
         }
 

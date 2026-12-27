@@ -12,8 +12,8 @@ namespace Hospital3D.EditorTools
     [InitializeOnLoad]
     public static class HospitalBuilder
     {
-        struct P  { public string model, group, name; public float x, z, rot, sx, sy, sz; }
-        struct B  { public string group, name, mat; public float x, y, z, w, h, d; public bool cyl; }
+        struct P { public string model, group, name; public float x, z, rot, sx, sy, sz; }
+        struct B { public string group, name, mat; public float x, y, z, w, h, d; public bool cyl; }
         struct Fl { public string name, mat; public float x0, z0, x1, z1; }
 
         const string Root = "Assets/Hospital3D";

@@ -16,11 +16,11 @@ namespace Photon.Realtime
     using System.Threading;
     using System.Diagnostics.CodeAnalysis;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
-    #if UNITY_EDITOR
+#if UNITY_EDITOR
     using UnityEditor;
-    #endif
+#endif
     /// <summary>
     /// Does vital initialization to make TPL work in Unity. Should be automatically called by Unity based on the RuntimeInitializeOnLoadMethod attribute.
     /// </summary>
@@ -30,9 +30,9 @@ namespace Photon.Realtime
         /// A cancellation token that is used for all tasks related to the Realtime connection.
         /// </summary>
         [SuppressMessage("Domain reload", "UDR0002:Domain Reload Analyzer", Justification = "Is reset during Startup()")]
-        #if UNITY_2022_3_OR_NEWER
+#if UNITY_2022_3_OR_NEWER
         [System.Obsolete("Replaced by Application.exitCancellationToken")]
-        #endif
+#endif
         public static CancellationTokenSource GlobalCancellationSource = new CancellationTokenSource();
 
         /// <summary>
@@ -43,11 +43,11 @@ namespace Photon.Realtime
         public static CancellationTokenSource CreateLinkedSource(CancellationToken token)
         {
             return CancellationTokenSource.CreateLinkedTokenSource(
-                #if UNITY_2022_3_OR_NEWER
+#if UNITY_2022_3_OR_NEWER
                 Application.exitCancellationToken
-                #else
+#else
                 GlobalCancellationSource.Token
-                #endif
+#endif
                 , token);
         }
 
@@ -58,11 +58,11 @@ namespace Photon.Realtime
             // Uses a task factory that creates tasks on the same synchronization context (main thread). This is essential to make TPL comfortably work in Unity.
             AsyncConfig.InitForUnity();
 
-            #if UNITY_2022_3_OR_NEWER
+#if UNITY_2022_3_OR_NEWER
 
             AsyncConfig.Global.CancellationToken = Application.exitCancellationToken;
 
-            #elif UNITY_EDITOR
+#elif UNITY_EDITOR
 
             // Unlike coroutines Unity does not stop any task when switching the play mode in the Editor.
             // The global AsyncConfig has a cancellation that will stop all tasks there were created for the connection handling.
@@ -74,18 +74,18 @@ namespace Photon.Realtime
                     GlobalCancellationSource = new CancellationTokenSource();
                 }
             };
-            #endif
+#endif
         }
     }
-    #endif
+#endif
 }
 
 namespace Photon.Realtime
 {
     using System;
-    #if UNITY_WEBGL
+#if UNITY_WEBGL
     using System.Diagnostics;
-    #endif
+#endif
     using System.Threading;
     using System.Threading.Tasks;
     using Photon.Client;
@@ -173,20 +173,28 @@ namespace Photon.Realtime
 #endif
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m => handler.SetException(new DisconnectException(m.cause))));
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinedRoomMsg>(m => handler.SetResult(ErrorCode.Ok)));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m => {
-                    if (throwOnError) {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m =>
+                {
+                    if (throwOnError)
+                    {
                         handler.SetException(new OperationException(m.returnCode, m.message));
                     }
-                    else {
+                    else
+                    {
                         handler.SetResult(m.returnCode);
-                    }}));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRandomFailedMsg>(m => {
-                    if (throwOnError) {
+                    }
+                }));
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRandomFailedMsg>(m =>
+                {
+                    if (throwOnError)
+                    {
                         handler.SetException(new OperationException(m.returnCode, m.message));
                     }
-                    else {
+                    else
+                    {
                         handler.SetResult(m.returnCode);
-                    }}));
+                    }
+                }));
 
                 if (client.ReconnectAndRejoin(ticket) == false)
                 {
@@ -281,7 +289,8 @@ namespace Photon.Realtime
 #endif
                 var logLevel = client.LogLevel;
 
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m =>
+                {
                     //if (logLevel >= LogLevel.Info)
                     //{
                     //    Log.Info($"Disconnected: {m.cause}");
@@ -348,7 +357,8 @@ namespace Photon.Realtime
                 bool regionListReceived = false;
 
                 // Because we set PingAvailableRegions ourselves the connection logic started by ConnectUsingSettings is canceled.
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnRegionListReceivedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnRegionListReceivedMsg>(m =>
+                {
                     regionListReceived = true;
 
                     if (pingRegions)
@@ -361,7 +371,8 @@ namespace Photon.Realtime
                     }
                 }));
 
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m =>
+                {
                     if (!regionListReceived)
                     {
                         handler.SetException(new DisconnectException(m.cause));
@@ -429,7 +440,8 @@ namespace Photon.Realtime
 #endif
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m => handler.SetException(new DisconnectException(m.cause))));
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinedRoomMsg>(m => handler.SetResult(ErrorCode.Ok)));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnCreateRoomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnCreateRoomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -439,7 +451,8 @@ namespace Photon.Realtime
                         handler.SetResult(m.returnCode);
                     }
                 }));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -488,7 +501,8 @@ namespace Photon.Realtime
 #endif
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m => handler.SetException(new DisconnectException(m.cause))));
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinedRoomMsg>(m => handler.SetResult(ErrorCode.Ok)));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -544,7 +558,8 @@ namespace Photon.Realtime
 #endif
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m => handler.SetException(new DisconnectException(m.cause))));
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinedRoomMsg>(m => handler.SetResult(ErrorCode.Ok)));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -593,7 +608,8 @@ namespace Photon.Realtime
 #endif
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m => handler.SetException(new DisconnectException(m.cause))));
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinedRoomMsg>(m => handler.SetResult(ErrorCode.Ok)));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnCreateRoomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnCreateRoomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -603,7 +619,8 @@ namespace Photon.Realtime
                         handler.SetResult(m.returnCode);
                     }
                 }));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -653,7 +670,8 @@ namespace Photon.Realtime
 #endif
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m => handler.SetException(new DisconnectException(m.cause))));
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinedRoomMsg>(m => handler.SetResult(ErrorCode.Ok)));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnCreateRoomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnCreateRoomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -663,7 +681,8 @@ namespace Photon.Realtime
                         handler.SetResult(m.returnCode);
                     }
                 }));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRandomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRandomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -673,7 +692,8 @@ namespace Photon.Realtime
                         handler.SetResult(m.returnCode);
                     }
                 }));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRoomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -722,7 +742,8 @@ namespace Photon.Realtime
 #endif
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnDisconnectedMsg>(m => handler.SetException(new DisconnectException(m.cause))));
                 handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinedRoomMsg>(m => handler.SetResult(ErrorCode.Ok)));
-                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRandomFailedMsg>(m => {
+                handler.Disposables.Enqueue(client.CallbackMessage.ListenManual<OnJoinRandomFailedMsg>(m =>
+                {
                     if (throwOnError)
                     {
                         handler.SetException(new OperationException(m.returnCode, m.message));
@@ -938,7 +959,8 @@ namespace Photon.Realtime
                             completionSource?.TrySetException(e);
                             break;
                         }
-                    };
+                    }
+                    ;
                 }
                 else
                 {
@@ -1047,11 +1069,11 @@ namespace Photon.Realtime
         /// <param name="operationTimeoutSec">Operation timeout in seconds.</param>
         public AsyncOperationHandler(float operationTimeoutSec)
         {
-            #if UNITY_WEBGL
+#if UNITY_WEBGL
             _result = new TaskCompletionSource<short>();
-            #else
+#else
             _result = new TaskCompletionSource<short>(TaskCreationOptions.RunContinuationsAsynchronously);
-            #endif
+#endif
             _cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(operationTimeoutSec));
             _cancellation.Token.Register(() => SetException(new OperationTimeoutException($"Operation timed out {Name}")));
             Disposables = new ConcurrentQueue<IDisposable>();
@@ -1063,11 +1085,11 @@ namespace Photon.Realtime
         public AsyncOperationHandler()
         {
 
-            #if UNITY_WEBGL
+#if UNITY_WEBGL
             _result = new TaskCompletionSource<short>();
-            #else
+#else
             _result = new TaskCompletionSource<short>(TaskCreationOptions.RunContinuationsAsynchronously);
-            #endif
+#endif
             Disposables = new ConcurrentQueue<IDisposable>();
         }
 

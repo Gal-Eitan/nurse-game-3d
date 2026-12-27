@@ -20,9 +20,9 @@ namespace Photon.Realtime
     using System.Collections.Generic;
     using Photon.Client;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
 
     /// <summary>
@@ -256,7 +256,8 @@ namespace Photon.Realtime
         /// The ID (actorNumber, actorNumber) of the player who's the master of this Room.
         /// Note: This changes when the current master leaves the room.
         /// </summary>
-        public int MasterClientId {
+        public int MasterClientId
+        {
             get { return this.masterClientId; }
             protected internal set { this.masterClientId = value; }
         }
@@ -310,10 +311,10 @@ namespace Photon.Realtime
         /// <summary>The room's lobby (derived/tracked by the parameters of join, join random and create room operations).</summary>
         public TypedLobby Lobby { get; internal set; }
 
-        #if SERVERSDK
+#if SERVERSDK
         /// <summary>Define if rooms should have unique UserId per actor and that UserIds are used instead of actor number in rejoin.</summary>
         public bool CheckUserOnJoin { get; private set; }
-        #endif
+#endif
 
 
         /// <summary>Creates a Room (representation) with given name and properties and the "listing options" as provided by parameters.</summary>
@@ -347,9 +348,9 @@ namespace Photon.Realtime
             this.SuppressPlayerInfo = (roomFlags & (int)RoomOptionBit.SuppressPlayerInfo) != 0;
             this.PublishUserId = (roomFlags & (int)RoomOptionBit.PublishUserId) != 0;
             this.DeleteNullProperties = (roomFlags & (int)RoomOptionBit.DeleteNullProps) != 0;
-            #if SERVERSDK
+#if SERVERSDK
             this.CheckUserOnJoin = (roomFlags & (int)RoomOptionBit.CheckUserOnJoin) != 0;
-            #endif
+#endif
             this.autoCleanUp = (roomFlags & (int)RoomOptionBit.DeleteCacheOnLeave) != 0;
         }
 

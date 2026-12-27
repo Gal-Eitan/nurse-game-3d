@@ -15,11 +15,11 @@ namespace Photon.Realtime
 {
     using System;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
     using Debug = UnityEngine.Debug;
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
     /// <summary>
     /// State values for a client, which handles switching Photon server types, some operations, etc.
@@ -964,7 +964,7 @@ namespace Photon.Realtime
     }
 
     /// <summary>Used with EventCode.CommandEvent (220) by some first party plugins (e.g. Matchmaking Tickets and Voice Interest Management).</summary>
-    enum CommandEventSubcode: byte
+    enum CommandEventSubcode : byte
     {
         /// <summary>Targets "Ticket Plugin".</summary>
         GenerateTicket = 1,

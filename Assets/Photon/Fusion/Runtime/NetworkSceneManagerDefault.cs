@@ -1,10 +1,11 @@
-namespace Fusion {
-  using System;
-  using System.Collections;
-  using System.Collections.Generic;
-  using System.Linq;
-  using UnityEngine;
-  using UnityEngine.SceneManagement;
+namespace Fusion
+{
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Linq;
+    using UnityEngine;
+    using UnityEngine.SceneManagement;
 #if FUSION_ENABLE_ADDRESSABLES && !FUSION_DISABLE_ADDRESSABLES
   using System.Threading.Tasks;
   using UnityEngine.AddressableAssets;
@@ -12,319 +13,372 @@ namespace Fusion {
   using UnityEngine.ResourceManagement.ResourceProviders;
 #endif
 
-  /// <summary>
-  /// The default implementation of <see cref="INetworkSceneManager"/>. Support single and multiple peer mode. For the latter, each runner is allocated a meta scene with isolated physics.
-  /// </summary>
-  [HelpURL("https://doc.photonengine.com/fusion/v2/manual/scene-loading")]
-  public class NetworkSceneManagerDefault : Fusion.Behaviour, INetworkSceneManager {
     /// <summary>
-    /// If enabled and there is an already loaded scene that matches what the scene manager has intended to load,
-    /// that scene will be used instead and load will be avoided.
+    /// The default implementation of <see cref="INetworkSceneManager"/>. Support single and multiple peer mode. For the latter, each runner is allocated a meta scene with isolated physics.
     /// </summary>
-    [InlineHelp]
-    [ToggleLeft]
-    public bool IsSceneTakeOverEnabled = true;
-
-    /// <summary>
-    /// Should all scene load errors be logged into the console? If disabled, errors can still be retrieved via the
-    /// <see cref="NetworkSceneAsyncOp.Error"/> or <see cref="NetworkSceneAsyncOp.AddOnCompleted"/>.
-    /// </summary>
-    [InlineHelp]
-    [ToggleLeft]
-    public bool LogSceneLoadErrors = true;
-
-    /// <summary>
-    /// All the scenes loaded by all the managers. Used when <see cref="IsSceneTakeOverEnabled"/> is enabled.
-    /// </summary>
-    private static Dictionary<Scene, NetworkSceneManagerDefault> _allOwnedScenes;
-
-    /// <summary>
-    /// In multiple peer mode, each runner maintains its own scene where all the newly loaded scenes
-    /// are moved to. This is to make sure physics are properly sandboxed.
-    /// </summary>
-    private List<MultiPeerSceneRoot> _multiPeerSceneRoots = new List<MultiPeerSceneRoot>();
-    private MultiPeerSceneRoot _multiPeerActiveRoot;
-
-    /// <summary>
-    /// List of running coroutines. Only one is actually executed at a time.
-    /// </summary>
-    private List<ICoroutine> _runningCoroutines = new List<ICoroutine>();
-
-    /// <summary>
-    /// For remote clients, this manager first unloads old scenes then loads the new ones. It might happen that all
-    /// the current scenes need to be unloaded and in such case a temp scene needs to be created to ensure at least one
-    /// scene loaded at all times. 
-    /// </summary>
-    private Scene _tempUnloadScene;
-
-    /// <summary>
-    /// Scene used when Multiple Peer mode is used. Each loaded scene is merged into this one, allowing
-    /// for multiple runners to have separate cross-scene physics.
-    /// </summary>
-    public Scene MultiPeerScene { get; private set; }
-
-    /// <summary>
-    /// Root for DontDestroyOnLoad objects. Instantiated on <see cref="MultiPeerScene"/>.
-    /// </summary>
-    public Transform MultiPeerDontDestroyOnLoadRoot { get; private set; }
-    
-    /// <summary>
-    /// The runner this manager is assigned to.
-    /// </summary>
-    public NetworkRunner Runner { get; private set; }
-
-    private bool IsMultiplePeer => Runner.Config.PeerMode == NetworkProjectConfig.PeerModes.Multiple;
-    private bool _isLoading;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ClearStatics() {
-      _allOwnedScenes = new Dictionary<Scene, NetworkSceneManagerDefault>(new FusionUnitySceneManagerUtils.SceneEqualityComparer());
-      SceneManager.sceneUnloaded -= OnSceneUnloaded;
-      SceneManager.sceneUnloaded += OnSceneUnloaded;
-    }
-    
-    private static void OnSceneUnloaded(Scene s)
+    [HelpURL("https://doc.photonengine.com/fusion/v2/manual/scene-loading")]
+    public class NetworkSceneManagerDefault : Fusion.Behaviour, INetworkSceneManager
     {
-      _allOwnedScenes.Remove(s);
-    }
+        /// <summary>
+        /// If enabled and there is an already loaded scene that matches what the scene manager has intended to load,
+        /// that scene will be used instead and load will be avoided.
+        /// </summary>
+        [InlineHelp]
+        [ToggleLeft]
+        public bool IsSceneTakeOverEnabled = true;
 
-    #region INetworkSceneManager
+        /// <summary>
+        /// Should all scene load errors be logged into the console? If disabled, errors can still be retrieved via the
+        /// <see cref="NetworkSceneAsyncOp.Error"/> or <see cref="NetworkSceneAsyncOp.AddOnCompleted"/>.
+        /// </summary>
+        [InlineHelp]
+        [ToggleLeft]
+        public bool LogSceneLoadErrors = true;
 
-    /// <summary>
-    /// Assigns the runner and, in multiple peer mode, creates a new meta-scene to isolate physics.
-    /// </summary>
-    /// <param name="runner"></param>
-    public virtual void Initialize(NetworkRunner runner) {
-      Log.TraceSceneManager(runner, $"Initialize with {runner}");
-      
+        /// <summary>
+        /// All the scenes loaded by all the managers. Used when <see cref="IsSceneTakeOverEnabled"/> is enabled.
+        /// </summary>
+        private static Dictionary<Scene, NetworkSceneManagerDefault> _allOwnedScenes;
+
+        /// <summary>
+        /// In multiple peer mode, each runner maintains its own scene where all the newly loaded scenes
+        /// are moved to. This is to make sure physics are properly sandboxed.
+        /// </summary>
+        private List<MultiPeerSceneRoot> _multiPeerSceneRoots = new List<MultiPeerSceneRoot>();
+        private MultiPeerSceneRoot _multiPeerActiveRoot;
+
+        /// <summary>
+        /// List of running coroutines. Only one is actually executed at a time.
+        /// </summary>
+        private List<ICoroutine> _runningCoroutines = new List<ICoroutine>();
+
+        /// <summary>
+        /// For remote clients, this manager first unloads old scenes then loads the new ones. It might happen that all
+        /// the current scenes need to be unloaded and in such case a temp scene needs to be created to ensure at least one
+        /// scene loaded at all times. 
+        /// </summary>
+        private Scene _tempUnloadScene;
+
+        /// <summary>
+        /// Scene used when Multiple Peer mode is used. Each loaded scene is merged into this one, allowing
+        /// for multiple runners to have separate cross-scene physics.
+        /// </summary>
+        public Scene MultiPeerScene { get; private set; }
+
+        /// <summary>
+        /// Root for DontDestroyOnLoad objects. Instantiated on <see cref="MultiPeerScene"/>.
+        /// </summary>
+        public Transform MultiPeerDontDestroyOnLoadRoot { get; private set; }
+
+        /// <summary>
+        /// The runner this manager is assigned to.
+        /// </summary>
+        public NetworkRunner Runner { get; private set; }
+
+        private bool IsMultiplePeer => Runner.Config.PeerMode == NetworkProjectConfig.PeerModes.Multiple;
+        private bool _isLoading;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ClearStatics()
+        {
+            _allOwnedScenes = new Dictionary<Scene, NetworkSceneManagerDefault>(new FusionUnitySceneManagerUtils.SceneEqualityComparer());
+            SceneManager.sceneUnloaded -= OnSceneUnloaded;
+            SceneManager.sceneUnloaded += OnSceneUnloaded;
+        }
+
+        private static void OnSceneUnloaded(Scene s)
+        {
+            _allOwnedScenes.Remove(s);
+        }
+
+        #region INetworkSceneManager
+
+        /// <summary>
+        /// Assigns the runner and, in multiple peer mode, creates a new meta-scene to isolate physics.
+        /// </summary>
+        /// <param name="runner"></param>
+        public virtual void Initialize(NetworkRunner runner)
+        {
+            Log.TraceSceneManager(runner, $"Initialize with {runner}");
+
 #if FUSION_ENABLE_ADDRESSABLES && !FUSION_DISABLE_ADDRESSABLES
       LoadAddressableScenePathsAsync();
 #endif
 
-      Debug.Assert(Runner == null);
-      Runner = runner;
-      
-      if (runner.SceneInfo.SceneCount == 0) {
-        if (runner.Config.PeerMode == NetworkProjectConfig.PeerModes.Multiple) {
-          Log.Error($"{nameof(NetworkProjectConfig.PeerModes)}.{nameof(NetworkProjectConfig.PeerModes.Multiple)} requires a scene to be set in {nameof(StartGameArgs)}.{nameof(StartGameArgs.Scene)}. " +
-                        $"Set a scene or disable Multiple Peer mode in the {nameof(NetworkProjectConfig)}.");
-        } else {
-         Log.Warn($"NetworkRunner started with no scene in {nameof(StartGameArgs)}.{nameof(StartGameArgs.Scene)}. " +
-                      $"No network scene will be loaded and no scene NetworkObjects will be spawned."); 
-        }
-      }
-      
-      // assign an empty scene with a separate physics stage immediately, so that they won't spawn anything on the currently active scene
-      // and lose track of it
-      if (IsMultiplePeer) {
-        var scene = SceneManager.CreateScene($"{runner.name}_{runner.LocalPlayer}",
-          new CreateSceneParameters(LocalPhysicsMode.Physics2D | LocalPhysicsMode.Physics3D));
-        Log.TraceSceneManager(Runner, $"Assigned an initial scene: {scene.Dump()}");
+            Debug.Assert(Runner == null);
+            Runner = runner;
 
-        MultiPeerScene                 = scene;
-        MultiPeerDontDestroyOnLoadRoot = new GameObject("[DontDestroyOnLoad]").transform;
-        SceneManager.MoveGameObjectToScene(MultiPeerDontDestroyOnLoadRoot.gameObject, MultiPeerScene);
-      }
-    }
-
-    /// <summary>
-    /// Closes all the scenes previously loaded by the manager. If there are not any more loaded scenes, it creates a temporary
-    /// "FusionSceneManager_TempEmptyScene" scene.
-    /// </summary>
-    public virtual void Shutdown() {
-      
-      Log.TraceSceneManager(Runner, $"Shutdown with {Runner}");
-      
-      Runner = null;
-
-      // clear owned scenes in case this manager is reused
-      var ownedScenes = _allOwnedScenes
-                       .Where(x => x.Value == this)
-                       .Select(x => x.Key)
-                       .ToList();
-      
-      foreach (var ownedScene in ownedScenes) {
-        _allOwnedScenes.Remove(ownedScene);
-      }
-      
-      _multiPeerSceneRoots.Clear();
-      _multiPeerActiveRoot = null;
-      
-      MultiPeerDontDestroyOnLoadRoot = null;
-
-      var sceneToUnload = MultiPeerScene;
-      MultiPeerScene = default;
-      
-      if (sceneToUnload.isLoaded) {
-        if (!sceneToUnload.CanBeUnloaded()) {
-          SceneManager.CreateScene($"FusionSceneManager_TempEmptyScene");
-        }
-        SceneManager.UnloadSceneAsync(sceneToUnload);
-      }
-    }
-
-    /// <summary>
-    /// Returns true if a scene is being loaded or, in multiple peer mode, if there are no meta-scenes to spawn on. 
-    /// </summary>
-    public virtual bool IsBusy {
-      get {
-        if (_isLoading) {
-          return true;
-        }
-        
-        if (IsMultiplePeer && _multiPeerSceneRoots.Count == 0) {
-          // nothing to spawn on
-          return true;
-        }
-
-        return false;
-      }
-    }
-
-    /// <summary>
-    /// In multiple peer mode returns a meta scene associated with the runner, otherwise returns <see cref="SceneManager.GetActiveScene"/>
-    /// </summary>
-    public virtual Scene MainRunnerScene {
-      get {
-        if (IsMultiplePeer) {
-          return MultiPeerScene;
-        } else {
-          return SceneManager.GetActiveScene();
-        }
-      }
-    }
-
-    /// <summary>
-    /// In multiple peer mode returns true if <paramref name="scene"/> matches <see cref="MultiPeerScene"/>. In single peer mode, always returns true.
-    /// </summary>
-    public virtual bool IsRunnerScene(Scene scene) {
-      if (IsMultiplePeer) {
-        return scene == MultiPeerScene;
-      } else {
-        return true;
-      }
-    }
-
-    /// <summary>
-    /// Sets <paramref name="scene2D"/> to <see cref="MainRunnerScene"/> physics scene.
-    /// </summary>
-    public virtual bool TryGetPhysicsScene2D(out PhysicsScene2D scene2D) {
-      var mainScene = MainRunnerScene;
-      if (mainScene.IsValid()) {
-        scene2D = mainScene.GetPhysicsScene2D();
-        return true;
-      } else {
-        scene2D = default;
-        return false;
-      }
-    }
-
-    /// <summary>
-    /// Sets <paramref name="scene3D"/> to <see cref="MainRunnerScene"/> physics scene.
-    /// </summary>
-    public virtual bool TryGetPhysicsScene3D(out PhysicsScene scene3D) {
-      var mainScene = MainRunnerScene;
-      if (mainScene.IsValid()) {
-        scene3D = mainScene.GetPhysicsScene();
-        return true;
-      } else {
-        scene3D = default;
-        return false;
-      }
-    }
-    
-    /// <summary>
-    /// In multiple peer, moves the object to a root that is not associated with any scenes. In single peer, simply
-    /// calls <see cref="UnityEngine.Object.DontDestroyOnLoad"/>
-    /// </summary>
-    /// <param name="obj"></param>
-    public virtual void MakeDontDestroyOnLoad(GameObject obj) {
-      if (IsMultiplePeer) {
-        Debug.Assert(obj.transform.parent == null || obj.transform.parent == MultiPeerDontDestroyOnLoadRoot);
-        obj.transform.SetParent(MultiPeerDontDestroyOnLoadRoot, true);
-      } else {
-        DontDestroyOnLoad(obj);
-      }
-    }
-    
-    /// <summary>
-    /// Finds a scene matching <paramref name="sceneRef"/> and moves <paramref name="gameObject"/> there. In multiple peer the object
-    /// will be also assigned a meta-scene root parent object.
-    /// </summary>
-    public bool MoveGameObjectToScene(GameObject gameObject, SceneRef sceneRef) {
-      if (IsMultiplePeer) {
-        // find the first matching scene ref
-        foreach (var root in _multiPeerSceneRoots) {
-          if (sceneRef != default && root.SceneRef != sceneRef) {
-            continue;
-          }
-
-          if (sceneRef == default) {
-            // if scene ref is not specified, use the active root, if it exists
-            if (_multiPeerActiveRoot && root != _multiPeerActiveRoot) {
-              continue;
+            if (runner.SceneInfo.SceneCount == 0)
+            {
+                if (runner.Config.PeerMode == NetworkProjectConfig.PeerModes.Multiple)
+                {
+                    Log.Error($"{nameof(NetworkProjectConfig.PeerModes)}.{nameof(NetworkProjectConfig.PeerModes.Multiple)} requires a scene to be set in {nameof(StartGameArgs)}.{nameof(StartGameArgs.Scene)}. " +
+                                  $"Set a scene or disable Multiple Peer mode in the {nameof(NetworkProjectConfig)}.");
+                }
+                else
+                {
+                    Log.Warn($"NetworkRunner started with no scene in {nameof(StartGameArgs)}.{nameof(StartGameArgs.Scene)}. " +
+                                 $"No network scene will be loaded and no scene NetworkObjects will be spawned.");
+                }
             }
-          }
 
-          if (gameObject.scene != MultiPeerScene) {
-            gameObject.transform.SetParent(null, true);
-            SceneManager.MoveGameObjectToScene(gameObject, MultiPeerScene);
-            
-            if (Application.isBatchMode == false)
-              Runner.AddVisibilityNodes(gameObject);
-          }
-          
-          gameObject.transform.SetParent(root.transform, true);
-          return true;
+            // assign an empty scene with a separate physics stage immediately, so that they won't spawn anything on the currently active scene
+            // and lose track of it
+            if (IsMultiplePeer)
+            {
+                var scene = SceneManager.CreateScene($"{runner.name}_{runner.LocalPlayer}",
+                  new CreateSceneParameters(LocalPhysicsMode.Physics2D | LocalPhysicsMode.Physics3D));
+                Log.TraceSceneManager(Runner, $"Assigned an initial scene: {scene.Dump()}");
+
+                MultiPeerScene = scene;
+                MultiPeerDontDestroyOnLoadRoot = new GameObject("[DontDestroyOnLoad]").transform;
+                SceneManager.MoveGameObjectToScene(MultiPeerDontDestroyOnLoadRoot.gameObject, MultiPeerScene);
+            }
         }
 
-        return false;
-      } else {
-        if (sceneRef == default) {
-          // do nothing, all scenes belong to the runner
-          return true;
-        } 
-        
-        for (int i = 0; i < SceneManager.sceneCount; ++i) {
-          var scene = SceneManager.GetSceneAt(i);
-          if (scene.isLoaded && GetSceneRef(scene.path) == sceneRef) {
-            SceneManager.MoveGameObjectToScene(gameObject, scene);
-            return true;
-          }
+        /// <summary>
+        /// Closes all the scenes previously loaded by the manager. If there are not any more loaded scenes, it creates a temporary
+        /// "FusionSceneManager_TempEmptyScene" scene.
+        /// </summary>
+        public virtual void Shutdown()
+        {
+
+            Log.TraceSceneManager(Runner, $"Shutdown with {Runner}");
+
+            Runner = null;
+
+            // clear owned scenes in case this manager is reused
+            var ownedScenes = _allOwnedScenes
+                             .Where(x => x.Value == this)
+                             .Select(x => x.Key)
+                             .ToList();
+
+            foreach (var ownedScene in ownedScenes)
+            {
+                _allOwnedScenes.Remove(ownedScene);
+            }
+
+            _multiPeerSceneRoots.Clear();
+            _multiPeerActiveRoot = null;
+
+            MultiPeerDontDestroyOnLoadRoot = null;
+
+            var sceneToUnload = MultiPeerScene;
+            MultiPeerScene = default;
+
+            if (sceneToUnload.isLoaded)
+            {
+                if (!sceneToUnload.CanBeUnloaded())
+                {
+                    SceneManager.CreateScene($"FusionSceneManager_TempEmptyScene");
+                }
+                SceneManager.UnloadSceneAsync(sceneToUnload);
+            }
         }
 
-        return false;
-      }
-    }
+        /// <summary>
+        /// Returns true if a scene is being loaded or, in multiple peer mode, if there are no meta-scenes to spawn on. 
+        /// </summary>
+        public virtual bool IsBusy
+        {
+            get
+            {
+                if (_isLoading)
+                {
+                    return true;
+                }
 
-    /// <summary>
-    /// Wrapper around <see cref="LoadSceneCoroutine"/>
-    /// </summary>
-    public virtual NetworkSceneAsyncOp LoadScene(SceneRef sceneRef, NetworkLoadSceneParameters parameters) {
-      Log.TraceSceneManager(Runner, $"Load scene {sceneRef} called with parameters: {parameters}");
-      return NetworkSceneAsyncOp.FromCoroutine(sceneRef, StartTracedCoroutine(LoadSceneCoroutine(sceneRef, parameters)));
-    }
-    
-    /// <summary>
-    /// Wrapper around <see cref="UnloadSceneCoroutine"/>
-    /// </summary>
-    public virtual NetworkSceneAsyncOp UnloadScene(SceneRef sceneRef) {
-      Log.TraceSceneManager(Runner, $"Unload scene {sceneRef} called");
-      return NetworkSceneAsyncOp.FromCoroutine(sceneRef, StartTracedCoroutine(UnloadSceneCoroutine(sceneRef)));
-    }
+                if (IsMultiplePeer && _multiPeerSceneRoots.Count == 0)
+                {
+                    // nothing to spawn on
+                    return true;
+                }
 
-    /// <summary>
-    /// Converts name/path to a <see cref="SceneRef"/>. If Addressables are enabled and the scene is not in the build settings, addressable scenes with <see cref="AddressableScenesLabel"/> label
-    /// will be discovered and then taken under consideration. Since this might result in a synchronous wait, consider awaiting <see cref="LoadAddressableScenePathsAsync"/> before running the simulation.
-    /// </summary>
-    /// <param name="sceneNameOrPath"></param>
-    /// <returns></returns>
-    public virtual SceneRef GetSceneRef(string sceneNameOrPath) {
-      int buildIndex = FusionUnitySceneManagerUtils.GetSceneBuildIndex(sceneNameOrPath);
-      if (buildIndex >= 0) {
-        return SceneRef.FromIndex(buildIndex);
-      }
-      
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// In multiple peer mode returns a meta scene associated with the runner, otherwise returns <see cref="SceneManager.GetActiveScene"/>
+        /// </summary>
+        public virtual Scene MainRunnerScene
+        {
+            get
+            {
+                if (IsMultiplePeer)
+                {
+                    return MultiPeerScene;
+                }
+                else
+                {
+                    return SceneManager.GetActiveScene();
+                }
+            }
+        }
+
+        /// <summary>
+        /// In multiple peer mode returns true if <paramref name="scene"/> matches <see cref="MultiPeerScene"/>. In single peer mode, always returns true.
+        /// </summary>
+        public virtual bool IsRunnerScene(Scene scene)
+        {
+            if (IsMultiplePeer)
+            {
+                return scene == MultiPeerScene;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Sets <paramref name="scene2D"/> to <see cref="MainRunnerScene"/> physics scene.
+        /// </summary>
+        public virtual bool TryGetPhysicsScene2D(out PhysicsScene2D scene2D)
+        {
+            var mainScene = MainRunnerScene;
+            if (mainScene.IsValid())
+            {
+                scene2D = mainScene.GetPhysicsScene2D();
+                return true;
+            }
+            else
+            {
+                scene2D = default;
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Sets <paramref name="scene3D"/> to <see cref="MainRunnerScene"/> physics scene.
+        /// </summary>
+        public virtual bool TryGetPhysicsScene3D(out PhysicsScene scene3D)
+        {
+            var mainScene = MainRunnerScene;
+            if (mainScene.IsValid())
+            {
+                scene3D = mainScene.GetPhysicsScene();
+                return true;
+            }
+            else
+            {
+                scene3D = default;
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// In multiple peer, moves the object to a root that is not associated with any scenes. In single peer, simply
+        /// calls <see cref="UnityEngine.Object.DontDestroyOnLoad"/>
+        /// </summary>
+        /// <param name="obj"></param>
+        public virtual void MakeDontDestroyOnLoad(GameObject obj)
+        {
+            if (IsMultiplePeer)
+            {
+                Debug.Assert(obj.transform.parent == null || obj.transform.parent == MultiPeerDontDestroyOnLoadRoot);
+                obj.transform.SetParent(MultiPeerDontDestroyOnLoadRoot, true);
+            }
+            else
+            {
+                DontDestroyOnLoad(obj);
+            }
+        }
+
+        /// <summary>
+        /// Finds a scene matching <paramref name="sceneRef"/> and moves <paramref name="gameObject"/> there. In multiple peer the object
+        /// will be also assigned a meta-scene root parent object.
+        /// </summary>
+        public bool MoveGameObjectToScene(GameObject gameObject, SceneRef sceneRef)
+        {
+            if (IsMultiplePeer)
+            {
+                // find the first matching scene ref
+                foreach (var root in _multiPeerSceneRoots)
+                {
+                    if (sceneRef != default && root.SceneRef != sceneRef)
+                    {
+                        continue;
+                    }
+
+                    if (sceneRef == default)
+                    {
+                        // if scene ref is not specified, use the active root, if it exists
+                        if (_multiPeerActiveRoot && root != _multiPeerActiveRoot)
+                        {
+                            continue;
+                        }
+                    }
+
+                    if (gameObject.scene != MultiPeerScene)
+                    {
+                        gameObject.transform.SetParent(null, true);
+                        SceneManager.MoveGameObjectToScene(gameObject, MultiPeerScene);
+
+                        if (Application.isBatchMode == false)
+                            Runner.AddVisibilityNodes(gameObject);
+                    }
+
+                    gameObject.transform.SetParent(root.transform, true);
+                    return true;
+                }
+
+                return false;
+            }
+            else
+            {
+                if (sceneRef == default)
+                {
+                    // do nothing, all scenes belong to the runner
+                    return true;
+                }
+
+                for (int i = 0; i < SceneManager.sceneCount; ++i)
+                {
+                    var scene = SceneManager.GetSceneAt(i);
+                    if (scene.isLoaded && GetSceneRef(scene.path) == sceneRef)
+                    {
+                        SceneManager.MoveGameObjectToScene(gameObject, scene);
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Wrapper around <see cref="LoadSceneCoroutine"/>
+        /// </summary>
+        public virtual NetworkSceneAsyncOp LoadScene(SceneRef sceneRef, NetworkLoadSceneParameters parameters)
+        {
+            Log.TraceSceneManager(Runner, $"Load scene {sceneRef} called with parameters: {parameters}");
+            return NetworkSceneAsyncOp.FromCoroutine(sceneRef, StartTracedCoroutine(LoadSceneCoroutine(sceneRef, parameters)));
+        }
+
+        /// <summary>
+        /// Wrapper around <see cref="UnloadSceneCoroutine"/>
+        /// </summary>
+        public virtual NetworkSceneAsyncOp UnloadScene(SceneRef sceneRef)
+        {
+            Log.TraceSceneManager(Runner, $"Unload scene {sceneRef} called");
+            return NetworkSceneAsyncOp.FromCoroutine(sceneRef, StartTracedCoroutine(UnloadSceneCoroutine(sceneRef)));
+        }
+
+        /// <summary>
+        /// Converts name/path to a <see cref="SceneRef"/>. If Addressables are enabled and the scene is not in the build settings, addressable scenes with <see cref="AddressableScenesLabel"/> label
+        /// will be discovered and then taken under consideration. Since this might result in a synchronous wait, consider awaiting <see cref="LoadAddressableScenePathsAsync"/> before running the simulation.
+        /// </summary>
+        /// <param name="sceneNameOrPath"></param>
+        /// <returns></returns>
+        public virtual SceneRef GetSceneRef(string sceneNameOrPath)
+        {
+            int buildIndex = FusionUnitySceneManagerUtils.GetSceneBuildIndex(sceneNameOrPath);
+            if (buildIndex >= 0)
+            {
+                return SceneRef.FromIndex(buildIndex);
+            }
+
 #if FUSION_ENABLE_ADDRESSABLES && !FUSION_DISABLE_ADDRESSABLES
       // this may be a blocking call due to WaitForCompletion being used internally
       if (!TryGetAddressableScenes(out var addressableScenes)) {
@@ -338,129 +392,157 @@ namespace Fusion {
       }
 #endif
 
-      return SceneRef.None;
-    }
-
-    /// <summary>
-    /// For single peer mode redirects to <see cref="GetSceneRef(string)"/>. For multiple peer performs a direct check on each of meta-scene root objects.
-    /// </summary>
-    public SceneRef GetSceneRef(GameObject gameObject) {
-      if (IsMultiplePeer) {
-        if (gameObject.scene != MultiPeerScene) {
-          // not a part of this scene
-          return default;
-        }
-        
-        // find among scene roots
-        var sceneRoot = gameObject.transform.root;
-        foreach (var root in _multiPeerSceneRoots) {
-          if (root.transform == sceneRoot) {
-            return root.SceneRef;
-          }
+            return SceneRef.None;
         }
 
-        return default;
-      } else {
-        var scene = gameObject.scene;
-        return GetSceneRef(scene.path);
-      }
-    }
-
-    /// <summary>
-    /// Does nothing. Implement this method and return true if you want to handle scene info changes manually. See also <see cref="INetworkSceneManager.OnSceneInfoChanged"/>.
-    /// </summary>
-    public virtual bool OnSceneInfoChanged(NetworkSceneInfo sceneInfo, NetworkSceneInfoChangeSource changeSource) {
-      // implement this method and return true if you want to handle scene info changes manually
-      Log.TraceSceneManager($"{sceneInfo} {changeSource}");
-      return false;
-    }
-
-    #endregion
-    
-    /// <summary>
-    /// The actual scene loading takes place here. Simulates unloading scenes for <see cref="LoadSceneMode.Single"/> in multiple peer mode, checks if any of already loaded scenes can be
-    /// taken over (<see cref="IsSceneTakeOverEnabled"/>). For addressable scenes, it will attempt to load them with Addressables API.
-    /// Once done, invokes <see cref="OnSceneLoaded"/>, which can be used for scene post-processing. Progress can be handled with <see cref="OnLoadSceneProgress"/>.
-    /// </summary>
-    protected virtual IEnumerator LoadSceneCoroutine(SceneRef sceneRef, NetworkLoadSceneParameters sceneParams) {
-      Runner.InvokeSceneLoadStart(sceneRef);
-
-      Scene scene = default;
-
-      using (MakeLoadingScope()) {
-        Log.TraceSceneManager(Runner, $"LoadSceneCoroutine called with {sceneRef}, {sceneParams}");
-        var localPhysicsMode = sceneParams.LocalPhysicsMode;
-        var loadSceneMode    = sceneParams.LoadSceneMode;
-
-        if (IsMultiplePeer) {
-          if (localPhysicsMode != LocalPhysicsMode.None) {
-            throw new ArgumentException($"Local physics mode is not supported in multiple peer mode",
-              nameof(sceneParams));
-          }
-
-          if (loadSceneMode == LoadSceneMode.Single) {
-            // all the current scenes need to be "unloaded", except possibly for the one
-            // that matches the sceneRef, if scene take over is enabled
-            loadSceneMode = LoadSceneMode.Additive;
-
-            try {
-              foreach (var root in _multiPeerSceneRoots) {
-                Log.TraceSceneManager(Runner, $"Destroying scene {sceneRef} root {root.name} due to single-mode load");
-                Destroy(root.gameObject);
-              }
-
-              // wait for each root to be destroyed
-              foreach (var root in _multiPeerSceneRoots) {
-                while (root != null) {
-                  yield return null;
-                }
-              }
-            } finally {
-              _multiPeerSceneRoots.Clear();
-            }
-          }
-        }
-        else
+        /// <summary>
+        /// For single peer mode redirects to <see cref="GetSceneRef(string)"/>. For multiple peer performs a direct check on each of meta-scene root objects.
+        /// </summary>
+        public SceneRef GetSceneRef(GameObject gameObject)
         {
-          if (loadSceneMode == LoadSceneMode.Single) {
-            // find the scene to unload
-            var sceneToBeUnloaded = SceneManager.GetSceneAt(0); // will be unloaded by Unity on scene load
-            var sceneRefToBeUnloaded = GetSceneRef(sceneToBeUnloaded.path);
-
-            if (sceneRefToBeUnloaded != SceneRef.None) {
-              DestroyAllRuntimeSpawnedObjectsInScene(sceneToBeUnloaded, sceneRefToBeUnloaded);
-            }
-          }
-        }
-
-        if (IsSceneTakeOverEnabled) {
-          // check if a loaded scene can be taken over
-          Scene candidate = FindSceneToTakeOver(sceneRef);
-          if (candidate.IsValid()) {
-            Log.TraceSceneManager(Runner, $"Taking over {sceneRef}: {candidate.Dump()}");
-
-            if (candidate.GetLocalPhysicsMode() != localPhysicsMode) {
-              throw new InvalidOperationException($"Tried to take over {candidate.Dump()} for {sceneRef}, but physics mode were different: {candidate.GetLocalPhysicsMode()} != {localPhysicsMode}");
-            }
-
-            scene = candidate;
-            MarkSceneAsOwned(sceneRef, candidate);
-
-            if (loadSceneMode == LoadSceneMode.Single && !IsMultiplePeer) {
-              // need to unload scenes manually, multiple peer mode is handled at the beginning of this method, because
-              // it always needs to the manual cleanup for single mode
-              for (int i = 0; i < SceneManager.sceneCount; i++) {
-                var toUnload = SceneManager.GetSceneAt(i);
-                if (toUnload != candidate) {
-                  Log.TraceSceneManager(Runner, $"Unloading {sceneRef} ({toUnload.Dump()}) due to single-mode take over of {candidate.Dump()}");
-                  yield return SceneManager.UnloadSceneAsync(toUnload);
+            if (IsMultiplePeer)
+            {
+                if (gameObject.scene != MultiPeerScene)
+                {
+                    // not a part of this scene
+                    return default;
                 }
-              }
+
+                // find among scene roots
+                var sceneRoot = gameObject.transform.root;
+                foreach (var root in _multiPeerSceneRoots)
+                {
+                    if (root.transform == sceneRoot)
+                    {
+                        return root.SceneRef;
+                    }
+                }
+
+                return default;
             }
-          }
+            else
+            {
+                var scene = gameObject.scene;
+                return GetSceneRef(scene.path);
+            }
         }
 
-        if (!scene.IsValid()) {
+        /// <summary>
+        /// Does nothing. Implement this method and return true if you want to handle scene info changes manually. See also <see cref="INetworkSceneManager.OnSceneInfoChanged"/>.
+        /// </summary>
+        public virtual bool OnSceneInfoChanged(NetworkSceneInfo sceneInfo, NetworkSceneInfoChangeSource changeSource)
+        {
+            // implement this method and return true if you want to handle scene info changes manually
+            Log.TraceSceneManager($"{sceneInfo} {changeSource}");
+            return false;
+        }
+
+        #endregion
+
+        /// <summary>
+        /// The actual scene loading takes place here. Simulates unloading scenes for <see cref="LoadSceneMode.Single"/> in multiple peer mode, checks if any of already loaded scenes can be
+        /// taken over (<see cref="IsSceneTakeOverEnabled"/>). For addressable scenes, it will attempt to load them with Addressables API.
+        /// Once done, invokes <see cref="OnSceneLoaded"/>, which can be used for scene post-processing. Progress can be handled with <see cref="OnLoadSceneProgress"/>.
+        /// </summary>
+        protected virtual IEnumerator LoadSceneCoroutine(SceneRef sceneRef, NetworkLoadSceneParameters sceneParams)
+        {
+            Runner.InvokeSceneLoadStart(sceneRef);
+
+            Scene scene = default;
+
+            using (MakeLoadingScope())
+            {
+                Log.TraceSceneManager(Runner, $"LoadSceneCoroutine called with {sceneRef}, {sceneParams}");
+                var localPhysicsMode = sceneParams.LocalPhysicsMode;
+                var loadSceneMode = sceneParams.LoadSceneMode;
+
+                if (IsMultiplePeer)
+                {
+                    if (localPhysicsMode != LocalPhysicsMode.None)
+                    {
+                        throw new ArgumentException($"Local physics mode is not supported in multiple peer mode",
+                          nameof(sceneParams));
+                    }
+
+                    if (loadSceneMode == LoadSceneMode.Single)
+                    {
+                        // all the current scenes need to be "unloaded", except possibly for the one
+                        // that matches the sceneRef, if scene take over is enabled
+                        loadSceneMode = LoadSceneMode.Additive;
+
+                        try
+                        {
+                            foreach (var root in _multiPeerSceneRoots)
+                            {
+                                Log.TraceSceneManager(Runner, $"Destroying scene {sceneRef} root {root.name} due to single-mode load");
+                                Destroy(root.gameObject);
+                            }
+
+                            // wait for each root to be destroyed
+                            foreach (var root in _multiPeerSceneRoots)
+                            {
+                                while (root != null)
+                                {
+                                    yield return null;
+                                }
+                            }
+                        }
+                        finally
+                        {
+                            _multiPeerSceneRoots.Clear();
+                        }
+                    }
+                }
+                else
+                {
+                    if (loadSceneMode == LoadSceneMode.Single)
+                    {
+                        // find the scene to unload
+                        var sceneToBeUnloaded = SceneManager.GetSceneAt(0); // will be unloaded by Unity on scene load
+                        var sceneRefToBeUnloaded = GetSceneRef(sceneToBeUnloaded.path);
+
+                        if (sceneRefToBeUnloaded != SceneRef.None)
+                        {
+                            DestroyAllRuntimeSpawnedObjectsInScene(sceneToBeUnloaded, sceneRefToBeUnloaded);
+                        }
+                    }
+                }
+
+                if (IsSceneTakeOverEnabled)
+                {
+                    // check if a loaded scene can be taken over
+                    Scene candidate = FindSceneToTakeOver(sceneRef);
+                    if (candidate.IsValid())
+                    {
+                        Log.TraceSceneManager(Runner, $"Taking over {sceneRef}: {candidate.Dump()}");
+
+                        if (candidate.GetLocalPhysicsMode() != localPhysicsMode)
+                        {
+                            throw new InvalidOperationException($"Tried to take over {candidate.Dump()} for {sceneRef}, but physics mode were different: {candidate.GetLocalPhysicsMode()} != {localPhysicsMode}");
+                        }
+
+                        scene = candidate;
+                        MarkSceneAsOwned(sceneRef, candidate);
+
+                        if (loadSceneMode == LoadSceneMode.Single && !IsMultiplePeer)
+                        {
+                            // need to unload scenes manually, multiple peer mode is handled at the beginning of this method, because
+                            // it always needs to the manual cleanup for single mode
+                            for (int i = 0; i < SceneManager.sceneCount; i++)
+                            {
+                                var toUnload = SceneManager.GetSceneAt(i);
+                                if (toUnload != candidate)
+                                {
+                                    Log.TraceSceneManager(Runner, $"Unloading {sceneRef} ({toUnload.Dump()}) due to single-mode take over of {candidate.Dump()}");
+                                    yield return SceneManager.UnloadSceneAsync(toUnload);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (!scene.IsValid())
+                {
 #if FUSION_ENABLE_ADDRESSABLES && !FUSION_DISABLE_ADDRESSABLES
           if (loadSceneMode == LoadSceneMode.Single) {
             // single mode unloads all the scenes anyway
@@ -468,38 +550,48 @@ namespace Fusion {
           }
 #endif
 
-          int sceneBuildIndex = -1;
-          if (sceneRef.IsIndex) {
-            sceneBuildIndex = sceneRef.AsIndex;
-          } else {
-            for (int i = 0; i < SceneManager.sceneCountInBuildSettings; ++i) {
-              var path = SceneUtility.GetScenePathByBuildIndex(i);
-              if (sceneRef.IsPath(path)) {
-                sceneBuildIndex = i;
-                break;
-              }
-            }
-          }
-          
-          if (sceneBuildIndex >= 0) {
-            Log.TraceSceneManager(Runner, $"Loading scene {sceneRef} with build index {sceneBuildIndex} with mode {loadSceneMode}");
-            var op = SceneManager.LoadSceneAsync(sceneBuildIndex,
-              new LoadSceneParameters(loadSceneMode, localPhysicsMode));
-            if (op == null) {
-              throw new InvalidOperationException($"Scene not found: {sceneBuildIndex}");
-            }
+                    int sceneBuildIndex = -1;
+                    if (sceneRef.IsIndex)
+                    {
+                        sceneBuildIndex = sceneRef.AsIndex;
+                    }
+                    else
+                    {
+                        for (int i = 0; i < SceneManager.sceneCountInBuildSettings; ++i)
+                        {
+                            var path = SceneUtility.GetScenePathByBuildIndex(i);
+                            if (sceneRef.IsPath(path))
+                            {
+                                sceneBuildIndex = i;
+                                break;
+                            }
+                        }
+                    }
 
-            Debug.Assert(SceneManager.sceneCount > 0);
-            scene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
-            MarkSceneAsOwned(sceneRef, scene);
+                    if (sceneBuildIndex >= 0)
+                    {
+                        Log.TraceSceneManager(Runner, $"Loading scene {sceneRef} with build index {sceneBuildIndex} with mode {loadSceneMode}");
+                        var op = SceneManager.LoadSceneAsync(sceneBuildIndex,
+                          new LoadSceneParameters(loadSceneMode, localPhysicsMode));
+                        if (op == null)
+                        {
+                            throw new InvalidOperationException($"Scene not found: {sceneBuildIndex}");
+                        }
 
-            Debug.Assert(scene.buildIndex == sceneBuildIndex);
+                        Debug.Assert(SceneManager.sceneCount > 0);
+                        scene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+                        MarkSceneAsOwned(sceneRef, scene);
 
-            while (!op.isDone) {
-              OnLoadSceneProgress(sceneRef, op.progress);
-              yield return null;
-            }
-          } else {
+                        Debug.Assert(scene.buildIndex == sceneBuildIndex);
+
+                        while (!op.isDone)
+                        {
+                            OnLoadSceneProgress(sceneRef, op.progress);
+                            yield return null;
+                        }
+                    }
+                    else
+                    {
 #if FUSION_ENABLE_ADDRESSABLES && !FUSION_DISABLE_ADDRESSABLES
             if (!TryGetAddressableScenes(out var addressableScenes)) {
               Log.Error(this, $"Failed to resolve addressable scene paths, won't be able to resolve {sceneRef}");
@@ -563,72 +655,85 @@ namespace Fusion {
               throw new InvalidOperationException($"Failed to load scene from addressable: {sceneAddress}");
             }
 #else
-            throw new InvalidOperationException($"SceneRef {sceneRef} points to an addressable scene, but FUSION_ENABLE_ADDRESSABLES is not defined");
+                        throw new InvalidOperationException($"SceneRef {sceneRef} points to an addressable scene, but FUSION_ENABLE_ADDRESSABLES is not defined");
 #endif
-          }
+                    }
+                }
+            }
+
+            yield return StartCoroutine(OnSceneLoaded(sceneRef, scene, sceneParams));
         }
-      }
 
-      yield return StartCoroutine(OnSceneLoaded(sceneRef, scene, sceneParams));
-    }
+        /// <summary>
+        /// Finds the actual scene to unload. If this is the only scene loaded, a temporary empty scene will be created.
+        /// </summary>
+        protected virtual IEnumerator UnloadSceneCoroutine(SceneRef sceneRef)
+        {
+            Log.TraceSceneManager(Runner, $"UnloadSceneCoroutine called for {sceneRef}");
 
-    /// <summary>
-    /// Finds the actual scene to unload. If this is the only scene loaded, a temporary empty scene will be created.
-    /// </summary>
-    protected virtual IEnumerator UnloadSceneCoroutine(SceneRef sceneRef) {
-      Log.TraceSceneManager(Runner, $"UnloadSceneCoroutine called for {sceneRef}");
+            using (MakeLoadingScope())
+            {
+                if (IsMultiplePeer)
+                {
+                    // in multiple peer, the unload simply destroys the scene root
+                    for (int i = 0; i < _multiPeerSceneRoots.Count; ++i)
+                    {
+                        var root = _multiPeerSceneRoots[i];
+                        if (root.SceneRef == sceneRef)
+                        {
 
-      using (MakeLoadingScope()) {
-        if (IsMultiplePeer) {
-          // in multiple peer, the unload simply destroys the scene root
-          for (int i = 0; i < _multiPeerSceneRoots.Count; ++i) {
-            var root = _multiPeerSceneRoots[i];
-            if (root.SceneRef == sceneRef) {
+                            if (root == _multiPeerActiveRoot)
+                            {
+                                _multiPeerActiveRoot = null;
+                            }
 
-              if (root == _multiPeerActiveRoot) {
-                _multiPeerActiveRoot = null;
-              }
-              
-              _multiPeerSceneRoots.RemoveAt(i);
-              Log.TraceSceneManager(Runner, $"Destroying scene root {root.name} for {sceneRef}");
+                            _multiPeerSceneRoots.RemoveAt(i);
+                            Log.TraceSceneManager(Runner, $"Destroying scene root {root.name} for {sceneRef}");
 
-              Log.TraceSceneManager(Runner, $"Started unloading {root.Scene.ToString()} for {sceneRef}");
-              Destroy(root.gameObject);
-              while (root != null) {
-                yield return null;
-              }
+                            Log.TraceSceneManager(Runner, $"Started unloading {root.Scene.ToString()} for {sceneRef}");
+                            Destroy(root.gameObject);
+                            while (root != null)
+                            {
+                                yield return null;
+                            }
 
-              Log.TraceSceneManager(Runner, $"Finished unloading {root.Scene.ToString()} for {sceneRef}");
-              yield break;
-            }
-          }
+                            Log.TraceSceneManager(Runner, $"Finished unloading {root.Scene.ToString()} for {sceneRef}");
+                            yield break;
+                        }
+                    }
 
-          throw new ArgumentOutOfRangeException($"Did not find a scene to unload: {sceneRef}", nameof(sceneRef));
-        } else {
-          Scene sceneToUnload = default;
+                    throw new ArgumentOutOfRangeException($"Did not find a scene to unload: {sceneRef}", nameof(sceneRef));
+                }
+                else
+                {
+                    Scene sceneToUnload = default;
 
-          // find the scene to unload
-          for (int i = 0; i < SceneManager.sceneCount; ++i) {
-            var scene = SceneManager.GetSceneAt(i);
-            if (GetSceneRef(scene.path) == sceneRef) {
-              sceneToUnload = scene;
-              break;
-            }
-          }
+                    // find the scene to unload
+                    for (int i = 0; i < SceneManager.sceneCount; ++i)
+                    {
+                        var scene = SceneManager.GetSceneAt(i);
+                        if (GetSceneRef(scene.path) == sceneRef)
+                        {
+                            sceneToUnload = scene;
+                            break;
+                        }
+                    }
 
-          if (!sceneToUnload.IsValid()) {
-            throw new ArgumentOutOfRangeException($"Did not find a scene to unload: {sceneRef}", nameof(sceneRef));
-          }
+                    if (!sceneToUnload.IsValid())
+                    {
+                        throw new ArgumentOutOfRangeException($"Did not find a scene to unload: {sceneRef}", nameof(sceneRef));
+                    }
 
-          DestroyAllRuntimeSpawnedObjectsInScene(sceneToUnload, sceneRef);
+                    DestroyAllRuntimeSpawnedObjectsInScene(sceneToUnload, sceneRef);
 
-          Log.TraceSceneManager(Runner, $"Started unloading {sceneToUnload.Dump()} for {sceneRef}");
+                    Log.TraceSceneManager(Runner, $"Started unloading {sceneToUnload.Dump()} for {sceneRef}");
 
-          if (!sceneToUnload.CanBeUnloaded()) {
-            Log.Warn(Runner, $"Scene {sceneToUnload.Dump()} can't be unloaded for {sceneRef}, creating a temporary scene to unload it");
-            Debug.Assert(!_tempUnloadScene.IsValid());
-            _tempUnloadScene = SceneManager.CreateScene($"FusionSceneManager_TempEmptyScene");
-          }
+                    if (!sceneToUnload.CanBeUnloaded())
+                    {
+                        Log.Warn(Runner, $"Scene {sceneToUnload.Dump()} can't be unloaded for {sceneRef}, creating a temporary scene to unload it");
+                        Debug.Assert(!_tempUnloadScene.IsValid());
+                        _tempUnloadScene = SceneManager.CreateScene($"FusionSceneManager_TempEmptyScene");
+                    }
 
 #if FUSION_ENABLE_ADDRESSABLES && !FUSION_DISABLE_ADDRESSABLES
           if (_addressableOperations.TryGetValue(sceneRef, out var asyncOp)) {
@@ -636,173 +741,202 @@ namespace Fusion {
             yield return Addressables.UnloadSceneAsync(asyncOp);
           } else
 #endif
-          {
-            Log.TraceSceneManager(Runner, $"Unloading {sceneToUnload.Dump()} for {sceneRef}");
-            var op = SceneManager.UnloadSceneAsync(sceneToUnload);
-            if (op == null) {
-              throw new InvalidOperationException($"Failed to unload {sceneToUnload.Dump()}");
+                    {
+                        Log.TraceSceneManager(Runner, $"Unloading {sceneToUnload.Dump()} for {sceneRef}");
+                        var op = SceneManager.UnloadSceneAsync(sceneToUnload);
+                        if (op == null)
+                        {
+                            throw new InvalidOperationException($"Failed to unload {sceneToUnload.Dump()}");
+                        }
+
+                        yield return op;
+                    }
+
+                    Log.TraceSceneManager(Runner, $"Finished unloading {sceneToUnload.Dump()} for {sceneRef}");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Post-processes the loaded scene. Overrides need to call the base implementation.
+        /// </summary>
+        protected virtual IEnumerator OnSceneLoaded(SceneRef sceneRef, Scene scene, NetworkLoadSceneParameters sceneParams)
+        {
+            Log.TraceSceneManager(Runner, $"Finished loading, starting processing {scene.Dump()} for {sceneRef}");
+
+            // only get objects that have sortkey set
+            var rootObjects = scene.GetRootGameObjects();
+            var sceneObjects = FusionUnitySceneManagerUtils.GetComponentsInHierarchyOrder<NetworkObject>(rootObjects, includeInactive: true, exclude: x => x.SortKey == 0);
+
+            // since it is impossible to get objects in deterministic order (sibling index is 0 for all root objects in builds),
+            // scene objects need to be sorted by something that will guarantee the order
+            Array.Sort(sceneObjects, NetworkObjectSortKeyComparer.Instance);
+
+            if (IsMultiplePeer)
+            {
+                // create a root GO for all the gameObjects in the newly loaded scene
+                var newSceneRoot = new GameObject($"[{scene.name}]").AddComponent<MultiPeerSceneRoot>();
+                newSceneRoot.SceneRef = sceneRef;
+                newSceneRoot.SceneHandle = scene.GetRawHandle();
+                newSceneRoot.Scene = scene;
+                newSceneRoot.ScenePath = scene.path;
+
+                SceneManager.MoveGameObjectToScene(newSceneRoot.gameObject, scene);
+
+                foreach (var rootGameObject in rootObjects)
+                {
+                    rootGameObject.transform.SetParent(newSceneRoot.transform, true);
+                }
+
+                // store the info
+                _multiPeerSceneRoots.Add(newSceneRoot);
+
+                Log.TraceSceneManager(Runner, $"Merging {scene.Dump()} to {MultiPeerScene.Dump()} for {sceneRef}");
+                SceneManager.MergeScenes(scene, MultiPeerScene);
+
+                if (sceneParams.IsActiveOnLoad)
+                {
+                    _multiPeerActiveRoot = newSceneRoot;
+                }
+            }
+            else
+            {
+                if (sceneParams.IsActiveOnLoad)
+                {
+                    SceneManager.SetActiveScene(scene);
+                }
             }
 
-            yield return op;
-          }
+            // register scene objects; this will deactivate GameObjects for clients
+            // the additional loadId parameter is passed to ensure each scene load
+            // yields unique type ids for scene objects
+            Runner.RegisterSceneObjects(sceneRef, sceneObjects, loadId: sceneParams.LoadId);
 
-          Log.TraceSceneManager(Runner, $"Finished unloading {sceneToUnload.Dump()} for {sceneRef}");
-        }
-      }
-    }
-
-    /// <summary>
-    /// Post-processes the loaded scene. Overrides need to call the base implementation.
-    /// </summary>
-    protected virtual IEnumerator OnSceneLoaded(SceneRef sceneRef, Scene scene, NetworkLoadSceneParameters sceneParams) {
-      Log.TraceSceneManager(Runner, $"Finished loading, starting processing {scene.Dump()} for {sceneRef}");
-      
-      // only get objects that have sortkey set
-      var rootObjects = scene.GetRootGameObjects();
-      var sceneObjects = FusionUnitySceneManagerUtils.GetComponentsInHierarchyOrder<NetworkObject>(rootObjects, includeInactive: true, exclude: x => x.SortKey == 0);
-      
-      // since it is impossible to get objects in deterministic order (sibling index is 0 for all root objects in builds),
-      // scene objects need to be sorted by something that will guarantee the order
-      Array.Sort(sceneObjects, NetworkObjectSortKeyComparer.Instance);
-      
-      if (IsMultiplePeer) {
-        // create a root GO for all the gameObjects in the newly loaded scene
-        var newSceneRoot = new GameObject($"[{scene.name}]").AddComponent<MultiPeerSceneRoot>();
-        newSceneRoot.SceneRef    = sceneRef;
-        newSceneRoot.SceneHandle = scene.GetRawHandle();
-        newSceneRoot.Scene       = scene;
-        newSceneRoot.ScenePath   = scene.path;
-        
-        SceneManager.MoveGameObjectToScene(newSceneRoot.gameObject, scene);
-
-        foreach (var rootGameObject in rootObjects) {
-          rootGameObject.transform.SetParent(newSceneRoot.transform, true);
+            Log.TraceSceneManager(Runner, $"Finished loading & processing {scene.Dump()} for {sceneRef}");
+            Runner.InvokeSceneLoadDone(new SceneLoadDoneArgs(sceneRef, sceneObjects, scene, rootObjects));
+            yield break;
         }
 
-        // store the info
-        _multiPeerSceneRoots.Add(newSceneRoot);
-
-        Log.TraceSceneManager(Runner, $"Merging {scene.Dump()} to {MultiPeerScene.Dump()} for {sceneRef}");
-        SceneManager.MergeScenes(scene, MultiPeerScene);
-
-        if (sceneParams.IsActiveOnLoad) {
-          _multiPeerActiveRoot = newSceneRoot;
-        }
-      } else {
-        if (sceneParams.IsActiveOnLoad) {
-          SceneManager.SetActiveScene(scene);
-        }
-      }
-      
-      // register scene objects; this will deactivate GameObjects for clients
-      // the additional loadId parameter is passed to ensure each scene load
-      // yields unique type ids for scene objects
-      Runner.RegisterSceneObjects(sceneRef, sceneObjects, loadId: sceneParams.LoadId);
-      
-      Log.TraceSceneManager(Runner, $"Finished loading & processing {scene.Dump()} for {sceneRef}");
-      Runner.InvokeSceneLoadDone(new SceneLoadDoneArgs(sceneRef, sceneObjects, scene, rootObjects));
-      yield break;
-    }
-
-    /// <summary>
-    /// Implement to handle the scene loading process
-    /// </summary>
-    protected virtual void OnLoadSceneProgress(SceneRef sceneRef, float progress) {
-      Log.TraceSceneManager(Runner, $"Loading scene progress {sceneRef} ({progress:P2})");
-    }
-
-    private void DestroyAllRuntimeSpawnedObjectsInScene(Scene scene, SceneRef sceneRef) {
-      Log.TraceSceneManager(Runner, $"destroying runtime spawned NetworkObjects in scene {scene.Dump()} for {sceneRef}");
-      foreach (var networkObject in Runner.GetAllNetworkObjects())
-      {
-        // This exists to ensure all object meta is destroyed when unloading the scene to prevent objects from getting despawned and spawned again repeadetly on scene unload.
-        // Scene objects are ignored as they can't be spawned again when the scene is unloaded.
-        if (networkObject.gameObject.scene == scene && networkObject.NetworkTypeId.IsSceneObject == false)
+        /// <summary>
+        /// Implement to handle the scene loading process
+        /// </summary>
+        protected virtual void OnLoadSceneProgress(SceneRef sceneRef, float progress)
         {
-          Destroy(networkObject.gameObject);
-        }
-      }
-    }
-    
-    private Scene FindSceneToTakeOver(SceneRef sceneRef) {
-      for (int i = 0; i < SceneManager.sceneCount; ++i) {
-        var candidate = SceneManager.GetSceneAt(i);
-        if (!candidate.isLoaded) {
-          continue;
+            Log.TraceSceneManager(Runner, $"Loading scene progress {sceneRef} ({progress:P2})");
         }
 
-        if (GetSceneRef(candidate.path) != sceneRef) {
-          continue;
+        private void DestroyAllRuntimeSpawnedObjectsInScene(Scene scene, SceneRef sceneRef)
+        {
+            Log.TraceSceneManager(Runner, $"destroying runtime spawned NetworkObjects in scene {scene.Dump()} for {sceneRef}");
+            foreach (var networkObject in Runner.GetAllNetworkObjects())
+            {
+                // This exists to ensure all object meta is destroyed when unloading the scene to prevent objects from getting despawned and spawned again repeadetly on scene unload.
+                // Scene objects are ignored as they can't be spawned again when the scene is unloaded.
+                if (networkObject.gameObject.scene == scene && networkObject.NetworkTypeId.IsSceneObject == false)
+                {
+                    Destroy(networkObject.gameObject);
+                }
+            }
         }
 
-        if (_allOwnedScenes.ContainsKey(candidate)) {
-          continue;
+        private Scene FindSceneToTakeOver(SceneRef sceneRef)
+        {
+            for (int i = 0; i < SceneManager.sceneCount; ++i)
+            {
+                var candidate = SceneManager.GetSceneAt(i);
+                if (!candidate.isLoaded)
+                {
+                    continue;
+                }
+
+                if (GetSceneRef(candidate.path) != sceneRef)
+                {
+                    continue;
+                }
+
+                if (_allOwnedScenes.ContainsKey(candidate))
+                {
+                    continue;
+                }
+
+                return candidate;
+            }
+
+            return default;
         }
 
-        return candidate;
-      }
+        private ICoroutine StartTracedCoroutine(IEnumerator inner)
+        {
+            var coro = new FusionCoroutine(inner);
 
-      return default;
-    }
+            _runningCoroutines.Add(coro);
 
-    private ICoroutine StartTracedCoroutine(IEnumerator inner) {
-      var coro = new FusionCoroutine(inner);
+            coro.Completed += x =>
+            {
 
-      _runningCoroutines.Add(coro);
+                if (LogSceneLoadErrors && x.Error != null)
+                {
+                    Log.Error(Runner, $"Failed async op: {x.Error.SourceException}");
+                }
 
-      coro.Completed += x => {
+                // remove this one from the list
+                var index = _runningCoroutines.IndexOf((ICoroutine)x);
+                Debug.AssertFormat(index >= 0, "Expected the completed coroutine to be the first in the list, but was: {0}", index);
+                _runningCoroutines.RemoveAt(index);
 
-        if (LogSceneLoadErrors && x.Error != null) {
-          Log.Error(Runner, $"Failed async op: {x.Error.SourceException}");
+                // start the next one
+                if (index < _runningCoroutines.Count)
+                {
+                    Log.TraceSceneManager(Runner, $"Starting enqueued coroutine {index} of {_runningCoroutines.Count}");
+                    StartCoroutine(_runningCoroutines[index]);
+                }
+            };
+
+            if (_runningCoroutines.Count == 1)
+            {
+                // start immediately
+                StartCoroutine(coro);
+            }
+            else
+            {
+                Log.TraceSceneManager(Runner, $"Enqueued coroutine, there are already {_runningCoroutines.Count - 1} running");
+            }
+
+            return coro;
         }
-        
-        // remove this one from the list
-        var index = _runningCoroutines.IndexOf((ICoroutine)x);
-        Debug.AssertFormat(index >= 0, "Expected the completed coroutine to be the first in the list, but was: {0}", index);
-        _runningCoroutines.RemoveAt(index);
 
-        // start the next one
-        if (index < _runningCoroutines.Count) {
-          Log.TraceSceneManager(Runner, $"Starting enqueued coroutine {index} of {_runningCoroutines.Count}");
-          StartCoroutine(_runningCoroutines[index]);
+        /// <summary>
+        /// Creates a scope in which the scene manager will report itself as <see cref="IsBusy"/>.
+        /// </summary>
+        protected LoadingScope MakeLoadingScope()
+        {
+            return new LoadingScope(this);
         }
-      };
 
-      if (_runningCoroutines.Count == 1) {
-        // start immediately
-        StartCoroutine(coro);
-      } else {
-        Log.TraceSceneManager(Runner, $"Enqueued coroutine, there are already {_runningCoroutines.Count - 1} running");
-      }
+        /// <summary>
+        /// A scene needs to be "owned" in order for the scene manager to properly track it.
+        /// </summary>
+        protected void MarkSceneAsOwned(SceneRef sceneRef, Scene scene)
+        {
+            if (_allOwnedScenes.TryGetValue(scene, out var manager))
+            {
+                Log.Warn(Runner, $"Scene {scene.Dump()} (for {sceneRef}) already owned by {manager}");
+            }
+            else
+            {
+                _allOwnedScenes.Add(scene, this);
+            }
+        }
 
-      return coro;
-    }
+        private NetworkSceneAsyncOp FailOp(SceneRef sceneRef, Exception exception)
+        {
+            if (LogSceneLoadErrors)
+            {
+                Log.Error(Runner, $"Failed with: {exception}");
+            }
 
-    /// <summary>
-    /// Creates a scope in which the scene manager will report itself as <see cref="IsBusy"/>.
-    /// </summary>
-    protected LoadingScope MakeLoadingScope() {
-      return new LoadingScope(this);
-    }
-
-    /// <summary>
-    /// A scene needs to be "owned" in order for the scene manager to properly track it.
-    /// </summary>
-    protected void MarkSceneAsOwned(SceneRef sceneRef, Scene scene) {
-      if (_allOwnedScenes.TryGetValue(scene, out var manager)) {
-        Log.Warn(Runner, $"Scene {scene.Dump()} (for {sceneRef}) already owned by {manager}");
-      } else {
-        _allOwnedScenes.Add(scene, this);
-      }
-    }
-
-    private NetworkSceneAsyncOp FailOp(SceneRef sceneRef, Exception exception) {
-      if (LogSceneLoadErrors) {
-        Log.Error(Runner, $"Failed with: {exception}");
-      }
-
-      return NetworkSceneAsyncOp.FromError(sceneRef, exception);
-    }
+            return NetworkSceneAsyncOp.FromError(sceneRef, exception);
+        }
 
 #if FUSION_ENABLE_ADDRESSABLES && !FUSION_DISABLE_ADDRESSABLES
     /// <summary>
@@ -926,44 +1060,48 @@ namespace Fusion {
     private Dictionary<SceneRef, AsyncOperationHandle<SceneInstance>> _addressableOperations = new();
 #endif
 
-    /// <summary>
-    /// A scene root script. In multiple peer mode, each scene is placed on a meta-scene, which a root object per each game scene.
-    /// </summary>
-    protected sealed class MultiPeerSceneRoot : MonoBehaviour {
-      /// <summary>
-      /// The associated scene ref.
-      /// </summary>
-      public SceneRef SceneRef;
-      /// <summary>
-      /// The scene path used to load the scene.
-      /// </summary>
-      public string   ScenePath;
-      /// <summary>
-      /// The scene handle.
-      /// </summary>
-      public ulong    SceneHandle;
-      /// <summary>
-      /// The scene object. When a scene is unloaded becomes invalid.
-      /// </summary>
-      public Scene    Scene;
+        /// <summary>
+        /// A scene root script. In multiple peer mode, each scene is placed on a meta-scene, which a root object per each game scene.
+        /// </summary>
+        protected sealed class MultiPeerSceneRoot : MonoBehaviour
+        {
+            /// <summary>
+            /// The associated scene ref.
+            /// </summary>
+            public SceneRef SceneRef;
+            /// <summary>
+            /// The scene path used to load the scene.
+            /// </summary>
+            public string ScenePath;
+            /// <summary>
+            /// The scene handle.
+            /// </summary>
+            public ulong SceneHandle;
+            /// <summary>
+            /// The scene object. When a scene is unloaded becomes invalid.
+            /// </summary>
+            public Scene Scene;
+        }
+
+        /// <see cref="NetworkSceneManagerDefault.MakeLoadingScope"/>
+        protected readonly struct LoadingScope : IDisposable
+        {
+            private readonly NetworkSceneManagerDefault _manager;
+
+            /// <summary/>
+            public LoadingScope(NetworkSceneManagerDefault manager)
+            {
+                _manager = manager;
+                _manager._isLoading = true;
+                Log.TraceSceneManager(manager.Runner, "Loading scope started");
+            }
+
+            /// <summary/>
+            public void Dispose()
+            {
+                _manager._isLoading = false;
+                Log.TraceSceneManager(_manager.Runner, "Loading scope ended");
+            }
+        }
     }
-
-    /// <see cref="NetworkSceneManagerDefault.MakeLoadingScope"/>
-    protected readonly struct LoadingScope : IDisposable {
-      private readonly NetworkSceneManagerDefault _manager;
-
-      /// <summary/>
-      public LoadingScope(NetworkSceneManagerDefault manager) {
-        _manager            = manager;
-        _manager._isLoading = true;
-        Log.TraceSceneManager(manager.Runner, "Loading scope started");
-      }
-
-      /// <summary/>
-      public void Dispose() {
-        _manager._isLoading = false;
-        Log.TraceSceneManager(_manager.Runner, "Loading scope ended");
-      }
-    }
-  }
 }

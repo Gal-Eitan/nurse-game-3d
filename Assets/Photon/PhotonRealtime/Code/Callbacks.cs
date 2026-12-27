@@ -21,11 +21,11 @@ namespace Photon.Realtime
     using System.Diagnostics;
     using Photon.Client;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
     using Debug = UnityEngine.Debug;
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
     /// <summary>
     /// Collection of "organizational" callbacks for the Realtime Api to cover: Connection and Regions.
@@ -747,7 +747,7 @@ namespace Photon.Realtime
             {
                 target.OnRegionListReceived(regionHandler);
             }
-            this.client.CallbackMessage.Raise(new OnRegionListReceivedMsg() {regionHandler = regionHandler});
+            this.client.CallbackMessage.Raise(new OnRegionListReceivedMsg() { regionHandler = regionHandler });
         }
 
         /// <summary>Interface implementation.</summary>
@@ -773,7 +773,7 @@ namespace Photon.Realtime
             {
                 target.OnDisconnected(cause);
             }
-            this.client.CallbackMessage.Raise(new OnDisconnectedMsg() {cause = cause});
+            this.client.CallbackMessage.Raise(new OnDisconnectedMsg() { cause = cause });
         }
 
         /// <summary>Interface implementation.</summary>
@@ -786,7 +786,7 @@ namespace Photon.Realtime
             {
                 target.OnCustomAuthenticationResponse(data);
             }
-            this.client.CallbackMessage.Raise(new OnCustomAuthenticationResponseMsg() {data = data});
+            this.client.CallbackMessage.Raise(new OnCustomAuthenticationResponseMsg() { data = data });
         }
 
         /// <summary>Interface implementation.</summary>
@@ -799,7 +799,7 @@ namespace Photon.Realtime
             {
                 target.OnCustomAuthenticationFailed(debugMessage);
             }
-            this.client.CallbackMessage.Raise(new OnCustomAuthenticationFailedMsg() {debugMessage = debugMessage});
+            this.client.CallbackMessage.Raise(new OnCustomAuthenticationFailedMsg() { debugMessage = debugMessage });
         }
     }
 

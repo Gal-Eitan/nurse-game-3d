@@ -34,9 +34,9 @@ namespace Photon.Realtime
         /// <summary>Register de/serializer methods for Unity specific types. Makes the types usable in RaiseEvent and PUN.</summary>
         internal static void Register()
         {
-            PhotonPeer.RegisterType(typeof(Vector2), (byte) 'W', SerializeVector2, DeserializeVector2);
-            PhotonPeer.RegisterType(typeof(Vector3), (byte) 'V', SerializeVector3, DeserializeVector3);
-            PhotonPeer.RegisterType(typeof(Quaternion), (byte) 'Q', SerializeQuaternion, DeserializeQuaternion);
+            PhotonPeer.RegisterType(typeof(Vector2), (byte)'W', SerializeVector2, DeserializeVector2);
+            PhotonPeer.RegisterType(typeof(Vector3), (byte)'V', SerializeVector3, DeserializeVector3);
+            PhotonPeer.RegisterType(typeof(Quaternion), (byte)'Q', SerializeQuaternion, DeserializeQuaternion);
         }
 
 
@@ -46,7 +46,7 @@ namespace Photon.Realtime
 
         private static short SerializeVector3(StreamBuffer outStream, object customobject)
         {
-            Vector3 vo = (Vector3) customobject;
+            Vector3 vo = (Vector3)customobject;
 
             int index = 0;
             lock (memVector3)
@@ -86,7 +86,7 @@ namespace Photon.Realtime
 
         private static short SerializeVector2(StreamBuffer outStream, object customobject)
         {
-            Vector2 vo = (Vector2) customobject;
+            Vector2 vo = (Vector2)customobject;
             lock (memVector2)
             {
                 byte[] bytes = memVector2;
@@ -123,7 +123,7 @@ namespace Photon.Realtime
 
         private static short SerializeQuaternion(StreamBuffer outStream, object customobject)
         {
-            Quaternion o = (Quaternion) customobject;
+            Quaternion o = (Quaternion)customobject;
 
             lock (memQuarternion)
             {

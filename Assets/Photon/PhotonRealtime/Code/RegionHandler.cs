@@ -29,11 +29,11 @@ namespace Photon.Realtime
     using Photon.Client;
     using System.Linq;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
     using Debug = UnityEngine.Debug;
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
 
     /// <summary>
@@ -233,7 +233,7 @@ namespace Photon.Realtime
         /// <see cref="Abort"/>
         public bool Aborted { get; private set; }
 
-        #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
         private MonoBehaviourEmpty emptyMonoBehavior;
 
         [RuntimeInitializeOnLoadMethod]
@@ -242,7 +242,7 @@ namespace Photon.Realtime
             PingImplementation = null;
             UdpPortToPing = 0;
         }
-        #endif
+#endif
 
         /// <summary>Creates a new RegionHandler.</summary>
         /// <param name="masterServerUdpPort">If non-zero, this port will be used to ping Master Servers on.</param>
@@ -285,7 +285,7 @@ namespace Photon.Realtime
             this.IsPinging = true;
             this.previousSummaryProvided = previousSummary;
 
-            #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
             if (this.emptyMonoBehavior != null)
             {
                 this.emptyMonoBehavior.SelfDestroy();
@@ -293,9 +293,9 @@ namespace Photon.Realtime
             this.emptyMonoBehavior = MonoBehaviourEmpty.BuildInstance(nameof(RegionHandler));
             this.emptyMonoBehavior.onCompleteCall = onCompleteCallback;
             this.onCompleteCall = emptyMonoBehavior.CompleteOnMainThread;
-            #else
+#else
             this.onCompleteCall = onCompleteCallback;
-            #endif
+#endif
 
             if (string.IsNullOrEmpty(previousSummary))
             {
@@ -372,12 +372,12 @@ namespace Photon.Realtime
                 }
             }
 
-            #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
             if (this.emptyMonoBehavior != null)
             {
                 this.emptyMonoBehavior.SelfDestroy();
             }
-            #endif
+#endif
         }
 
         private void OnPreferredRegionPinged(Region preferredRegion)
@@ -481,7 +481,7 @@ namespace Photon.Realtime
         private Region region;
         private string regionAddress;
 
-        #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
         [RuntimeInitializeOnLoadMethod]
         public static void InitStatic()
         {
@@ -489,7 +489,7 @@ namespace Photon.Realtime
             MaxMillisecondsPerPing = 800;
             PingWhenFailed = Attempts * MaxMillisecondsPerPing;
         }
-        #endif
+#endif
 
         /// <summary>Initializes a RegionPinger for the given region.</summary>
         public RegionPinger(Region region, Action<Region> onDoneCallback)
@@ -508,22 +508,22 @@ namespace Photon.Realtime
 
             // using each type explicitly in the conditional code, makes sure Unity doesn't strip the class / constructor.
 
-            #if NATIVE_SOCKETS || NO_SOCKET
+#if NATIVE_SOCKETS || NO_SOCKET
             if (RegionHandler.PingImplementation == null || RegionHandler.PingImplementation == typeof(PingNativeDynamic))
             {
                 ping = new PingNativeDynamic();
             }
-            #elif UNITY_WEBGL
+#elif UNITY_WEBGL
             if (RegionHandler.PingImplementation == null || RegionHandler.PingImplementation == typeof(PingHttp))
             {
                 ping = new PingHttp();
             }
-            #else
+#else
             if (RegionHandler.PingImplementation == null || RegionHandler.PingImplementation == typeof(PingMono))
             {
                 ping = new PingMono();
             }
-            #endif
+#endif
 
             if (ping == null)
             {
@@ -558,9 +558,9 @@ namespace Photon.Realtime
                 return false;
             }
 
-            #if PING_VIA_COROUTINE
+#if PING_VIA_COROUTINE
             MonoBehaviourEmpty.BuildInstance("RegionPing_" + this.region.Code).StartCoroutineAndDestroy(this.RegionPingCoroutine());
-            #else
+#else
             bool queued = false;
             try
             {
@@ -576,7 +576,7 @@ namespace Photon.Realtime
                 Log.Error("RegionPinger.Start() failed. Could not queue region pinging. Please contact us.");
                 return false;
             }
-            #endif
+#endif
 
             return true;
         }
@@ -693,7 +693,7 @@ namespace Photon.Realtime
         }
 
 
-        #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
 
         /// <remarks>
         /// Affected by frame-rate of app, as this Coroutine checks the socket for a result once per frame.
@@ -799,7 +799,7 @@ namespace Photon.Realtime
             this.onDoneCall(this.region);
             yield return null;
         }
-        #endif
+#endif
 
 
         /// <summary>Gets this region's results as string summary.</summary>
@@ -820,22 +820,22 @@ namespace Photon.Realtime
         public static string ResolveHost(string hostName)
         {
 
-			if (hostName.StartsWith("wss://"))
-			{
-				hostName = hostName.Substring(6);
-			}
-			if (hostName.StartsWith("ws://"))
-			{
-				hostName = hostName.Substring(5);
-			}
+            if (hostName.StartsWith("wss://"))
+            {
+                hostName = hostName.Substring(6);
+            }
+            if (hostName.StartsWith("ws://"))
+            {
+                hostName = hostName.Substring(5);
+            }
 
             string ipv4Address = string.Empty;
 
             try
             {
-                #if UNITY_WSA || NETFX_CORE || UNITY_WEBGL
+#if UNITY_WSA || NETFX_CORE || UNITY_WEBGL
                 return hostName;
-                #else
+#else
 
                 IPAddress[] address = Dns.GetHostAddresses(hostName);
                 if (address.Length == 1)
@@ -860,7 +860,7 @@ namespace Photon.Realtime
                         }
                     }
                 }
-                #endif
+#endif
             }
             catch (System.Exception e)
             {
@@ -871,7 +871,7 @@ namespace Photon.Realtime
         }
     }
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     internal class MonoBehaviourEmpty : MonoBehaviour
     {
         internal Action<RegionHandler> onCompleteCall;
@@ -917,5 +917,5 @@ namespace Photon.Realtime
             }
         }
     }
-    #endif
+#endif
 }

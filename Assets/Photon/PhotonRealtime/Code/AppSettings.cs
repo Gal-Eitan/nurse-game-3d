@@ -18,9 +18,9 @@ namespace Photon.Realtime
     using System.Collections.Generic;
     using System.Text;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
 
     /// <summary>
@@ -29,9 +29,9 @@ namespace Photon.Realtime
     /// <remarks>
     /// This is Serializable for Unity, so it can be included in ScriptableObject instances.
     /// </remarks>
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     [Serializable]
-    #endif
+#endif
     public class AppSettings
     {
         /// <summary>AppId for Realtime or PUN.</summary>
@@ -57,11 +57,11 @@ namespace Photon.Realtime
         /// <remarks>If the Video SDK is enabled, AppIdVideo is preferred. If that is empty, AppIdVoice is returned.</remarks>
         public string AppIdVoiceOrVideo
         {
-            #if PHOTON_VOICE_VIDEO_ENABLE
+#if PHOTON_VOICE_VIDEO_ENABLE
             get { return string.IsNullOrEmpty(this.AppIdVideo) ? this.AppIdVoice : this.AppIdVideo; }
-            #else
+#else
             get { return string.IsNullOrEmpty(this.AppIdVoice) ? this.AppIdVideo : this.AppIdVoice; }
-            #endif
+#endif
         }
 
         /// <summary>The AppVersion can be used to identify builds and will split the AppId distinct "Virtual AppIds" (important for matchmaking).</summary>
@@ -87,9 +87,9 @@ namespace Photon.Realtime
         /// If <see cref="RealtimeClient.SummaryToCache"/> is not null, store this string.
         /// To avoid storing the value multiple times, you could set SummaryToCache to null.
         /// </remarks>
-        #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
         [NonSerialized]
-        #endif
+#endif
         public string BestRegionSummaryFromStorage;
 
         /// <summary>The address (hostname or IP) of the server to connect to.</summary>

@@ -17,9 +17,9 @@ namespace Photon.Realtime
 {
     using Photon.Client;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
     /// <summary>Summarizes a region's properties for Best Region selection and pinging.</summary>
     /// <remarks>Regions are usually representing geo locations (EU, US, etc) with a code, cluster, address.</remarks>
@@ -66,7 +66,7 @@ namespace Photon.Realtime
             codeAsString = codeAsString.ToLower();
             int slash = codeAsString.IndexOf('/');
             this.Code = slash <= 0 ? codeAsString : codeAsString.Substring(0, slash);
-            this.Cluster = slash <= 0 ? "" : codeAsString.Substring(slash+1, codeAsString.Length-slash-1);
+            this.Cluster = slash <= 0 ? "" : codeAsString.Substring(slash + 1, codeAsString.Length - slash - 1);
         }
 
         /// <summary>Provides a string representation of the Region.</summary>

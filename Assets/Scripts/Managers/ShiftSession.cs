@@ -37,9 +37,9 @@ public class ShiftResult
 [System.Serializable]
 public class NonNPCInteractionCounter
 {
-    public int TimesEnergyRefilled=0;
-    public int TimesWakefulnessRefilled=0;
-    public int TimeWentToCloset=0;
+    public int TimesEnergyRefilled = 0;
+    public int TimesWakefulnessRefilled = 0;
+    public int TimeWentToCloset = 0;
 
     public NonNPCInteractionCounter()
     {

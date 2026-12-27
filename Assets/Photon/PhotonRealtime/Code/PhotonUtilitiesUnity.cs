@@ -35,16 +35,16 @@ namespace Photon.Realtime
 
         private static void ApplyDefinesRealtimeV4()
         {
-            #if !PHOTON_REALTIME_4
+#if !PHOTON_REALTIME_4
             AddScriptingDefineSymbolToAllBuildTargetGroups("PHOTON_REALTIME_4");
-            #endif
+#endif
         }
 
         private static void ApplyDefinesRealtimeV5()
         {
-            #if !PHOTON_REALTIME_5_OR_NEWER
+#if !PHOTON_REALTIME_5_OR_NEWER
             AddScriptingDefineSymbolToAllBuildTargetGroups("PHOTON_REALTIME_5_OR_NEWER");
-            #endif
+#endif
         }
 
 
@@ -75,24 +75,24 @@ namespace Photon.Realtime
 
         private static string GetCurrentDefines()
         {
-            #if UNITY_SERVER
+#if UNITY_SERVER
             var defines = PlayerSettings.GetScriptingDefineSymbols(UnityEditor.Build.NamedBuildTarget.Server);
-            #else
-            var group   = BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget);
+#else
+            var group = BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget);
             var defines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.FromBuildTargetGroup(group));
-            #endif
+#endif
 
             return defines;
         }
 
         private static void SetCurrentDefines(string defines)
         {
-            #if UNITY_SERVER
+#if UNITY_SERVER
             PlayerSettings.SetScriptingDefineSymbols(UnityEditor.Build.NamedBuildTarget.Server, defines);
-            #else
+#else
             var group = BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget);
             PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.FromBuildTargetGroup(group), defines);
-            #endif
+#endif
         }
     }
 }

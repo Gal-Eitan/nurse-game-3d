@@ -7,13 +7,13 @@ public class GetOutState : NPCState
     [SerializeField]
     private Transform ExitPoint;
 
-    
+
 
     public override void Enter(NPCStateManager manager)
     {
         var agent = manager.GetComponent<NavMeshAgent>();
-Debug.Log($"OnNavMesh: {agent.isOnNavMesh} | HasPath: {agent.hasPath} | Pending: {agent.pathPending} | Status: {agent.pathStatus}");
-        manager.CommandMove(ExitPoint.position,false);
+        Debug.Log($"OnNavMesh: {agent.isOnNavMesh} | HasPath: {agent.hasPath} | Pending: {agent.pathPending} | Status: {agent.pathStatus}");
+        manager.CommandMove(ExitPoint.position, false);
     }
 
     public override void Tick(NPCStateManager manager)
@@ -22,7 +22,7 @@ Debug.Log($"OnNavMesh: {agent.isOnNavMesh} | HasPath: {agent.hasPath} | Pending:
         {
             manager.gameObject.SetActive(false);
         }
-        
+
     }
 
     public override void Exit(NPCStateManager manager)
@@ -30,5 +30,5 @@ Debug.Log($"OnNavMesh: {agent.isOnNavMesh} | HasPath: {agent.hasPath} | Pending:
         manager.Mover.ClearQueueAndStop();
     }
 
-    
+
 }

@@ -22,16 +22,16 @@ namespace Photon.Realtime
     using System.Collections;
     using System.Threading;
 
-    #if !NO_SOCKET
+#if !NO_SOCKET
     using System.Collections.Generic;
     using System.Diagnostics;
     using System.Net.Sockets;
-    #endif
+#endif
 
-    #if UNITY_WEBGL
+#if UNITY_WEBGL
     // import UnityWebRequest
     using UnityEngine.Networking;
-    #endif
+#endif
 
     /// <summary>
     /// Abstract implementation of PhotonPing, ase for pinging servers to find the "Best Region".
@@ -77,7 +77,7 @@ namespace Photon.Realtime
     }
 
 
-    #if !NO_SOCKET
+#if !NO_SOCKET
     /// <summary>Uses C# Socket class from System.Net.Sockets (as Unity usually does).</summary>
     /// <remarks>Incompatible with Windows 8 Store/Phone API.</remarks>
     public class PingMono : PhotonPing
@@ -113,7 +113,7 @@ namespace Photon.Realtime
 
                 this.PingBytes[this.PingBytes.Length - 1] = this.PingId;
                 this.sock.Send(this.PingBytes);
-                this.PingBytes[this.PingBytes.Length - 1] = (byte)(this.PingId+1);  // this buffer is re-used for the result/receive. invalidate the result now.
+                this.PingBytes[this.PingBytes.Length - 1] = (byte)(this.PingId + 1);  // this buffer is re-used for the result/receive. invalidate the result now.
             }
             catch (Exception e)
             {
@@ -186,10 +186,10 @@ namespace Photon.Realtime
         }
 
     }
-    #endif
+#endif
 
 
-    #if NATIVE_SOCKETS
+#if NATIVE_SOCKETS
     /// <summary>Abstract base class to provide proper resource management for the below native ping implementations</summary>
     public abstract class PingNative : PhotonPing
     {
@@ -280,7 +280,7 @@ namespace Photon.Realtime
         }
     }
 
-    #if NATIVE_SOCKETS && NATIVE_SOCKETS_STATIC
+#if NATIVE_SOCKETS && NATIVE_SOCKETS_STATIC
     /// <summary>Uses static linked native Photon socket library via DllImport("__Internal") attribute (as done by Unity iOS and Unity Switch).</summary>
     public class PingNativeStatic : PingNative
     {
@@ -348,11 +348,11 @@ namespace Photon.Realtime
             GC.SuppressFinalize(this);
         }
     }
-    #endif
-    #endif
+#endif
+#endif
 
 
-    #if UNITY_WEBGL
+#if UNITY_WEBGL
     public class PingHttp : PhotonPing
     {
         private UnityWebRequest webRequest;
@@ -361,12 +361,12 @@ namespace Photon.Realtime
         {
             base.Init();
 
-            #if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
+#if UNITY_EDITOR && !UNITY_6000_0_OR_NEWER
             // to work around an issue with UnityWebRequest in Editor (2021 at least), use http to ping in-Editor
             string scheme = "http://";
-            #else
+#else
             string scheme = "https://";
-            #endif
+#endif
 
             address = $"{scheme}{address}/photon/m/?ping&r={UnityEngine.Random.Range(0, 10000)}";
 
@@ -391,5 +391,5 @@ namespace Photon.Realtime
             this.webRequest.Dispose();
         }
     }
-    #endif
+#endif
 }

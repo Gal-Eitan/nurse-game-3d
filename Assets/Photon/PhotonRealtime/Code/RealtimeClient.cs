@@ -24,11 +24,11 @@ namespace Photon.Realtime
     using System.Globalization;
     using Photon.Client;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
     using Debug = UnityEngine.Debug;
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
 
     /// <summary>
@@ -534,10 +534,10 @@ namespace Photon.Realtime
 
             this.SerializationProtocol = SerializationProtocol.GpBinaryV18;
 
-            #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
             CustomTypesUnity.Register();
             ConfigUnitySockets();
-            #endif
+#endif
 
             this.State = ClientState.PeerCreated;
         }
@@ -667,7 +667,7 @@ namespace Photon.Realtime
                 }
 
                 this.State = ClientState.ConnectingToNameServer;
-                Log.Info(this.ConnectLog($"ConnectUsingSettings() {DateTime.UtcNow.ToString(CultureInfo.InvariantCulture)} UTC"),  this.LogLevel, this.LogPrefix);
+                Log.Info(this.ConnectLog($"ConnectUsingSettings() {DateTime.UtcNow.ToString(CultureInfo.InvariantCulture)} UTC"), this.LogLevel, this.LogPrefix);
             }
             else
             {
@@ -681,7 +681,7 @@ namespace Photon.Realtime
                 }
 
                 this.State = ClientState.ConnectingToMasterServer;
-                Log.Info(this.ConnectLog($"ConnectUsingSettings() {DateTime.UtcNow.ToString(CultureInfo.InvariantCulture)} UTC"),  this.LogLevel, this.LogPrefix);
+                Log.Info(this.ConnectLog($"ConnectUsingSettings() {DateTime.UtcNow.ToString(CultureInfo.InvariantCulture)} UTC"), this.LogLevel, this.LogPrefix);
             }
 
             return true;
@@ -734,7 +734,7 @@ namespace Photon.Realtime
         [Conditional("UNITY_WEBGL")]
         private void CheckConnectSetupWebGl()
         {
-            #if UNITY_WEBGL
+#if UNITY_WEBGL
             if (this.AppSettings.Protocol != ConnectionProtocol.WebSocket && this.AppSettings.Protocol != ConnectionProtocol.WebSocketSecure)
             {
                 Log.Warn("WebGL requires WebSockets. Switching TransportProtocol to WebSocketSecure.", this.LogLevel, this.LogPrefix);
@@ -742,7 +742,7 @@ namespace Photon.Realtime
             }
 
             this.AppSettings.EnableProtocolFallback = false; // no fallback on WebGL
-            #endif
+#endif
         }
 
 
@@ -751,12 +751,12 @@ namespace Photon.Realtime
         /// </summary>
         private bool CallConnect(ServerConnection serverType)
         {
-            #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
             if (ConnectionHandler.AppQuits)
             {
                 return false;
             }
-            #endif
+#endif
 
             if (this.State == ClientState.Disconnecting)
             {
@@ -1188,7 +1188,7 @@ namespace Photon.Realtime
         private void ConfigUnitySockets()
         {
             Type websocketType = null;
-            #if (UNITY_XBOXONE || UNITY_GAMECORE || UNITY_SWITCH2) && !UNITY_EDITOR
+#if (UNITY_XBOXONE || UNITY_GAMECORE || UNITY_SWITCH2) && !UNITY_EDITOR
             websocketType = Type.GetType("Photon.Client.SocketNativeSource, Assembly-CSharp", false);
             if (websocketType == null)
             {
@@ -1202,7 +1202,7 @@ namespace Photon.Realtime
             {
                 this.RealtimePeer.SocketImplementationConfig[ConnectionProtocol.Udp] = websocketType;    // the native socket plugin supports UDP as well
             }
-            #else
+#else
             // to support WebGL export in Unity, we find and assign the SocketWebTcp class (if it's in the project).
             // alternatively class SocketWebTcp might be in the Photon3Unity3D.dll
             websocketType = Type.GetType("Photon.Client.SocketWebTcp, PhotonWebSocket", false);
@@ -1214,13 +1214,13 @@ namespace Photon.Realtime
             {
                 websocketType = Type.GetType("Photon.Client.SocketWebTcp, Assembly-CSharp", false);
             }
-            #if UNITY_WEBGL && !UNITY_EDITOR
+#if UNITY_WEBGL && !UNITY_EDITOR
             if (websocketType == null && this.LogLevel >= LogLevel.Error)
             {
                 Log.Error("WebSocket implementation for WebGL could not be found! Your project should have the folder PhotonLibs\\WebSocket available.", this.LogLevel, this.LogPrefix);
             }
-            #endif
-            #endif
+#endif
+#endif
 
             if (websocketType != null)
             {
@@ -1865,7 +1865,7 @@ namespace Photon.Realtime
                             this.State = ClientState.Joining;
                             this.enterRoomArgumentsCache.OnGameServer = true;
 
-                            if (this.lastJoinType == JoinType.JoinRoom || this.lastJoinType == JoinType.JoinRandomRoom  || this.lastJoinType == JoinType.JoinRandomOrCreateRoom || this.lastJoinType == JoinType.JoinOrCreateRoom)
+                            if (this.lastJoinType == JoinType.JoinRoom || this.lastJoinType == JoinType.JoinRandomRoom || this.lastJoinType == JoinType.JoinRandomOrCreateRoom || this.lastJoinType == JoinType.JoinOrCreateRoom)
                             {
                                 this.OpJoinRoomIntern(this.enterRoomArgumentsCache);
                             }
@@ -1888,7 +1888,7 @@ namespace Photon.Realtime
                 case OperationCode.GetRegions:
                     if (operationResponse.ReturnCode == ErrorCode.InvalidAuthentication)
                     {
-                        Log.Error(string.Format("GetRegions failed. AppId is unknown on the (cloud) server. "+operationResponse.DebugMessage), this.LogLevel, this.LogPrefix);
+                        Log.Error(string.Format("GetRegions failed. AppId is unknown on the (cloud) server. " + operationResponse.DebugMessage), this.LogLevel, this.LogPrefix);
                         this.Disconnect(DisconnectCause.InvalidAuthentication);
                         break;
                     }
@@ -2203,9 +2203,9 @@ namespace Photon.Realtime
 
                         default:
                             string stacktrace = "";
-                            #if DEBUG
+#if DEBUG
                             stacktrace = new System.Diagnostics.StackTrace(true).ToString();
-                            #endif
+#endif
                             Log.Warn(string.Format("Unexpected Disconnect. State: {0}. {1}: {2} Trace: {3}", this.State, this.Server, this.CurrentServerAddress, stacktrace), this.LogLevel, this.LogPrefix);
 
                             this.Handler.StopFallbackSendAckThread();

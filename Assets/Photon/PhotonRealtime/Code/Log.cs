@@ -23,33 +23,33 @@ namespace Photon.Realtime
 
     using Photon.Client;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
 
     /// <summary>Static class to provide customizable log functionality.</summary>
     public static class Log
     {
         /// <summary>Enumerates options for log prefixing.</summary>
-        public enum PrefixOptions 
-        { 
+        public enum PrefixOptions
+        {
             /// <summary>No prefix.</summary>
-            None, 
+            None,
             /// <summary>Prefix with timestamp.</summary>
-            Time, 
+            Time,
             /// <summary>Prefix with message's log level.</summary>
-            Level, 
+            Level,
             /// <summary>Prefix with timestamp and log level.</summary>
             TimeAndLevel
         }
-        
+
         /// <summary>Enumerates options for log output stream. Default: Console.</summary>
         public enum LogOutputOption
         {
             /// <summary>Auto becomes UnityDebug if this is a Unity build. Defaults to: Console.</summary>
-            Auto, 
+            Auto,
             /// <summary>Logs via Console.WriteLine.</summary>
             Console,
             /// <summary>Logs via Debug.WriteLine.</summary>
@@ -69,7 +69,7 @@ namespace Photon.Realtime
         private static Stopwatch sw;
 
 
-        #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
         /// <summary>Initialize the logging also without Domain Reload.</summary>
         [RuntimeInitializeOnLoadMethod]
         private static void Init()
@@ -85,15 +85,15 @@ namespace Photon.Realtime
             onDebug = UnityEngine.Debug.Log;
             onException = null;
         }
-        #else
+#else
         /// <summary>Static constructor will initialize the logging actions.</summary>
         static Log()
         {
             Init(LogOutputOption.Auto);
         }
-        #endif
+#endif
 
-        
+
         /// <summary>Initializes the logging to selected output stream.</summary>
         /// <remarks>Auto becomes UnityDebug if this is a Unity build. Defaults to: Console.</remarks>
         /// <param name="logOutput"></param>
@@ -106,16 +106,16 @@ namespace Photon.Realtime
             onInfo = null;
             onDebug = null;
             onException = null;
-            
+
             sw = new Stopwatch();
             sw.Restart();
 
-            #if !SUPPORTED_UNITY
+#if !SUPPORTED_UNITY
             if (logOutput == LogOutputOption.UnityDebug || logOutput == LogOutputOption.Auto)
             {
                 logOutput = LogOutputOption.Console;
             }
-            #else
+#else
             if (logOutput == LogOutputOption.UnityDebug || logOutput == LogOutputOption.Auto)
             {
                 onError = UnityEngine.Debug.LogError;
@@ -124,7 +124,7 @@ namespace Photon.Realtime
                 onDebug = UnityEngine.Debug.Log;
                 return;
             }
-            #endif
+#endif
 
             if (logOutput == LogOutputOption.Console)
             {

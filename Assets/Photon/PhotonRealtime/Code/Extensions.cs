@@ -17,14 +17,14 @@ namespace Photon.Realtime
 {
     using System;
     using System.Collections;
-	using System.Collections.Generic;
+    using System.Collections.Generic;
     using Photon.Client;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
     using Debug = UnityEngine.Debug;
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
 
     /// <summary>
@@ -72,18 +72,18 @@ namespace Photon.Realtime
         /// <param name="data">Any List&lt;T&gt; where T implements .ToString().</param>
         /// <returns>A comma-separated string containing each value's ToString().</returns>
         public static string ToStringFull<T>(this List<T> data)
-		{
-			if (data == null) return "null";
+        {
+            if (data == null) return "null";
 
-			string[] sb = new string[data.Count];
-			for (int i = 0; i < data.Count; i++)
-			{
-				object o = data[i];
-				sb[i] = (o != null) ? o.ToString() : "null";
-			}
+            string[] sb = new string[data.Count];
+            for (int i = 0; i < data.Count; i++)
+            {
+                object o = data[i];
+                sb[i] = (o != null) ? o.ToString() : "null";
+            }
 
-			return string.Join(", ", sb);
-		}
+            return string.Join(", ", sb);
+        }
 
         /// <summary>
         /// Converts a byte-array to string (useful as debugging output).

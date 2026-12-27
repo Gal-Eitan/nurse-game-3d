@@ -17,9 +17,9 @@ namespace Photon.Realtime
 {
     using Photon.Client;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using SupportClass = Photon.Client.SupportClass;
-    #endif
+#endif
 
 
     /// <summary>Stores info about a friend's online state and in which room he/she is.</summary>

@@ -32,7 +32,7 @@ namespace Photon.Realtime
         public string SqlLobbyFilter;
         /// <summary>The expected users list blocks player slots for your friends or team mates to join the room, too.</summary>
         /// <remarks>See: https://doc.photonengine.com/en-us/pun/v2/lobby-and-matchmaking/matchmaking-and-lobby#matchmaking_slot_reservation </remarks>
-        public string[] ExpectedUsers;        
+        public string[] ExpectedUsers;
         /// <summary>Optionally, the server side may provide a matchmaking ticket, which defines some values for matchmaking. This is not readable by clients.</summary>
         public object Ticket;
     }

@@ -23,15 +23,15 @@ namespace Photon.Realtime
     using System.Reflection;
 
 
-    #if NET_4_6
+#if NET_4_6
     using System.Threading.Tasks;
-    #endif
+#endif
 
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
     using Debug = UnityEngine.Debug;
-    #endif
+#endif
 
 
     /// <summary>
@@ -45,7 +45,7 @@ namespace Photon.Realtime
     /// </remarks>
     public partial class EventBetter
     {
-        #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
         /// <summary>
         /// Register a message handler.
         ///
@@ -60,7 +60,7 @@ namespace Photon.Realtime
         /// <param name="exculdeInactive">If <paramref name="listener"/> is a Behaviour or GameObject, will only invoke <paramref name="handler"/>
         /// if <paramref name="listener"/> is active and enabled.</param>
         /// <exception cref="System.InvalidOperationException">Thrown if the internal worker has been disabled somehow.</exception>
-        public  void Listen<ListenerType, MessageType>(ListenerType listener, System.Action<MessageType> handler,
+        public void Listen<ListenerType, MessageType>(ListenerType listener, System.Action<MessageType> handler,
             bool once = false,
             bool exculdeInactive = false)
             where ListenerType : UnityEngine.Object
@@ -81,7 +81,7 @@ namespace Photon.Realtime
         /// <typeparam name="MessageType"></typeparam>
         /// <param name="listener"></param>
         /// <returns>True if there were any handlers, false otherwise.</returns>
-        public  bool Unlisten<MessageType>(UnityEngine.Object listener)
+        public bool Unlisten<MessageType>(UnityEngine.Object listener)
         {
             if (listener == null)
                 throw new ArgumentNullException("listener");
@@ -94,7 +94,7 @@ namespace Photon.Realtime
         /// </summary>
         /// <param name="listener"></param>
         /// <returns>True if there were any handlers, false otherwise.</returns>
-        public  bool UnlistenAll(UnityEngine.Object listener)
+        public bool UnlistenAll(UnityEngine.Object listener)
         {
             if (listener == null)
                 throw new ArgumentNullException("listener");
@@ -107,7 +107,7 @@ namespace Photon.Realtime
 
             return anyListeners;
         }
-        #endif
+#endif
 
         /// <summary>
         /// Register a message handler. No listener, you unregister by calling <see cref="IDisposable.Dispose">Dispose</see> on returned object.
@@ -150,9 +150,9 @@ namespace Photon.Realtime
             s_entriesList.Clear();
             if (s_worker != null)
             {
-                #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
                 UnityEngine.Object.Destroy(s_worker.gameObject);
-                #endif
+#endif
                 s_worker = null;
             }
         }
@@ -255,7 +255,7 @@ namespace Photon.Realtime
 
         #region Async Support
 
-        #if NET_4_6
+#if NET_4_6
 
         //TODO: re-enable the code instance based
         //public  async Task<MessageType> ListenAsync<MessageType>()
@@ -275,7 +275,7 @@ namespace Photon.Realtime
         //    }
         //}
 
-        #endif
+#endif
 
         #endregion
 
@@ -328,8 +328,8 @@ namespace Photon.Realtime
         }
 
 
-        #if SUPPORTED_UNITY
-        #if UNITY_6000_4_OR_NEWER
+#if SUPPORTED_UNITY
+#if UNITY_6000_4_OR_NEWER
         private sealed class EventBetterWorker : MonoBehaviour
         {
             private EntityId instanceId;
@@ -348,11 +348,11 @@ namespace Photon.Realtime
                 EventBetterInstance.RemoveUnusedHandlers();
             }
         }
-        #else
+#else
         private sealed class EventBetterWorker : MonoBehaviour
         {
             private int instanceId;
-            
+
             [NonSerialized]
             public EventBetter EventBetterInstance;
 
@@ -367,12 +367,12 @@ namespace Photon.Realtime
                 EventBetterInstance.RemoveUnusedHandlers();
             }
         }
-        #endif
-        #else
+#endif
+#else
         private sealed class EventBetterWorker
         {
         }
-        #endif
+#endif
 
 
         private class EventEntry
@@ -438,9 +438,9 @@ namespace Photon.Realtime
             [Conditional("SUPPORTED_UNITY")]
             private void UnityAssertListSize()
             {
-                #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
                 UnityEngine.Debug.Assert(listeners.Count == handlers.Count);
-                #endif
+#endif
             }
 
         }
@@ -485,7 +485,7 @@ namespace Photon.Realtime
 
                     if (listener != null)
                     {
-                        #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
                         if (entry.HasFlag(i, HandlerFlags.OnlyIfActiveAndEnabled))
                         {
                             var behaviour = listener as UnityEngine.Behaviour;
@@ -502,7 +502,7 @@ namespace Photon.Realtime
                                     continue;
                             }
                         }
-                        #endif
+#endif
 
                         if (i >= initialCount)
                         {
@@ -544,9 +544,9 @@ namespace Photon.Realtime
             }
             finally
             {
-                #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
                 UnityEngine.Debug.Assert(invocationCount == entry.invocationCount);
-                #endif
+#endif
                 --entry.invocationCount;
 
                 if (invocationCount == 1 && entry.needsCleanup)
@@ -573,9 +573,9 @@ namespace Photon.Realtime
 
             if ((flags & HandlerFlags.IsUnityObject) == HandlerFlags.IsUnityObject)
             {
-                #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
                 Debug.Assert(listener is UnityEngine.Object);
-                #endif
+#endif
                 EnsureWorkerExistsAndIsActive();
             }
 
@@ -640,13 +640,13 @@ namespace Photon.Realtime
 
         private static object GetAliveTarget(object target)
         {
-            #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
             if (ReferenceEquals(target, null))
                 return null;
 
             if (target is UnityEngine.Object unityObject && !unityObject)
                 return null;
-            #endif
+#endif
 
             return target;
         }
@@ -658,10 +658,10 @@ namespace Photon.Realtime
                 var listener = entry.listeners[i];
                 if (entry.HasFlag(i, HandlerFlags.IsUnityObject))
                 {
-                    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
                     if ((UnityEngine.Object)listener != null)
                         continue;
-                    #endif
+#endif
                 }
                 else
                 {
@@ -678,7 +678,7 @@ namespace Photon.Realtime
 
         private void EnsureWorkerExistsAndIsActive()
         {
-            #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
             if (s_worker != null)
             {
                 if (!s_worker.isActiveAndEnabled)
@@ -696,7 +696,7 @@ namespace Photon.Realtime
                 throw new InvalidOperationException("Unable to create EventBetterWorker");
 
             this.s_worker.EventBetterInstance = this;
-            #endif
+#endif
         }
 
         #endregion

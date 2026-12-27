@@ -22,17 +22,17 @@ namespace Photon.Realtime
     using System.Collections.Generic;
     using Photon.Client;
 
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     using UnityEngine;
-    #endif
+#endif
 
 
     /// <summary>Handler class to use threading to keep a RealtimeClient connection alive (calling SendAcksOnly if it was not called in time).</summary>
-    #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
     public class ConnectionHandler : MonoBehaviour
-    #else
+#else
     public class ConnectionHandler
-    #endif
+#endif
     {
         /// <summary>
         /// Photon client to log information and statistics from.
@@ -102,7 +102,7 @@ namespace Photon.Realtime
         {
             ConnectionHandler result;
 
-            #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
             if (go == null)
             {
                 go = new GameObject(nameof(ConnectionHandler));
@@ -112,9 +112,9 @@ namespace Photon.Realtime
                 }
             }
             result = go.AddComponent<ConnectionHandler>();
-            #else
+#else
             result = new ConnectionHandler();
-            #endif
+#endif
             result.Id = id;
             result.Client = client;
             return result;
@@ -123,19 +123,19 @@ namespace Photon.Realtime
         /// <summary>Stopping the fallback thread. In Unity, calls Destroy(this).</summary>
         public void RemoveInstance()
         {
-            #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
             Destroy(this);
-            #else
+#else
             this.StopFallbackSendAckThread();
-            #endif
+#endif
         }
 
 
-        #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
         private static GameObject go;
 
 
-        #if UNITY_2019_4_OR_NEWER
+#if UNITY_2019_4_OR_NEWER
 
         /// <summary>Resets static values to replace domain reload.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -149,7 +149,7 @@ namespace Photon.Realtime
             AppOutOfFocusRecent = false;
         }
 
-        #endif
+#endif
 
         /// <summary>Startup check if a Client is set (which is mandatory).</summary>
         protected virtual void Start()
@@ -227,7 +227,7 @@ namespace Photon.Realtime
         }
 
 
-        #endif
+#endif
 
 
         /// <summary>
@@ -236,26 +236,26 @@ namespace Photon.Realtime
         /// <returns>Application.internetReachability != NetworkReachability.NotReachable</returns>
         public static bool IsNetworkReachableUnity()
         {
-            #if SUPPORTED_UNITY
+#if SUPPORTED_UNITY
             return Application.internetReachability != NetworkReachability.NotReachable;
-            #else
+#else
             return true;
-            #endif
+#endif
         }
 
         /// <summary>Starts periodic calls of RealtimeFallbackThread.</summary>
         public void StartFallbackSendAckThread()
         {
-            #if UNITY_WEBGL
+#if UNITY_WEBGL
             if (!this.FallbackThreadRunning) this.InvokeRepeating(nameof(this.RealtimeFallbackInvoke), 0.05f, 0.05f);
-            #else
+#else
             if (this.stateTimer != null)
             {
                 return;
             }
 
             stateTimer = new Timer(this.RealtimeFallback, null, 50, 50);
-            #endif
+#endif
 
             this.FallbackThreadRunning = true;
         }
@@ -264,15 +264,15 @@ namespace Photon.Realtime
         /// <summary>Stops the periodic calls of RealtimeFallbackThread.</summary>
         public void StopFallbackSendAckThread()
         {
-            #if UNITY_WEBGL
+#if UNITY_WEBGL
             if (this.FallbackThreadRunning) this.CancelInvoke(nameof(this.RealtimeFallbackInvoke));
-            #else
+#else
             if (this.stateTimer != null)
             {
                 this.stateTimer.Dispose();
                 this.stateTimer = null;
             }
-            #endif
+#endif
 
             this.FallbackThreadRunning = false;
         }
@@ -319,11 +319,11 @@ namespace Photon.Realtime
                     this.didWarnAboutMissingService = true;
                     if (this.Client.State == ClientState.Disconnecting)
                     {
-                        Log.Warn($"The RealtimeClient is in Disconnecting state but DispatchIncomingCommands() wasn't called for > {timeWarnAboutMissingService/1000} seconds. Continue to call DispatchIncomingCommands() after Disconnect() to get the OnDisconnected callback.", this.Client.LogLevel, this.Client.LogPrefix);
+                        Log.Warn($"The RealtimeClient is in Disconnecting state but DispatchIncomingCommands() wasn't called for > {timeWarnAboutMissingService / 1000} seconds. Continue to call DispatchIncomingCommands() after Disconnect() to get the OnDisconnected callback.", this.Client.LogLevel, this.Client.LogPrefix);
                     }
                     else
                     {
-                        Log.Warn($"RealtimeClient.SendOutgoingCommands() was not called for > {timeWarnAboutMissingService/1000} seconds. After the KeepAliveInBackground ({this.KeepAliveInBackground/1000}sec) this causes a disconnect.", this.Client.LogLevel, this.Client.LogPrefix);
+                        Log.Warn($"RealtimeClient.SendOutgoingCommands() was not called for > {timeWarnAboutMissingService / 1000} seconds. After the KeepAliveInBackground ({this.KeepAliveInBackground / 1000}sec) this causes a disconnect.", this.Client.LogLevel, this.Client.LogPrefix);
                     }
                 }
 
