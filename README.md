@@ -7,6 +7,7 @@
 - **Engine:** Unity 6000.3.25f1, URP, Input System, AI Navigation (NavMesh), uGUI + TextMesh Pro.
 - **Levels:** Tutorial, Easy, Medium, Hard, selected from the main menu.
 - **Automated playtesting:** two bots play whole shifts through the player's controls to answer balancing questions. Results are in [`bot_feedback.md`](bot_feedback.md).
+- **Co-op multiplayer:** two players share one night shift in the Medium Co-op level over Photon Fusion. Setup, hosting, joining and the network design are in [`multiplayer.md`](multiplayer.md).
 
 ## Contents
 
@@ -16,6 +17,7 @@
 - [Architecture](#architecture)
 - [Tests](#tests)
 - [Automated playtesting and results](#automated-playtesting-and-results)
+- [Co-op multiplayer](multiplayer.md)
 - [Development](#development)
 
 ## Gameplay
