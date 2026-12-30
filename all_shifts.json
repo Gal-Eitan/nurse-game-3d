@@ -136,6 +136,52 @@
           "TimeWentToCloset": 4
         },
         "savedAtUtc": "2026-12-26T17:32:12.3260167Z"
+      },
+      {
+        "fileName": "MediumCoop_20261229_074713.json",
+        "shiftResult": {
+          "LevelScene": "MediumCoop",
+          "LevelTitle": "MediumCoop",
+          "Outcome": "Failed",
+          "Reason": "FellAsleep",
+          "PatientsTreated": 0,
+          "RequestsExpired": 6,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 72.0,
+          "FinalHunger": 77.38658,
+          "FinalWakefulness": 66.24385,
+          "SecondsRemaining": 200.408829,
+          "FailedBy": "Player 1"
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 5,
+          "TimesWakefulnessRefilled": 8,
+          "TimeWentToCloset": 5
+        },
+        "savedAtUtc": "2026-12-29T07:47:13.3784510Z"
+      },
+      {
+        "fileName": "MediumCoop_20261229_081117.json",
+        "shiftResult": {
+          "LevelScene": "MediumCoop",
+          "LevelTitle": "MediumCoop",
+          "Outcome": "Failed",
+          "Reason": "FellAsleep",
+          "PatientsTreated": 0,
+          "RequestsExpired": 7,
+          "WrongTreatments": 0,
+          "FinalShiftPenalty": 84.0,
+          "FinalHunger": 38.7514954,
+          "FinalWakefulness": 0.0,
+          "SecondsRemaining": 170.315857,
+          "FailedBy": "You (Player 2)"
+        },
+        "nonNpcInteractions": {
+          "TimesEnergyRefilled": 0,
+          "TimesWakefulnessRefilled": 7,
+          "TimeWentToCloset": 2
+        },
+        "savedAtUtc": "2026-12-29T08:11:17.4579625Z"
       }
     ]
   },
